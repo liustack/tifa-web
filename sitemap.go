@@ -7,13 +7,13 @@ import (
 )
 
 // notes is the start of /llms.txt: how to read this site, as facts. It names the version of the
-// docs in sitemap, since the version comes from the build.
+// docs in Sitemap, since the version comes from the build.
 const notes = "The docs on this site are the docs of Tifa %s. Every page of the docs has a Markdown version at its address with .md added, such as /docs/start/tutorial.md, which a request of the page with Accept: text/markdown also gets, and /llms-full.txt has all of them in one file. To read the docs of the Tifa version an app uses, run `go tool tifa docs` in the app.\n\nTo start an app, run `go run github.com/liustack/tifa/cmd/tifa@latest new <name>`: it writes AGENTS.md and the Tifa skill into the app. In an app made earlier, run `go tool tifa agents`. The skill is in .claude/skills/tifa/, which Claude Code, Cursor and GitHub Copilot read. For Codex or Gemini CLI, copy it into .agents/skills/."
 
-// sitemap lists the docs for /sitemap.xml, /llms.txt, /llms-full.txt and the .md version of
+// Sitemap lists the docs for /sitemap.xml, /llms.txt, /llms-full.txt and the .md version of
 // each page, in both languages. A Chinese doc has a Markdown version only when it has a body of
 // its own, since the others show the English one. The changelog has none, since it would fill llms-full.txt.
-func sitemap(c *tifa.Ctx) (tifa.Sitemap, error) {
+func Sitemap(c *tifa.Ctx) (tifa.Sitemap, error) {
 	version, err := TifaVersion()
 	if err != nil {
 		return tifa.Sitemap{}, err

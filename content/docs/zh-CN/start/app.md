@@ -10,18 +10,18 @@ order: 2
 
 这一篇讲 Tifa 应用怎么组织：`app/` 下的文件夹怎样变成 URL，Tifa 读哪些文件，静态文件怎么提供，以及其他框架的习惯在 Tifa 里该怎么写。
 
-完整的例子见 [examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop)。构建、生成的文件和怎么设置 go.mod，见[构建程序](/docs/build-and-deploy/build)和[生成的文件和应用的配置](/docs/reference/generated-files)。
+完整的例子见 [examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop)。构建、生成的文件和怎么设置 go.mod，见[构建程序](/docs/build-and-deploy/build)和[生成的文件和应用的配置](/docs/reference/generated-files)。
 
 ## 文件夹 {#folders}
 
 ```text
 myapp/
   go.mod
-  hooks.go                          process and request hooks (optional)
-  setup.ts                          top-level code, run before the first render on the server and in the browser (optional)
   options.go                        options of the app, see Configuration (optional)
   db.go                             resources the whole app shares: package-level variables and functions (optional)
   app/
+    hooks.go                        process and request hooks (optional)
+    setup.ts                        top-level code, run before the first render on the server and in the browser (optional)
     route.go  layout.tsx            root Layout (Layout in route.go), wraps every page, and / (GET in route.go)
     projects/
       project.go  project_test.go   the project domain: Project, GetProject, ListProjects
@@ -104,10 +104,10 @@ Vite 说的是同一件事：优先导入资源，`public/` 给源码里从不�
 | 名为 `[id]`、`[...slug]`、`$id`、`:id`、`(group)` 或 `@slot` 的文件夹 | `id+` 和 `slug++`（见 [URL 来自文件夹](#urls-come-from-folders)）。没有路由分组，也没有并行路由 | 错误 |
 | `+page.svelte`、`+page.server.ts`、`_index.tsx`（只在没有 `page.tsx` 的文件夹里）| `page.tsx`、`layout.tsx` 和 `route.go`（见 [一个文件夹里的文件](#the-files-of-a-folder)） | 错误 |
 | `page.js`、`layout.jsx`、旁边没有 `page.tsx`、`layout.tsx` 或 `route.go` 的 `route.ts`、`$id.tsx` | 同上 | 警告 |
-| `middleware.ts`，以及路由文件夹里的 `loading`、`error` 或 `not-found` 文件 | `hooks.go` 里的 `OnRequest`，以及 `ErrorBoundary` 导出（见 [404](/docs/pages-and-data/errors#404)） | 警告 |
+| `middleware.ts`，以及路由文件夹里的 `loading`、`error` 或 `not-found` 文件 | `app/hooks.go` 里的 `OnRequest`，以及 `ErrorBoundary` 导出（见 [404](/docs/pages-and-data/errors#404)） | 警告 |
 | 在 `route.go` 里，接收 `http.ResponseWriter`、`*http.Request`、`*gin.Context`、`echo.Context` 或 `*fiber.Ctx` 的函数 `GET`、`POST`、`PUT`、`PATCH`、`DELETE`、`Load` 或 `Layout` | `func POST(c *tifa.Ctx, in AddInput) (Todo, error)`，或 `func POST(c *tifa.Ctx) error` 加 `c.Writer()` 和 `c.Request()`（见 [带输入和结果的方法处理函数](/docs/pages-and-data/handlers#method-handlers-with-input-and-result)） | 错误 |
 
-Tifa 允许的写法不会被报告。`@tanstack/react-router` 和 `@tanstack/react-query` 没有问题。页面可以为自己的用途导出 `action`、`loader`、`metadata`、`revalidate` 或 `dynamic`，只要值不是别的框架会写的那种（`loader` 和 `action` 是函数，`metadata` 是对象，`revalidate` 是数字或 `false`，`dynamic` 是 `auto`、`force-dynamic`、`error` 和 `force-static` 之一）。导出和调用只在 `page.tsx`、`layout.tsx` 和 `layout_.tsx` 里读取。导入和指令在 `app/` 下的每个 TypeScript 文件和 `setup.ts` 里读取，测试除外。
+Tifa 允许的写法不会被报告。`@tanstack/react-router` 和 `@tanstack/react-query` 没有问题。页面可以为自己的用途导出 `action`、`loader`、`metadata`、`revalidate` 或 `dynamic`，只要值不是别的框架会写的那种（`loader` 和 `action` 是函数，`metadata` 是对象，`revalidate` 是数字或 `false`，`dynamic` 是 `auto`、`force-dynamic`、`error` 和 `force-static` 之一）。导出和调用只在 `page.tsx`、`layout.tsx` 和 `layout_.tsx` 里读取。导入和指令在 `app/` 下的每个 TypeScript 文件里读取，包括 `app/setup.ts`，测试除外。
 
 ### 没有静态生成 {#no-static-generation}
 
@@ -123,7 +123,7 @@ Tifa 没有 `loading.tsx`。页面在服务器上整个渲染，所以第一次�
 
 ## 多语言站点 {#a-site-in-several-languages}
 
-在 `app/` 的某个文件夹里放一个 `_locales` 文件夹，每种语言一个 `<language>.json` 文件，这个文件夹和它下面的页面与 API 路由就会以这些语言提供。[examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop) 的店面是 `app/store/`，带 `_locales/zh-CN.json` 和 `_locales/en-US.json`。
+在 `app/` 的某个文件夹里放一个 `_locales` 文件夹，每种语言一个 `<language>.json` 文件，这个文件夹和它下面的页面与 API 路由就会以这些语言提供。[examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop) 的店面是 `app/store/`，带 `_locales/zh-CN.json` 和 `_locales/en-US.json`。
 
 ```yaml
 # tifa.yaml
@@ -157,7 +157,7 @@ site:
 - [渲染开关与缓存](/docs/pages-and-data/ssr-and-cache)：`SSR`、`Memo`、`Cache`，以及服务端渲染里的查询参数。
 - [服务端渲染](/docs/pages-and-data/server-render)：服务器上有什么，只在浏览器里加载的组件，Intl 和 Temporal。
 - [样式](/docs/pages-and-data/styles)：CSS、Tailwind CSS 和 shadcn/ui。
-- [Hooks](/docs/pages-and-data/hooks)：`hooks.go` 和 `setup.ts`。
+- [Hooks](/docs/pages-and-data/hooks)：`app/hooks.go` 和 `app/setup.ts`。
 - [测试](/docs/pages-and-data/testing-apps)：用 `go test` 和 `tifatest` 写测试。
 - [测试页面](/docs/pages-and-data/testing-pages)：用 Vitest 测页面组件，用 Playwright 在浏览器里测页面。
 - [手动部署](/docs/build-and-deploy/deploy-by-hand#pages-open-while-you-deploy)：你部署新版本时，在浏览器里打开的页面会怎么做。

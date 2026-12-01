@@ -51,7 +51,7 @@ pnpm dlx shadcn@latest add button card
 
 `init` 会安装组件需要的包（`radix-ui`、`class-variance-authority`、`lucide-react` 等），写入 `components.json`、`lib/utils.ts`，并把主题写进引入 Tailwind 的样式表。`add button` 会在应用根目录写入 `components/ui/button.tsx`，页面代码从 `@/components/ui/button` import 它。这两步在第一次构建之前就能用。
 
-接着把 `components.json` 的别名指到 `components/` 里，这样应用根目录只留 `hooks.go`、`app/` 和 `components/`，React hooks 的文件夹也不会被当成 `hooks.go`：
+接着把 `components.json` 的别名指到 `components/` 里，这样 shadcn 写的文件都在一个文件夹里，应用根目录的 Go 文件旁边不会多出 `hooks/` 或 `lib/`：
 
 ```json
 "aliases": {

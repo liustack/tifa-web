@@ -1,8 +1,8 @@
 ---
 name: tifa
-description: Build, change, test and deploy apps with Tifa, a full-stack Go framework where Go routes requests and loads data, React pages are rendered to HTML inside the Go process by a pure Go JavaScript engine, beastjs, and the whole app ships as one executable with no Node at run time. Use this whenever the project imports github.com/liustack/tifa, has an app/ folder with route.go, page.tsx or layout.tsx files, a .tifa/ folder or a tifa.yaml, or the user mentions Tifa, `go tool tifa`, `tifa dev`, `tifa build`, `tifa check`, route.gen, or asks for a Go plus React SSR app that deploys as a single binary on a single server or container. Read it before writing routes, pages, Layouts, hooks.go, API handlers, tests or deploy config, even for small edits, because the build rejects many ordinary-looking patterns and server rendering has rules that browser-only React does not.
+description: Build, change, test and deploy apps with Tifa, a full-stack Go framework where Go routes requests and loads data, React pages are rendered to HTML inside the Go process by a pure Go JavaScript engine, beastjs, and the whole app ships as one executable with no Node at run time. Use this whenever the project imports github.com/liustack/tifa, has an app/ folder with route.go, page.tsx or layout.tsx files, a .tifa/ folder or a tifa.yaml, or the user mentions Tifa, `go tool tifa`, `tifa dev`, `tifa build`, `tifa check`, route.gen, or asks for a Go plus React SSR app that deploys as a single binary on a single server or container. Read it before writing routes, pages, Layouts, app/hooks.go, API handlers, tests or deploy config, even for small edits, because the build rejects many ordinary-looking patterns and server rendering has rules that browser-only React does not.
 ---
-<!-- Written by Tifa v0.8.2 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.10.1 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 
 # Tifa
 
@@ -22,12 +22,12 @@ Run them in the app root (the folder with `go.mod` and `app/`). They need Go 1.2
 
 | Command | What it does |
 | --- | --- |
-| `go run github.com/liustack/tifa/cmd/tifa@latest new myapp` | Write a small working app (a todo list on SQLite) into `myapp/`. Then `cd myapp`, `go mod tidy`, `pnpm install`. Add `--module example.com/myapp` to set the module path |
+| `go run github.com/liustack/tifa/cmd/tifa@latest new myapp` | Write a small working app (a todo list on SQLite) into `myapp/`. It runs `go mod tidy` and `pnpm install` itself and makes a git repository with the first commit (skipped without git, inside another work tree, or when the commit fails for want of `user.name`), then `cd myapp`. Add `--module example.com/myapp` to set the module path, and `--empty` to start without the todo list. To take the todo list out of an app that has it, follow the list in its `README.md`: `app/todos/`, `app/about/`, the links in `app/layout.tsx`, `.todos` in `app/styles.css` and the todo lines of "This app" in `AGENTS.md` all go |
 | `go tool tifa dev --background` | Start the dev server detached and return once it answers, at http://127.0.0.1:9527 (`--addr` changes it). A plain `tifa dev` holds your terminal, so do not run it. Then `go tool tifa dev status` (`--json`, exit 1 when none runs), `go tool tifa dev logs` (`-n 100`, `-f`) and `go tool tifa dev stop`. Stop it when you finish. TSX and CSS edits update the open page in place, Go edits rebuild and reload |
 | `go tool tifa errors` | While `tifa dev` runs, print the errors since the last build: a failed build, unexpected request errors with their stack in your sources, browser errors of open pages (hydration mismatches, uncaught errors) and pages that render differently each time. Run it after you change code and after you open or reload the pages you changed. Exit status 1 means errors, 2 no `tifa dev`. `--json` prints JSON |
 | `go tool tifa build` | Analyze, generate `.tifa/`, bundle with Vite, build `bin/<app>` with the front end embedded |
 | `go tool tifa check` | The one command to run before you finish. It runs the Tifa analysis, generates `.tifa/`, then `go vet ./...`, `go test ./...` and the TypeScript check. It stops at the first step that fails |
-| `go tool tifa routes` | List the routes, and in the BUILT IN table the addresses Tifa answers that are not a folder (`/sitemap.xml`, `/robots.txt`, `/__tifa/session`, `/assets/`, files of `public/`) with the condition of each. `--json` prints the full manifest with Go types |
+| `go tool tifa routes` | List the routes, and in the BUILT IN table the addresses Tifa answers that are not a folder (`/healthz`, `/sitemap.xml`, `/robots.txt`, `/__tifa/session`, `/assets/`, files of `public/`) with the condition of each. `--json` prints the full manifest with Go types |
 | `go tool tifa docs` | Print where the docs of this Tifa version are, with one line on each doc for writing an app (`--when`, `--all`) |
 | `go tool tifa version`, `go tool tifa info` | `version` prints the Tifa version of `go.mod`. `info` prints the versions of Tifa, Go, Node and pnpm, the system and whether `tifa.yaml` is there (`--json`, `not found` for a missing program), which is what a bug report needs |
 | `go tool tifa agents` | Write this skill and the managed block of `AGENTS.md` from the installed Tifa. `--check` changes nothing and exits 1 when they are out of date |
@@ -41,10 +41,12 @@ An existing app already has the tool in `go.mod` (`go get -tool github.com/liust
 
 ```text
 myapp/
-  go.mod  hooks.go  db.go  tifa.yaml    root package: hooks and shared resources only
+  go.mod  options.go  db.go  tifa.yaml  root package: what the whole app shares, imports nothing of app/
   vite.config.ts  tsconfig.json  package.json
   app/
+    hooks.go  setup.ts                  the hooks (package app) and the front-end setup code
     route.go  layout.tsx  page.tsx      root Layout, and the page at /
+    healthz/route.go                    GET /healthz, the health check that tifa deploy asks
     todos/
       todo.go                           the todos domain (package todos), next to its pages
       todo+/                            URL segment {todo}, read with c.Param("todo")
@@ -62,7 +64,7 @@ myapp/
 | `layout.tsx` | The Layout component. It renders `<Outlet />` where the child page goes |
 | `layout_.tsx` | Like `layout.tsx`, but drops every Layout above it, the root one too |
 | `route.gen` | Generated typed module you import, never create it: `import { page, POST, type PageData } from './route.gen'`. It is written from `route.go`, `page.tsx` and `layout.tsx`: after a batch of Go changes (a return or input type, or a page or Layout added or removed), run `go tool tifa gen` once before writing the TypeScript that uses the types. `tifa dev` does it while it runs |
-| `hooks.go` | Root only. Optional `OnStart`, `OnShutdown`, `OnRequest`, `OnError`, and `OnCommand` for commands of the program |
+| `app/hooks.go` | In `app/` only (`package app`). Optional `OnStart`, `OnShutdown`, `OnRequest`, `OnError`, and `OnCommand` for commands of the program. It may import every domain |
 | `*.client.tsx` | A component loaded only in the browser, through `clientOnly` from `tifa/client` |
 
 Folder names are URL segments. `order+` is the parameter `{order}`: the folder name is the parameter name, so `booking+` under `staff/` is `/staff/{booking}`, and `/staff/booking/{id}` needs a literal folder `booking` holding `id+`. `go tool tifa routes` prints the URLs that result. `path++` is the rest of the path (last folder only). Name the Go package after the parameter: `order+` holds `package order`. Code is grouped by domain in folders under `app/`, not in shared `models/` or `handlers/` packages. Dependencies are package-level variables set up in `OnStart`, not injected.
@@ -81,11 +83,11 @@ Go side:
 
 6. Putting `Load`, `Layout`, `Memo`, a handler and so on in a file other than `route.go` of the folder. The build fails. A `Load` needs a `page.tsx` beside it, and a folder with `page.tsx` cannot declare `GET`.
 7. Calling `c.Query`, `c.Bind`, `c.BindQuery`, `c.JSON`, `c.Text` or `c.NoContent` in `Load`, in `Layout`, or in helpers they call. Take query parameters as the second parameter, `func Load(c *tifa.Ctx, q Filter) (T, error)`, and return the data or an error. There `c.Request()` is a copy with only the declared query parameters and no body: what needs the whole request goes in `OnRequest`. Do not keep `c` after the function returns (see `references/routing-and-data.md`).
-8. Doing permission checks only in a `Layout`: a cached Layout does not run again on navigation. Check in `OnRequest`, or make each page's `Load` call `tifa.Use(c, theCheckingLayout)`.
+8. Doing permission checks only in a `Layout`: a cached Layout does not run again on navigation, so a link click gets the data of the page below without the check, and the `Load` functions below run even when it refuses. The build refuses a Layout that turns visitors away by their session while a `Load` below it does not check. Check in `OnRequest`, or make each page's `Load` call `tifa.Use(c, theCheckingLayout)`.
 9. Returning types that cannot become JSON and TypeScript: interfaces, funcs, channels, a `MarshalJSON` method. Go slices and maps arrive as `[]` and `{}`, never `null`, and `time.Duration` is not accepted. Integers a browser would round (above 9007199254740991, such as snowflake IDs or `UnixNano`) are refused when a page reads them (`Load`, `Layout`, session data, a handler called with `X-Tifa-Call` by the generated function of a page). `tifatest.Start` refuses it in `Load` and `Layout` too. A plain HTTP client gets the raw number from a handler, and so does a test with `tifatest.Start` unless the request sets `X-Tifa-Call: 1`. Tag the field `json:",string"`, or send milliseconds.
 10. Changing state in a `GET`. The cross-site write check skips GET, HEAD and OPTIONS.
-11. Writing a `main`, editing anything in `.tifa/`, or setting things up in `init()`. Use `OnStart` and `OnShutdown` for resources. One-off work, such as seeding data or making a user an admin, is a command the app adds with `OnCommand` in `hooks.go`, run on the server with `go tool tifa deploy run` (see `references/routing-and-data.md`).
-12. Letting the root package import anything under `app/`. Domains import the root package for `DB` and friends, so that import would close a cycle.
+11. Writing a `main`, editing anything in `.tifa/`, or setting things up in `init()`. Use `OnStart` and `OnShutdown` for resources. One-off work, such as seeding data or making a user an admin, is a command the app adds with `OnCommand` in `app/hooks.go`, run on the server with `go tool tifa deploy run` (see `references/routing-and-data.md`).
+12. Letting the root package import anything under `app/`. Domains import the root package for `DB`, options and content collections, so that import would close a cycle. Code that needs a domain goes in `app/hooks.go`, which sits above them all: `OnStart` registers the job handlers of a domain, for example. A `hooks.go` or `setup.ts` at the root stops the build: they live in `app/`.
 13. Reading options with `os.Getenv` or your own flags. Define them in `options.go` at the root with `tifa.String`, `tifa.Int`, `tifa.Bool` and the like: `./bin/app config` lists them and a bad value stops startup.
 
 Sessions (see `references/routing-and-data.md`):
@@ -111,7 +113,7 @@ Read the one that matches the task.
 
 | File | Read when |
 | --- | --- |
-| [references/routing-and-data.md](references/routing-and-data.md) | Adding a page, a Layout or an API route. Writing `Load`, `Layout`, `tifa.Use`, method handlers with input and result, calling them from the browser, JSON rules, `hooks.go`, commands of the app with `OnCommand`, auth and sessions with `OnRequest`, or the build complains about `Ctx` usage |
+| [references/routing-and-data.md](references/routing-and-data.md) | Adding a page, a Layout or an API route. Writing `Load`, `Layout`, `tifa.Use`, method handlers with input and result, calling them from the browser, JSON rules, `app/hooks.go`, commands of the app with `OnCommand`, auth and sessions with `OnRequest`, or the build complains about `Ctx` usage |
 | [references/rendering.md](references/rendering.md) | A page fails to render on the server or does not hydrate. Using a library, date, number, chart or browser API in a page. `head` tags, `SSR` and `Memo` switches, Tailwind or shadcn/ui |
 | [references/errors-and-404.md](references/errors-and-404.md) | Showing a 404, a 403 or a failed `Load`. Redirects. Choosing between `tifa.ErrNotFound`, `tifa.Error`, `tifa.Fields` and `OnError` |
 | [references/i18n.md](references/i18n.md) | A site in several languages: `_locales` folders, language prefixes in URLs, `c.Language()`, translations with i18next, `hreflang` links |

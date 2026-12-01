@@ -8,11 +8,11 @@ import (
 	"strings"
 )
 
-// markdownForAgents answers a GET or HEAD of a page whose Accept names text/markdown, as coding
+// MarkdownForAgents answers a GET or HEAD of a page whose Accept names text/markdown, as coding
 // agents such as Claude Code send it, with the Markdown version of the page, which Tifa serves at
 // the address of the page with .md. A page without one, such as the home page, answers as usual.
 // Every page answer says Vary: Accept, since the same address has two versions.
-func markdownForAgents(app http.Handler) http.Handler {
+func MarkdownForAgents(app http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead || path.Ext(r.URL.Path) != "" {
 			app.ServeHTTP(w, r)
@@ -75,7 +75,7 @@ func acceptsMarkdown(accept []string) bool {
 	return false
 }
 
-// recorder keeps an answer so that markdownForAgents can drop it when it is not the Markdown
+// recorder keeps an answer so that MarkdownForAgents can drop it when it is not the Markdown
 // version.
 type recorder struct {
 	header http.Header

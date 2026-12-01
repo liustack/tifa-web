@@ -32,11 +32,11 @@ SERVER_ADDR=0.0.0.0:9527 ./myapp
 - Run it from the folder it keeps data in. A relative path such as the `app.db` of the `tifa new` template (the setting `db.path`) is resolved against the working directory. Back that folder up, or mount it in a container.
 - SIGINT and SIGTERM stop it gracefully: new connections stop, requests in flight get `server.shutdown_timeout` to finish, then `OnShutdown` runs. A stream with no end of its own, such as server-sent events, returns at once when it watches `tifa.ShuttingDown` (see [Streaming](/docs/guides/streaming#when-the-program-stops)). A systemd unit or a container needs nothing more than the executable, the environment and a writable data folder.
 - A `FROM scratch` container works. The program holds the time zone data its renders need. A Dockerfile and the manifests for Kubernetes are in [Deploy to Kubernetes](/docs/build-and-deploy/kubernetes).
-- Size the machine with [Performance](/docs/reference/performance#sizing-a-machine). `ssr.vms` follows the CPU limit of a container, up to 4 VMs. On more CPUs, set it.
+- Size the machine with [Performance](/docs/reference/performance#sizing-a-machine). The program sizes `ssr.vms`, `GOMEMLIMIT` and `GOMAXPROCS` for the CPUs and the memory it may use, the limits of a container or a systemd unit (`MemoryMax`) included. Two apps on one server each size themselves for the whole server: set `GOMEMLIMIT` and `ssr.vms` for each (see [Memory and CPUs of the Go runtime](/docs/reference/settings#memory-and-cpus-of-the-go-runtime)).
 
 ## Restart without dropping requests
 
-A restart stops the program, and the next one prewarms its VMs before it listens. A connection that arrives in between is refused, unless systemd holds the socket: with socket activation, systemd listens on the port and hands the socket to the program, and keeps it open while the program restarts. The system takes the connections that arrive meanwhile, and the next program answers them. A visitor only waits a little longer: on an M4 Mac, the program of the example shop answers its first page 0.42 seconds after it starts with 10 VMs, and 0.27 seconds with `ssr.vms: 1`. The first start after a build, with the file not yet in the cache of the system, took 0.79 seconds. On a Linux machine with systemd 261, the 300 requests a small app got every 10 ms while `systemctl restart` ran all answered 200, the slowest in 0.14 seconds.
+A restart stops the program, and the next one prewarms its first VMs, at most 4, before it listens. A connection that arrives in between is refused, unless systemd holds the socket: with socket activation, systemd listens on the port and hands the socket to the program, and keeps it open while the program restarts. The system takes the connections that arrive meanwhile, and the next program answers them. A visitor only waits a little longer: on an M4 Mac, the program of the example shop answered its first page 0.42 seconds after it started when it loaded 10 VMs at the start, and 0.27 seconds with `ssr.vms: 1`. With at most 4 VMs at the start, it answered 0.45 seconds after the start with `ssr.vms: 32` on a Linux server with 4 cores, where loading all 32 took 1.7 seconds. The first start after a build, with the file not yet in the cache of the system, took 0.79 seconds. On a Linux machine with systemd 261, the 300 requests a small app got every 10 ms while `systemctl restart` ran all answered 200, the slowest in 0.14 seconds.
 
 Users stay signed in across the restart only when sessions are kept outside the program. The default store lives in memory, so every restart signs everyone out (see [Where to store sessions](/docs/pages-and-data/sessions#where-to-store-sessions)). An app from `tifa new` keeps them in its SQLite database (`sessions.go`).
 
@@ -140,11 +140,13 @@ A page whose HTML is old and whose entry script is gone cannot be fixed by the p
 
 ## Health checks and metrics
 
-Tifa has no health route or metrics route of its own. Add the ones you need as API routes.
+Every program answers the health check at `/healthz`. Tifa has no metrics route: add the ones you need as API routes.
 
 ### Health check
 
-A `GET` that answers 204 while the program can serve. Check what it cannot work without, such as the database of [the database guide](/docs/guides/database), and answer 503 when that is down:
+The program answers `GET` and `HEAD /healthz` with 200 and the text `ok`. It listens only once `OnStart` is done and the VMs are loaded, so the answer says it can serve. This answer comes before `OnRequest`, so a guard that sends every visitor to a sign-in page does not turn the check away.
+
+A route of the app at `app/healthz/route.go` answers in its place, through `OnRequest` like any route. Write one to check what the app cannot work without, such as the database of [the database guide](/docs/guides/database), and answer 503 when that is down. `tifa new` writes this one, for the default app and for `--empty`:
 
 ```go
 // app/healthz/route.go
@@ -154,69 +156,14 @@ func GET(c *tifa.Ctx) error {
 	if err := notes.DB.PingContext(c.Context()); err != nil {
 		return tifa.Error{Status: 503, Message: "database unreachable"}
 	}
-	return c.NoContent(204)
+	return c.Text(200, "ok")
 }
 ```
 
-- `tifa deploy` asks for `/healthz` after each deploy and goes back when it does not answer below 500 within `deploy.start_timeout`, 30 seconds unless you set it (see [Deploy](/docs/build-and-deploy/deploy#deploy)).
-- Point the load balancer, the `HEALTHCHECK` of a container or a Kubernetes probe at `/healthz`. The program listens only once `OnStart` is done and the VMs are loaded, so the first 204 means it can render. When it is told to stop, new connections fail and the check goes red.
-- The route renders nothing, so a full render queue does not fail it, and a busy program is not restarted for being busy. Watch `tifa_renders_rejected_total` in the metrics below for that.
+- `tifa deploy` asks for `/healthz` after each deploy and goes back when it does not answer with a status from 200 to 299 within `deploy.start_timeout`, 30 seconds unless you set it (see [Deploy](/docs/build-and-deploy/deploy#deploy)).
+- Point the load balancer, the `HEALTHCHECK` of a container or a Kubernetes probe at `/healthz`. The first 200 means the program can render. When it is told to stop, new connections fail and the check goes red.
+- The route renders nothing, so a full render queue does not fail it, and a busy program is not restarted for being busy. Watch `Rejected` in [the metrics](/docs/build-and-deploy/monitoring) for that.
 
 ### Metrics
 
-`tifa.Stats()` returns the state of the VM pool, the render memo, and what it did since the program started. The counts are atomic, and reading the number of entries and VMs takes a short lock, so reading it every few seconds costs nothing you can measure. Under `tifa dev` the counts of the VM pool start again from zero each time the front end is rebuilt. This route writes it in the text format Prometheus reads, with no library:
-
-```go
-// app/metrics/route.go
-package metrics
-
-import (
-	"fmt"
-	"io"
-	"strings"
-
-	"github.com/liustack/tifa"
-)
-
-func GET(c *tifa.Ctx) error {
-	s := tifa.Stats()
-	var b strings.Builder
-	metric := func(name, kind, help string, value float64) {
-		fmt.Fprintf(&b, "# HELP %s %s\n# TYPE %s %s\n%s %g\n", name, help, name, kind, name, value)
-	}
-	metric("tifa_vms", "gauge", "VMs loaded.", float64(s.SSR.VMs))
-	metric("tifa_vms_busy", "gauge", "VMs rendering.", float64(s.SSR.Busy))
-	metric("tifa_renders_queued", "gauge", "Renders waiting for a VM.", float64(s.SSR.Queued))
-	metric("tifa_renders_total", "counter", "Renders that ran in a VM.", float64(s.SSR.Renders))
-	metric("tifa_renders_failed_total", "counter", "Renders that failed.", float64(s.SSR.Failed))
-	metric("tifa_render_seconds_total", "counter", "Time the renders took.", s.SSR.RenderTime.Seconds())
-	metric("tifa_renders_rejected_total", "counter", "Renders answered 503 as busy.", float64(s.SSR.Rejected))
-	metric("tifa_vms_replaced_total", "counter", "VMs replaced because they grew.", float64(s.SSR.Replaced))
-	metric("tifa_vms_memory_bytes", "gauge", "Bytes the VMs hold after their last GC.", float64(s.SSR.Memory))
-	metric("tifa_memo_entries", "gauge", "Entries kept.", float64(s.Memo.Entries))
-	metric("tifa_memo_hits_total", "counter", "Answered from an entry.", float64(s.Memo.Hits))
-	metric("tifa_memo_misses_total", "counter", "Rendered by the request.", float64(s.Memo.Misses))
-	metric("tifa_memo_shared_total", "counter", "Waited for another request.", float64(s.Memo.Shared))
-	metric("tifa_memo_evictions_total", "counter", "Dropped to make room for another.", float64(s.Memo.Evictions))
-	metric("tifa_memo_bytes", "gauge", "Bytes the render memo holds.", float64(s.MemoBytes))
-	metric("tifa_memo_size_bytes", "gauge", "Bytes the render memo may hold.", float64(s.MemoSize))
-	c.SetHeader("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
-	_, err := io.WriteString(c.Writer(), b.String())
-	return err
-}
-```
-
-- An app that already uses `client_golang` can write a `prometheus.Collector` instead, whose `Collect` reads `tifa.Stats()` once and sends each value with `prometheus.MustNewConstMetric`.
-- The numbers say nothing about visitors, but they say how loaded the program is. Keep the route away from the public: let the proxy in front refuse `/metrics` from outside, or check a token in the handler.
-- Before the server starts and after it stops, `tifa.Stats()` returns zeros. An app without pages has no VMs. The counts start at zero with each start of the program, which Prometheus reads as a restart.
-
-What to read, and what to change:
-
-| What you see | What it means | What to do |
-| --- | --- | --- |
-| `tifa_renders_rejected_total` grows | Renders found the queue full or waited past `ssr.wait_timeout`, and got 503 | More CPU and `ssr.vms`, or fewer renders (see [Sizing a machine](/docs/reference/performance#sizing-a-machine) and [Render queue](/docs/build-and-deploy/tuning#render-queue)) |
-| `tifa_vms_busy` is `tifa_vms` most of the time, `tifa_renders_queued` above 0 | Every VM renders and others wait | The same: the program is at its limit |
-| `rate(tifa_render_seconds_total[5m]) / rate(tifa_renders_total[5m])` | The mean time of a render | When it grows, find the page that got slower |
-| `tifa_renders_failed_total` grows | Renders throw, run past `ssr.timeout` or use up `ssr.vm_memory` | The log has each failure |
-| `tifa_vms_memory_bytes` keeps climbing, or `tifa_vms_replaced_total` grows | The VMs hold more after each collection. A VM that holds more than half of `ssr.vm_memory` is replaced | Find what the pages keep, or the leak in the app. If VMs are replaced again within minutes, raise `ssr.vm_memory` (see [Memory](/docs/reference/performance#memory)) |
-| Hits low next to misses, `tifa_memo_evictions_total` grows, `tifa_memo_bytes` near `tifa_memo_size_bytes` | The render memo drops pages before they are asked for again | A larger `ssr.memo_size` |
+`tifa.Stats()` returns the state of the VM pool and the render memo. [Watching a running app](/docs/build-and-deploy/monitoring) says what each count means, what to do when one looks wrong, and has a route that writes them for Prometheus.

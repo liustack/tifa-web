@@ -17,15 +17,9 @@ You need Go 1.27, Node 20.19 or 22.12 and later, and [pnpm](https://pnpm.io). No
 ```sh
 go run github.com/liustack/tifa/cmd/tifa@latest new tutorial-app
 cd tutorial-app
-go mod tidy
-pnpm install
 ```
 
-On a machine that has never built a Tifa app, `go mod tidy`, `pnpm install` and the first `go tool tifa dev` or `go tool tifa build` download Go and npm packages and compile Tifa, which can take a few minutes. Later runs use the caches and take seconds.
-
-`pnpm install` also runs `go tool tifa gen` (the `prepare` script of `package.json`), which writes the types of `.tifa/` that your editor reads. Open the editor after it: before, the imports of `./route.gen` show errors.
-
-`tifa new` writes files only and prints the next steps. Keep the name `tutorial-app`, because the code below imports `tutorial-app/app/todos`. The folder name is the module path, and the root package is named `tutorialapp`. Names such as `todos` are refused, since the app imports a package of that name. See [`tifa new`](/docs/build-and-deploy/create-app#tifa-new).
+`tifa new` writes the app, then runs `go mod tidy` and `pnpm install` in it, which download the Go and npm packages and write the types of `.tifa/` that your editor reads. On a machine that has never built a Tifa app, that and the first `go tool tifa dev` or `go tool tifa build`, which compiles Tifa, can take a few minutes. Later runs use the caches and take seconds. Offline, it prints the steps that are left: run them when the network works, and open the editor after `pnpm install`. Keep the name `tutorial-app`, because the code below imports `tutorial-app/app/todos`. The folder name is the module path, and the root package is named `tutorialapp`. Names such as `todos` are refused, since the app imports a package of that name. See [`tifa new`](/docs/build-and-deploy/create-app#tifa-new).
 
 ## 2. Run it and look around
 
@@ -65,7 +59,9 @@ Every folder under `app/` is a URL, and the files in it say what the URL does:
 | `app/todos/todo.go` | The todos domain: the type and the SQLite queries, next to the pages that use it |
 | `app/todos/todo+/` | `/todos/{todo}`. A folder that ends in `+` is a URL parameter, read with `c.Param("todo")` |
 | `app/about/page.tsx` | A page that needs no data: `page.tsx` alone |
-| `db.go`, `sessions.go`, `hooks.go`, `options.go` | At the root: what the whole app shares, such as the database and the store that keeps sessions in it |
+| `app/healthz/route.go` | `/healthz`, which `tifa deploy` and load balancers ask to see that the app and its database are up |
+| `db.go`, `sessions.go`, `options.go` | At the root: what the whole app shares, such as the database and the store that keeps sessions in it |
+| `app/hooks.go` | Opens the database when the app starts and closes it when it stops |
 
 See [Writing an app](/docs/start/app#folders) and [Structuring an app](/docs/start/structure).
 
@@ -507,6 +503,6 @@ The program keeps its data in `app.db` in the folder it runs in, so run from the
 - Settings, HTTPS, the cache of rendered pages: [Configuration](/docs/build-and-deploy/config).
 - Sign users in: [Sessions](/docs/pages-and-data/sessions). The app keeps sessions in `app.db` (`sessions.go`), so a restart signs nobody out.
 - Styles and shadcn/ui: [Styles](/docs/pages-and-data/styles). A site in several languages: [Writing an app](/docs/start/app#a-site-in-several-languages). Caching a page: [Render switches and caches](/docs/pages-and-data/ssr-and-cache#cache-for-cdns).
-- A bigger app to read: [examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop).
+- A bigger app to read: [examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop).
 - How `tifa dev` reacts to each change: [What each change triggers](/docs/build-and-deploy/dev-reloads). How to read its log: [Log](/docs/build-and-deploy/dev-errors#log).
 - Why the folders look the way they do: [Structuring an app](/docs/start/structure) and [Philosophy](/docs/start/philosophy).

@@ -39,7 +39,7 @@ Tifa 不发 CORS 头，也没有相关的设置。它是 `OnRequest` 里的几�
 
 ## 钩子 {#the-hook}
 
-根包里的 `cors.go`，以及放允许的源的选项：
+根包里的 `cors.go` 和放允许的源的选项，以及 `app/hooks.go` 里最先调用它的 `OnRequest`：
 
 ```go
 // CORSOrigins are the origins of other sites whose pages may call the API under /api/, such as
@@ -62,9 +62,9 @@ import (
 // corsPaths is the part of the site that other origins may call.
 const corsPaths = "/api/"
 
-// allowCORS answers the preflight of an API request, and adds the CORS headers to the answer of
+// AllowCORS answers the preflight of an API request, and adds the CORS headers to the answer of
 // the others. It returns true when it wrote the answer. OnRequest calls it first.
-func allowCORS(c *tifa.Ctx) (bool, error) {
+func AllowCORS(c *tifa.Ctx) (bool, error) {
 	r := c.Request()
 	origin := r.Header.Get("Origin")
 	if origin == "" || !strings.HasPrefix(c.Path(), corsPaths) {
@@ -89,18 +89,17 @@ func allowCORS(c *tifa.Ctx) (bool, error) {
 ```
 
 ```go
-package cors
+// app/hooks.go
+package app
 
 import (
-	"context"
-
 	"github.com/liustack/tifa"
+
+	"example.com/cors"
 )
 
-func OnStart(ctx context.Context) error { return nil }
-
 func OnRequest(c *tifa.Ctx, next func(*tifa.Ctx) error) error {
-	if done, err := allowCORS(c); done {
+	if done, err := cors.AllowCORS(c); done {
 		return err
 	}
 	return next(c)

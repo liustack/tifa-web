@@ -34,7 +34,7 @@ Tifa 默认打开的，是它不用懂你的业务就能做的检查，其余的
 | --- | --- |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Content-Security-Policy` | `frame-ancestors 'self'`，所以别的站点不能把页面放进框架里显示 |
+| `Content-Security-Policy` | `object-src 'none'; base-uri 'self'; frame-ancestors 'self'`，所以别的站点不能把页面放进框架里显示 |
 
 页面、JSON、错误和静态文件都带着它们。它们在 `OnRequest` 之前设置，所以 `OnRequest` 可以为某个路径改掉，比如合作方要在框架里显示的页面。详见[安全响应头](/docs/build-and-deploy/headers-and-origins#security-headers)。
 
@@ -68,11 +68,11 @@ Tifa 存会话。它不认识你的用户、角色和所有者。访问检查写
 
 ### 打开 HTTPS 和 HSTS {#turn-on-https-and-hsts}
 
-程序自己就能提供 HTTPS，证书来自 Let's Encrypt：设置 `server.tls_domains`。`tifa deploy` 在 `front: none` 时替你做好这件事，`front: cloudflare` 则在前面放一条 Cloudflare Tunnel，`front: nginx` 则放一个由 Tifa 安装的 nginx，证书来自 certbot。HTTPS 能用之后，设置 `server.hsts: true`（默认关闭），让浏览器一年内都只走 HTTPS。详见 [HTTPS](/docs/build-and-deploy/https)、[80 端口和 HSTS](/docs/build-and-deploy/https#port-80-and-hsts)和[应用自己接待访客](/docs/build-and-deploy/deploy-setup#the-app-serves-visitors-itself)。
+程序自己就能提供 HTTPS，证书来自 Let's Encrypt：设置 `server.tls_domains`。`tifa deploy` 在 `front: none` 时替你做好这件事，`front: cloudflare` 则在前面放一条 Cloudflare Tunnel，`front: nginx` 则放一个由 Tifa 安装的 nginx，证书来自 certbot。这时程序或者 `front: nginx` 的 nginx 会发出 HSTS，让浏览器一年内都只走 HTTPS。用 `front: cloudflare` 或 `external` 时，在 Cloudflare 或你的代理那里打开 HSTS。详见 [HTTPS](/docs/build-and-deploy/https)、[80 端口和 HSTS](/docs/build-and-deploy/https#port-80-and-hsts)和[应用自己接待访客](/docs/build-and-deploy/deploy-setup#the-app-serves-visitors-itself)。
 
 ### 打开 Content-Security-Policy {#turn-on-a-content-security-policy}
 
-设置 `server.csp: on` 后，脚本只从你自己的站点加载，经由数据混进页面的脚本不会运行。它默认关闭。可以先用 `server.csp: report-only` 试一试。Tifa 会把自己内联脚本的哈希加进每个页面的策略里。策略里不要写 `'strict-dynamic'`，否则页面不会激活。详见 [Content-Security-Policy](/docs/build-and-deploy/headers-and-origins#content-security-policy)。
+每个响应已经带着一个不限制脚本、但能拦住别的站点嵌入框架的基础策略。设置 `server.csp: on` 后，脚本只从你自己的站点加载，经由数据混进页面的脚本不会运行。可以先用 `server.csp: report-only` 试一试。Tifa 会把自己内联脚本的哈希加进每个页面的策略里。策略里不要写 `'strict-dynamic'`，否则页面不会激活。详见 [Content-Security-Policy](/docs/build-and-deploy/headers-and-origins#content-security-policy)。
 
 ### 别让密钥出现在 `Load` 的返回值里 {#keep-secrets-out-of-what-load-returns}
 
@@ -99,7 +99,7 @@ Tifa 没有限流器。`OnRequest` 能看到每个请求的方法和路径，所
 想要一个能直接抄的限流器，先 `go get golang.org/x/time/rate`。它给每个地址记一个令牌桶，表太大时就清空，只限最贵的那些路由（所有写操作，和 `q` 没有上限的搜索页），超限时答 429。把 `"/search"` 改成你自己的路由，有代理时把键换成你的代理设的头。
 
 ```go
-// hooks.go
+// app/hooks.go
 import (
 	"net"
 	"net/http"

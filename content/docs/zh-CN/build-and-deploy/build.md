@@ -13,10 +13,10 @@ order: 8
 ## `tifa build` {#tifa-build}
 
 ```sh
-tifa build [--dir app-root] [-o output-path]
+tifa build [--dir app-root] [-o output-path] [--debug-info]
 ```
 
-1. 对 `app/` 和根目录的 `hooks.go` 做静态分析。如果违反了某条约定，它会为每个问题打印 `file:line: reason`，然后退出。
+1. 对 `app/`（包括 `app/hooks.go`）和根包做静态分析。如果违反了某条约定，它会为每个问题打印 `file:line: reason`，然后退出。
 2. 把生成的代码写进 `.tifa/`。只重写内容有变化的文件，不再生成的文件会被删除。
 3. 用应用自己的 Vite 打包，它在 Node 上运行，输出写进 `.tifa/dist/`。见[前端输出](/docs/reference/build-output)。Tifa 在整个构建过程中只运行一个 Node 进程，不管 shell 里怎么设置，都使用 `NODE_ENV=production`，所以构建总是使用 React 的生产版本。它还为第 2 步用 Vite 的解析器读取 `page.tsx` 和 `layout.tsx` 的导出。没有页面的应用不用 Node 就能构建，除非它的内容集合里有条目（见[内容](/docs/pages-and-data/content#markdown-to-html)）。可执行文件从不需要 Node。
 4. 运行 `CGO_ENABLED=0 go build -o <output> -trimpath -ldflags=-w ./.tifa`。默认输出是 `bin/<模块路径的最后一段>`，不算 `/v2` 这样的主版本后缀，在为 Windows 构建时（环境里的 `GOOS`，见下文）加上 `.exe`。为任何其他系统构建时写不带后缀的名字，`-o` 按给定的值使用。生成的 main 用 `//go:embed all:dist` 把 `.tifa/dist/` 嵌入可执行文件。`-trimpath` 和 `-w` 省去构建机器上的文件夹路径和调试信息，见下文的「调试信息」。
@@ -61,7 +61,7 @@ build:
   debug_info: true
 ```
 
-`tifa dev` 总是保留调试信息，见[调试](/docs/build-and-deploy/debugging)。
+`--debug-info` 只对这一次 `tifa build` 或 `tifa dev` 生效，并盖过项目文件，`--debug-info=false` 则只让这一次不带调试信息。`tifa dev` 也遵循 `build.debug_info`，所以它的程序默认不带调试信息，这让示例 shop 在改了 Go 代码后的重新构建快约 0.1 秒（0.76 秒对 0.86 秒），而且它从不传 `-trimpath`，路径保持完整。要用 Delve 调试 `tifa dev` 的程序，见[调试](/docs/build-and-deploy/debugging)。
 
 `go build` 可以接受多个 `-ldflags`，每个针对一个包模式，没有模式时针对命令行上指定的包。对每个包，它使用最后一个匹配的，而命令行在 `GOFLAGS` 之后，所以命令行上的 `-ldflags` 会替换 `GOFLAGS` 里的。因此 Tifa 把 `GOFLAGS`（在环境里设置，或用 `go env -w` 设置）里最后一个 `-ldflags` 的参数放在 `-w` 前面：如果 `GOFLAGS=-ldflags=-X=main.version=v1`，Tifa 传的是 `-ldflags=-X=main.version=v1 -w`。当这些参数里已经有 `-w` 或 `-s` 时，它什么也不加，由它们决定。当 `GOFLAGS` 里的某个 `-ldflags` 是针对包模式的，比如 `-ldflags=all=-X=main.version=v1`，它也什么都不加：请在那里自己写上 `-w`。
 

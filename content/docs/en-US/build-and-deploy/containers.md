@@ -51,7 +51,7 @@ node_modules
 .env
 ```
 
-- `pnpm install --ignore-scripts` skips the `prepare` script, as the CI that `tifa new` writes does: `tifa build` writes `.tifa/` itself. An app that uses npm runs `npm ci --ignore-scripts` and copies `package-lock.json` instead.
+- `pnpm install --ignore-scripts` skips the `prepare` script, as the CI that `tifa new` writes does: `tifa build` writes `.tifa/` itself.
 - `go tool tifa build` runs the Go and Node steps of [Build the program](/docs/build-and-deploy/build#tifa-build) and writes one file. Build the image on the system it runs on, or with `docker buildx --platform`. A build on an ARM Mac for an x86 platform without `--platform` makes an image that does not start.
 - The program is static (`CGO_ENABLED=0`), so a distroless image is enough. `distroless/static` has the CA certificates the program needs for outgoing HTTPS, and a user `nonroot` with the number 65532. `FROM scratch` works if you copy `/etc/ssl/certs/ca-certificates.crt` from the build stage yourself.
 - `HOST=0.0.0.0` makes the program listen on every interface, as the default of `127.0.0.1` cannot be reached from outside the container. See [The port](#the-port) for why this is not `SERVER_ADDR`.
@@ -72,7 +72,7 @@ The platform ends HTTPS and sends plain HTTP to the container, so leave the prog
 
 ## Health check and stop
 
-- **Health check.** Add the `/healthz` route of [Health check](/docs/build-and-deploy/deploy-by-hand#health-check), which a new app does not have yet, and point the platform's check at it. The program listens only once `OnStart` is done, so a 204 means it can serve.
+- **Health check.** Point the platform's check at `/healthz`. The program answers 200 there once `OnStart` is done, so a 200 means it can serve, and the route a new app has there also checks the database ([Health check](/docs/build-and-deploy/deploy-by-hand#health-check)).
 - **Stop.** On SIGTERM (and SIGINT) the program stops listening, gives requests in flight `server.shutdown_timeout` (10 seconds by default), cancels the ones left and waits as long again, then runs `OnShutdown` for as long once more. That is up to 30 seconds with the default. Give the platform a stop time at least as long, or lower `SERVER_SHUTDOWN_TIMEOUT`.
 - **Logs.** The program writes its logs to stdout and stderr, which is where platforms collect them. Nothing is written to a log file.
 - **Settings and secrets.** Settings are environment variables: the key with dots turned into underscores, in upper case (see [Names](/docs/build-and-deploy/config#names)). Put them and the secrets in the platform's variables, not in the image.

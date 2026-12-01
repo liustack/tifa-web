@@ -22,7 +22,7 @@ Dockerfile 和 `.dockerignore` 在容器平台那一篇的[镜像](/docs/build-a
 
 设置就是环境变量：键里的点换成下划线，再转成大写，所以 `server.shutdown_timeout` 是 `SERVER_SHUTDOWN_TIMEOUT`，你应用的选项 `db.url` 是 `DB_URL`（见[命名](/docs/build-and-deploy/config#names)）。普通的值写在清单里，密钥放进 `Secret`。
 
-应用需要一个 `/healthz` 路由，新应用还没有：加上[健康检查](/docs/build-and-deploy/deploy-by-hand#health-check)里的那个。程序要等 `OnStart` 完成才监听，所以收到 204 就表示它能提供服务。
+探针问的是 `/healthz`，程序在 `OnStart` 完成之后就在这里回答 200，所以收到 200 就表示它能提供服务。`tifa new` 在这里写的路由会在数据库挂掉时回答 503（见[健康检查](/docs/build-and-deploy/deploy-by-hand#health-check)）。
 
 ```yaml
 apiVersion: apps/v1
@@ -80,7 +80,7 @@ spec:
 
 - **探针。** 三个探针问的是同一个路径。启动探针给程序 60 秒完成 `OnStart`，在启动时跑的迁移也算在内。存活探针要等启动探针通过后才开始。它的 `failureThreshold` 要设得高：数据库挂掉时 `/healthz` 回答 503，而重启所有 pod 并不能让数据库恢复。就绪探针失败时，pod 会离开 Service，但继续运行。
 - **停止时间。** 收到 SIGTERM 后，程序停止监听，给正在处理的请求 `server.shutdown_timeout` 的时间，取消剩下的请求并再等同样长的时间，然后再用同样长的时间运行 `OnShutdown`（见[运行它](/docs/build-and-deploy/deploy-by-hand#run-it)）。这最多是该设置的 3 倍：默认的 10 秒就是 30 秒。`terminationGracePeriodSeconds` 必须比这个时间加上 `preStop` 的停顿更长，否则 kubelet 会在中途发 SIGKILL。`preStop` 的停顿（Kubernetes 1.30 及以上）让 pod 在 Service 里再留 5 秒，这样仍在给它发请求的代理，在程序停止监听时已经把它移除了。
-- **CPU 和内存。** `ssr.vms` 跟随 CPU 限制，最多 4 个 VM。请按你给 pod 的 CPU 数设置它，内存按[内存](/docs/reference/performance#memory)来定：进程约 50 MiB，每个 VM 最多 40 MiB，再加上渲染记忆的 `ssr.memo_size`（64 MiB）。示例设置了内存限制，没有设 CPU 限制，所以 pod 不会被限速。
+- **CPU 和内存。** 程序按 pod 的 CPU 限制和内存限制来定 `ssr.vms` 和 `GOMEMLIMIT`。示例设置了内存限制，没有设 CPU 限制，所以 pod 不会被限速，也因此能看到节点的每个 CPU：`SSR_VMS` 让它的 VM 数等于它请求的 CPU 数。内存按[内存](/docs/reference/performance#memory)来定：进程约 50 MiB，每个 VM 最多 40 MiB，再加上渲染记忆的 `ssr.memo_size`（64 MiB）。
 - **多个 pod。** 每个 pod 在内存里有自己的渲染记忆，放在默认内存存储里的会话不会在 pod 之间共享。新应用的存储就是数据库，所有 pod 共用它。
 - 应用在 `OnStart` 里启动的循环（见[后台任务](/docs/guides/jobs)）会在每个 pod 里运行。请把它写成两个 pod 同时运行也没问题。
 

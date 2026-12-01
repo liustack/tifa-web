@@ -10,6 +10,8 @@ order: 11
 
 `tifa deploy setup` 让服务器、Cloudflare 和 GitHub 和 `tifa.yaml` 一致。它先打印一份计划，你同意之前什么都不改。
 
+在你的机器上，服务器还没为应用准备好时，`tifa deploy` 会自己运行这份计划里属于服务器的那部分，计划和询问的方式都一样（见[服务器还没准备好](/docs/build-and-deploy/deploy#a-server-that-is-not-ready)）。Cloudflare、GitHub Actions 和 ssh 主机名要自己运行 setup，想用 `--plan` 看计划也是。
+
 ## 按方案设置 {#set-up-with-a-plan}
 
 ```sh

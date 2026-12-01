@@ -17,15 +17,9 @@ order: 1
 ```sh
 go run github.com/liustack/tifa/cmd/tifa@latest new tutorial-app
 cd tutorial-app
-go mod tidy
-pnpm install
 ```
 
-在一台从没构建过 Tifa 应用的机器上，`go mod tidy`、`pnpm install` 以及第一次 `go tool tifa dev` 或 `go tool tifa build` 都要下载 Go 和 npm 包并编译 Tifa，可能要几分钟。之后的运行会用上缓存，只要几秒。
-
-`pnpm install` 也会运行 `go tool tifa gen`（`package.json` 里的 `prepare` 脚本），它写出 `.tifa/` 里的类型，编辑器要读它们。请在这之后再打开编辑器：之前，对 `./route.gen` 的 import 会报错。
-
-`tifa new` 只写文件，并打印接下来的步骤。请保留名字 `tutorial-app`，因为下面的代码会 import `tutorial-app/app/todos`。文件夹名就是模块路径，根包叫 `tutorialapp`。像 `todos` 这样的名字会被拒绝，因为应用会 import 同名的包。见 [`tifa new`](/docs/build-and-deploy/create-app#tifa-new)。
+`tifa new` 写出应用，然后在里面运行 `go mod tidy` 和 `pnpm install`，它们会下载 Go 和 npm 包，并写出编辑器要读的 `.tifa/` 里的类型。在一台从没构建过 Tifa 应用的机器上，这一步再加上第一次 `go tool tifa dev` 或 `go tool tifa build`（它会编译 Tifa）可能要几分钟。之后的运行会用上缓存，只要几秒。没有网络时，它会打印剩下的步骤：等网络恢复后运行它们，并在 `pnpm install` 之后再打开编辑器。请保留名字 `tutorial-app`，因为下面的代码会 import `tutorial-app/app/todos`。文件夹名就是模块路径，根包叫 `tutorialapp`。像 `todos` 这样的名字会被拒绝，因为应用会 import 同名的包。见 [`tifa new`](/docs/build-and-deploy/create-app#tifa-new)。
 
 ## 2. 运行并四处看看 {#2-run-it-and-look-around}
 
@@ -65,7 +59,9 @@ tifa dev: 19:57:44 ready in 804ms
 | `app/todos/todo.go` | 待办业务域：类型和 SQLite 查询，放在用到它的页面旁边 |
 | `app/todos/todo+/` | `/todos/{todo}`。以 `+` 结尾的文件夹是 URL 参数，用 `c.Param("todo")` 读取 |
 | `app/about/page.tsx` | 不需要数据的页面：只有 `page.tsx` |
-| `db.go`、`sessions.go`、`hooks.go`、`options.go` | 在根目录：整个应用共享的东西，比如数据库，以及把会话存在数据库里的存储 |
+| `app/healthz/route.go` | `/healthz`，`tifa deploy` 和负载均衡器用它确认应用和数据库都正常 |
+| `db.go`、`sessions.go`、`options.go` | 在根目录：整个应用共享的东西，比如数据库，以及把会话存在数据库里的存储 |
+| `app/hooks.go` | 应用启动时打开数据库，停止时关闭它 |
 
 见[编写应用](/docs/start/app#folders)和[应用的结构](/docs/start/structure)。
 
@@ -507,6 +503,6 @@ built /path/to/tutorial-app/bin/tutorial-app (build 2e121916557701e0)
 - 设置、HTTPS、已渲染页面的缓存：[配置](/docs/build-and-deploy/config)。
 - 让用户登录：[会话](/docs/pages-and-data/sessions)。应用把会话存在 `app.db`（`sessions.go`）里，所以重启不会让任何人退出登录。
 - 样式和 shadcn/ui：[样式](/docs/pages-and-data/styles)。多语言站点：[编写应用](/docs/start/app#a-site-in-several-languages)。缓存页面：[渲染开关和缓存](/docs/pages-and-data/ssr-and-cache#cache-for-cdns)。
-- 一个可以读的更大的应用：[examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop)。
+- 一个可以读的更大的应用：[examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop)。
 - `tifa dev` 如何对每次改动做出反应：[每种改动触发什么](/docs/build-and-deploy/dev-reloads)。如何读它的日志：[日志](/docs/build-and-deploy/dev-errors#log)。
 - 文件夹为什么是这个样子：[应用的结构](/docs/start/structure)和[设计理念](/docs/start/philosophy)。

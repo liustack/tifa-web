@@ -20,7 +20,7 @@ order: 14
 - **你自己的 nginx 绝不会被动。** 服务器上有一个不是 Tifa 装的 nginx 时，setup 会停下，说出它和它监听的端口，什么也不改。别的程序，或者自己接待访客的 Tifa 应用，占着 80 或 443 端口时，它同样会停下。请移除那个 nginx，停掉那个程序，或者用 `front: cloudflare`。
 - **有域名时**，也就是 `site.url` 的主机，比如 `https://shop.example.com`，setup 还会用 apt 安装 certbot 和它的 nginx 插件，并从 Let's Encrypt 拿一个证书，名字是 `tifa-shop`。80 端口回答 Let's Encrypt 的检查，其余一切用 308 送到 HTTPS。certbot 自己的定时器负责续期，一个钩子会让 nginx 重新加载。DNS 必须在 setup 之前就把域名指向服务器：在那之前 certbot 会被拒绝，setup 会说明，站点停留在普通 HTTP 上。DNS 对了之后再运行一次 setup。
 - **没有域名时**：没有 `site.url`，或者它的主机是 IP 地址或 `localhost`。应用在 80 端口上提供普通 HTTP，并拿到所有没有点名其他应用的请求。一台服务器上只能有一个应用这样：已经有另一个应用这样时，setup 会停下并说明。请给其中一个设一个域名。
-- **HSTS** 和 `front: none` 一样：默认关闭，除非你设置 `server.hsts: true`。程序发出这个头，nginx 原样传过去。
+- **HSTS** 由 nginx 在 HTTPS 上发出，有效一年，和 `front: none` 时程序做的一样。应用在它后面提供普通 HTTP，不发这个头。
 - **每次改动都先检查。** setup 写好一个站点，运行 `nginx -t`，之后才让 nginx 重新加载。重新加载不会断开其他应用的连接。`nginx -t` 或重新加载失败时，之前的文件会放回去，报错里说明 nginx 说了什么。再运行一次 setup 时，如果 nginx 没在运行，它也会把它启动。站点文件和包的改动要在服务器上拿同一把锁，`/etc/tifa/nginx.lock`，所以不同应用的两个 setup 或 remove 不会同时写。
 
 有域名且已拿到证书的应用，它的站点是这样：
@@ -50,6 +50,7 @@ server {
 	ssl_certificate /etc/letsencrypt/live/tifa-shop/fullchain.pem;
 	ssl_certificate_key /etc/letsencrypt/live/tifa-shop/privkey.pem;
 	ssl_protocols TLSv1.2 TLSv1.3;
+	add_header Strict-Transport-Security "max-age=31536000" always;
 	location / {
 		proxy_pass http://tifa-shop;
 		proxy_http_version 1.1;
@@ -110,14 +111,14 @@ deploy:
 **要填进负载均衡器的东西。** setup 和每次部署最后都会列出目标：
 
 ```text
-load balancer or proxy: send plain HTTP to these targets, and check each with GET /healthz, which a status from 200 to 499 passes (a balancer that takes one status wants 200, so give the app a /healthz route):
+load balancer or proxy: send plain HTTP to these targets, and check each with GET /healthz, which passes with a status from 200 to 299 (the program answers 200 unless the app has its own route):
   203.0.113.7:9527         vps
   203.0.113.8:9527         vps2
 ```
 
 - **目标**：每台服务器的地址加应用的端口。负载均衡器和服务器在同一个私有网络里时，改用私有地址。
 - **发给目标的协议**：HTTP。HTTPS 由负载均衡器负责。
-- **健康检查**：同一个端口上的 `GET /healthz`。写一个[健康检查](/docs/build-and-deploy/deploy-by-hand#health-check)，在应用能服务时回答 204。没有这个路由的应用回答 404，`tifa deploy` 算它正常，但只认 200 的负载均衡器会把每台服务器都标成不可用。负载均衡器的 PROXY protocol 不要打开：应用读的是普通 HTTP。
+- **健康检查**：同一个端口上的 `GET /healthz`。程序在这里回答 200，应用在 `/healthz` 的路由会代替它回答，`tifa new` 写的那个就是这样（见[健康检查](/docs/build-and-deploy/deploy-by-hand#health-check)）。负载均衡器的 PROXY protocol 不要打开：应用读的是普通 HTTP。
 
 **请求头。** `tifa deploy` 什么都不设：由负载均衡器设，由应用读。
 
@@ -136,13 +137,13 @@ load balancer or proxy: send plain HTTP to these targets, and check each with GE
 **AWS Application Load Balancer**
 
 - 一个目标组，目标类型是 `instance` 或 `ip`，协议 HTTP，端口是应用的端口。一个 HTTPS 443 的监听器带上你的证书，转发到这个目标组。
-- 健康检查：协议 HTTP，路径 `/healthz`，端口选 "traffic port"。成功代码（"Matcher"）可以写一个范围，所以 `200-499` 和 `tifa deploy` 一致，默认是 `200`。默认超时 5 秒，连续两次失败就把目标拿出去（[目标组健康检查](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)）。
+- 健康检查：协议 HTTP，路径 `/healthz`，端口选 "traffic port"。成功代码（"Matcher"）：默认的 `200` 就行。默认超时 5 秒，连续两次失败就把目标拿出去（[目标组健康检查](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)）。
 - 在服务器的安全组里，只允许负载均衡器的安全组访问应用的端口。
 
 **Google Cloud**
 
 - 一个外部 Application Load Balancer，后端服务指向服务器所在的实例组（或可用区 NEG），协议 HTTP，命名端口设成应用的端口。
-- 健康检查：HTTP，请求路径 `/healthz`，用服务端口。只有 200 才算通过，所以应用需要一个回答 200 的 `/healthz` 路由：重定向或 204 都算不可用。间隔和超时都是 5 秒，连续两次失败就把服务器拿出去（[健康检查](https://docs.cloud.google.com/load-balancing/docs/health-check-concepts)）。
+- 健康检查：HTTP，请求路径 `/healthz`，用服务端口。只有 200 才算通过，程序和 `tifa new` 写的路由回答的就是 200：你自己的路由回答重定向或 204 都算不可用。间隔和超时都是 5 秒，连续两次失败就把服务器拿出去（[健康检查](https://docs.cloud.google.com/load-balancing/docs/health-check-concepts)）。
 - 在 VPC 防火墙里只允许那个页面列出的负载均衡器和健康检查的地址段访问应用的端口，别的都不放。
 
 **DigitalOcean**

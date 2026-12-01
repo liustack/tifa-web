@@ -1,6 +1,6 @@
 ---
 title: Hooks
-description: Set up the whole app in hooks.go and setup.ts
+description: Set up the whole app in app/hooks.go and app/setup.ts
 source: docs/pages-and-data/hooks.md
 group: Pages and data
 groupOrder: 2
@@ -10,7 +10,7 @@ order: 11
 
 ## hooks.go
 
-`hooks.go` in the project root. All five functions are optional:
+`app/hooks.go`, in `package app` beside the route of the home page. All five functions are optional:
 
 ```go
 func OnStart(ctx context.Context) error         // before listening: open the database, logs, etc.
@@ -23,7 +23,8 @@ func OnCommand(root *cobra.Command)             // add commands to the program, 
 - `OnStart` gets the context of the program: it is done when the program gets SIGINT or SIGTERM. Pass it to the calls that can wait, such as `db.PingContext(ctx)`, so Ctrl-C does not wait for a database that never answers. If `OnStart` returns an error, the program stops. `ctx` stays valid after `OnStart` returns, so a goroutine may watch it, but it is done as soon as the stop signal comes: before the requests in flight finish and before `OnShutdown` runs. Work that requests feed, such as a job queue, runs on a context of its own that `OnShutdown` cancels, so the jobs the last requests queue still run (see [Background work](/docs/guides/jobs)).
 - `OnShutdown` runs once the requests in flight have returned. A handler that streams with no end of its own, such as server-sent events, would hold that for `server.shutdown_timeout`: it returns when `tifa.ShuttingDown(c.Context())` closes, as the stop starts (see [Streaming](/docs/guides/streaming#when-the-program-stops)). The `ctx` it gets ends after `server.shutdown_timeout`: pass it to every call that can wait. The program waits for `OnShutdown` to return however long it takes, and a second SIGINT or SIGTERM does not cut it short.
 - `OnRequest` runs for pages, navigation data requests, API routes and unmatched URLs. It does not run for static files, and it does not see a write that a browser sends from another site: the program refuses that with 403 first (see [Cross-site writes](/docs/build-and-deploy/headers-and-origins#cross-site-writes)). It sees the [security headers](/docs/build-and-deploy/headers-and-origins#security-headers) already set and can change them. For an unmatched URL, `c.Pattern()` is empty, and `next(c)` runs the Layouts its 404 shows inside (see [404](/docs/pages-and-data/errors#404)). On a page with `Cache` it sees an anonymous request, with no cookie, session or most headers (see [Cache for CDNs](/docs/pages-and-data/ssr-and-cache#cache-for-cdns)). What Tifa guards by default and what is left to you is in [Security](/docs/guides/security). A guard compares `c.Pattern()` with a route written as a string. When you rename a folder of `app/`, nothing else tells that string, and the guard stops matching. `tifa check` and `tifa build` warn of a string compared with `c.Pattern()` that no route of the app can have (see [Check the app](/docs/build-and-deploy/check#tifa-check)).
-- Resources the whole app shares, such as a database connection or a logger, go in files at the app root next to `hooks.go`, for example `db.go` or `middleware.go`. Each one builds a package-level variable or a function: set it up in `OnStart`, release it in `OnShutdown`, and use it directly anywhere, for example `myapp.DB` after importing `example.com/myapp`. Domains under `app/` import the root package for this. Models and queries stay in their domains. Route code uses these resources only inside functions, never while package-level variables are initialized. Do not use `init()` for setup. See [which way imports go](/docs/start/structure#which-way-imports-go).
+- `app/hooks.go` sits above the rest of the app. Resources the whole app shares, such as a database connection or a mail client, live in the root package, in files such as `db.go` and `mail.go`: a package-level variable, and the functions that open and close it. `OnStart` opens them in order and `OnShutdown` closes them in reverse. Code anywhere uses them directly, for example `myapp.DB` after importing `example.com/myapp`. The domains under `app/` import the root package for this, and `app/hooks.go` may import the root package and every domain. Models and queries stay in their domains. See [Structuring an app](/docs/start/structure#2-shared-resources-and-other-dependencies).
+- `OnStart` also hooks up what the domains offer, such as the handler of a background job: `jobs.Handle("issue-digest", issues.Digest)` (see [Background work](/docs/guides/jobs#a-job-that-needs-code-of-a-domain)). Route code uses shared resources only inside functions, never while package-level variables are initialized. Do not use `init()` for setup.
 - `next` runs the matched route, once. A second call returns an error. Pass it the `*tifa.Ctx` the route should see: `next(c)`, or `next(c.WithContext(ctx))` to store request-scoped values in the standard context, as `r.WithContext(ctx)` does for a request. The same call gives the request a deadline, see [Stopping slow work](/docs/build-and-deploy/tuning#stopping-slow-work). `c.WithContext` returns a copy and leaves `c` alone. Business packages provide typed getters.
 - The error `next` returns can be recognized with `errors.Is` and `errors.As`, a redirect as `*tifa.RedirectError`, and a render turned away because every VM is busy as `tifa.ErrSSRBusy` (see [Handling a rejected render](/docs/build-and-deploy/tuning#handling-a-rejected-render)).
 
@@ -31,7 +32,7 @@ func OnCommand(root *cobra.Command)             // add commands to the program, 
 
 ### Changing the log handler
 
-Tifa logs with `log/slog` and looks up `slog.Default()` for each message, so `slog.SetDefault` in `OnStart` changes where its lines go and in what format. See [Logs](/docs/guides/logs) for what Tifa logs, the format and the level, and logging each request.
+Tifa logs with `log/slog` and looks up `slog.Default()` for each message, so `slog.SetDefault` in `OnStart` changes where its lines go and in what format. See [Logs](/docs/guides/logs) for what Tifa logs, the format and the level, and the line for each request.
 
 ### Setting up in OnStart
 
@@ -63,10 +64,10 @@ func OnStart(ctx context.Context) error {
 
 ## setup.ts
 
-`setup.ts` in the project root is the JavaScript side of `hooks.go`. It is optional: without it, the app renders as it would with an empty one. It is plain top-level code, with no function to export:
+`app/setup.ts`, beside `app/hooks.go`, is the JavaScript side of the hooks. It is optional: without it, the app renders as it would with an empty one. It is plain top-level code, with no function to export:
 
 ```ts
-// setup.ts
+// app/setup.ts
 import { i18n } from 'tifa/i18n'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'

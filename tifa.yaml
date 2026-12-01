@@ -7,9 +7,7 @@
 # More: https://github.com/liustack/tifa/blob/main/docs/config.md
 
 # build:
-#   target: es2020          # JavaScript target of the browser bundle, such as es2019,chrome90
 #   public: public          # folder of static files served from /
-#   skip_tanstack_check: false  # true builds with a TanStack Router version tifa is not tested with
 #   debug_info: false       # true keeps the DWARF debug info in the program, for debuggers such as Delve
 #   i18next_cache: true     # false stops the server render from keeping the strings i18next translates
 
@@ -34,8 +32,7 @@ site:
 #   tls_cert: ""            # HTTPS with your own certificate file (PEM) instead, reloaded when it changes
 #   tls_key: ""             # private key file of tls_cert
 #   http_addr: ":80"        # with HTTPS: plain HTTP that answers Let's Encrypt and redirects, off for none
-#   hsts: false             # true tells browsers to keep to HTTPS for a year
-#   csp: "off"              # on lets only the site's own scripts run, report-only only reports
+#   csp: "base"             # on lets only the site's own scripts run, report-only only reports, off sends none
 #   csp_policy: "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
 #   trusted_origins: ""     # origins whose pages may send cross-site writes, such as https://admin.example.com
 #   cross_site_paths: ""    # path patterns that accept cross-site writes, such as POST /auth/apple/callback

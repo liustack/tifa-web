@@ -12,7 +12,7 @@ order: 6
 
 ## Go：Delve {#go-delve}
 
-`tifa dev` 把应用作为单独的进程运行，并保留它的调试信息，所以 [Delve](https://github.com/go-delve/delve) 可以附加到它上面。`tifa dev status` 把进程 ID 写成 `app pid`，加 `--json` 时写成 `appPid`。它是应用的进程 ID，不是 `tifa dev` 的，后者是它上面那一行的 `pid`：
+`tifa dev` 把应用作为单独的进程运行，程序带调试信息时 [Delve](https://github.com/go-delve/delve) 就可以附加到它上面。在 `tifa.yaml` 里设置 `build.debug_info: true`，或者用 `tifa dev --debug-info` 启动（见[调试信息](/docs/build-and-deploy/build#debug-info)），因为不设时 `tifa dev` 的程序没有调试信息。`tifa dev status` 把进程 ID 写成 `app pid`，加 `--json` 时写成 `appPid`。它是应用的进程 ID，不是 `tifa dev` 的，后者是它上面那一行的 `pid`：
 
 ```sh
 go tool tifa dev --background

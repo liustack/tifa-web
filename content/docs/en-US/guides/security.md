@@ -34,7 +34,7 @@ A request body may be 1 MiB (`server.body_limit`), and a bigger one gets 413. A 
 | --- | --- |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Content-Security-Policy` | `frame-ancestors 'self'`, so other sites cannot show a page in a frame |
+| `Content-Security-Policy` | `object-src 'none'; base-uri 'self'; frame-ancestors 'self'`, so other sites cannot show a page in a frame |
 
 Pages, JSON, errors and static files all carry them. They are set before `OnRequest`, so `OnRequest` can change them for a path, such as pages a partner shows in a frame. See [Security headers](/docs/build-and-deploy/headers-and-origins#security-headers).
 
@@ -68,11 +68,11 @@ Keep passwords as a slow hash, such as argon2id, and say the same thing for an u
 
 ### Turn on HTTPS and HSTS
 
-The program serves HTTPS itself with a certificate from Let's Encrypt: set `server.tls_domains`. `tifa deploy` with `front: none` does this for you, `front: cloudflare` puts a Cloudflare Tunnel in front, and `front: nginx` an nginx that Tifa installs, with a certificate from certbot. Once HTTPS works, set `server.hsts: true`, which is off by default, so browsers keep to HTTPS for a year. See [HTTPS](/docs/build-and-deploy/https), [Port 80 and HSTS](/docs/build-and-deploy/https#port-80-and-hsts) and [The app serves visitors itself](/docs/build-and-deploy/deploy-setup#the-app-serves-visitors-itself).
+The program serves HTTPS itself with a certificate from Let's Encrypt: set `server.tls_domains`. `tifa deploy` with `front: none` does this for you, `front: cloudflare` puts a Cloudflare Tunnel in front, and `front: nginx` an nginx that Tifa installs, with a certificate from certbot. The program, or the nginx of `front: nginx`, then sends HSTS, so browsers keep to HTTPS for a year. With `front: cloudflare` or `external`, turn HSTS on in Cloudflare or at your proxy. See [HTTPS](/docs/build-and-deploy/https), [Port 80 and HSTS](/docs/build-and-deploy/https#port-80-and-hsts) and [The app serves visitors itself](/docs/build-and-deploy/deploy-setup#the-app-serves-visitors-itself).
 
 ### Turn on a Content-Security-Policy
 
-With `server.csp: on`, scripts load only from your site, and a script that gets into a page through data does not run. It is off by default. Try it first with `server.csp: report-only`. Tifa adds the hashes of its own inline scripts to the policy of each page. Leave `'strict-dynamic'` out of it, or pages stop hydrating. See [Content-Security-Policy](/docs/build-and-deploy/headers-and-origins#content-security-policy).
+Every answer already carries a base policy that stops framing by other sites, and limits no script. With `server.csp: on`, scripts load only from your site, and a script that gets into a page through data does not run. Try it first with `server.csp: report-only`. Tifa adds the hashes of its own inline scripts to the policy of each page. Leave `'strict-dynamic'` out of it, or pages stop hydrating. See [Content-Security-Policy](/docs/build-and-deploy/headers-and-origins#content-security-policy).
 
 ### Keep secrets out of what `Load` returns
 
@@ -99,7 +99,7 @@ Limit public pages the same way. A query parameter that no `Load` or Layout decl
 A limiter you can copy needs `go get golang.org/x/time/rate`. It keeps a token bucket for each address, forgets the table when it gets too big, limits only the routes that cost the most (every write, and the search page whose `q` has no bound), and answers 429 over the limit. Change `"/search"` to your own routes, and the key to the header of your proxy when there is one.
 
 ```go
-// hooks.go
+// app/hooks.go
 import (
 	"net"
 	"net/http"

@@ -13,10 +13,10 @@ order: 8
 ## `tifa build`
 
 ```sh
-tifa build [--dir app-root] [-o output-path]
+tifa build [--dir app-root] [-o output-path] [--debug-info]
 ```
 
-1. Statically analyzes `app/` and the root `hooks.go`. If a convention is broken, it prints `file:line: reason` for each problem and exits.
+1. Statically analyzes `app/`, `app/hooks.go` included, and the root package. If a convention is broken, it prints `file:line: reason` for each problem and exits.
 2. Writes the generated code into `.tifa/`. Only files whose content changed are rewritten, and files no longer generated are deleted.
 3. Bundles with the app's own Vite, which runs on Node, and writes the output to `.tifa/dist/`. See [Frontend output](/docs/reference/build-output). Tifa runs one Node process for the whole build, with `NODE_ENV=production` whatever the shell sets, so the build always uses the production build of React. It also reads the exports of `page.tsx` and `layout.tsx` with Vite's parser for step 2. An app without pages builds without Node, unless its content collections have entries (see [Content](/docs/pages-and-data/content#markdown-to-html)). The executable never needs Node.
 4. Runs `CGO_ENABLED=0 go build -o <output> -trimpath -ldflags=-w ./.tifa`. The default output is `bin/<last segment of the module path>`, not counting a major version suffix such as `/v2`, with `.exe` added when the build is for Windows (the `GOOS` of the environment, see below). A build for any other system writes the bare name, and `-o` is used as given. The generated main embeds `.tifa/dist/` into the executable with `//go:embed all:dist`. `-trimpath` and `-w` leave out the folders of the build machine and the debug info, see "Debug info" below.
@@ -61,7 +61,7 @@ build:
   debug_info: true
 ```
 
-`tifa dev` always keeps the debug info, see [Debugging](/docs/build-and-deploy/debugging).
+`--debug-info` sets it for one run of `tifa build` or `tifa dev` over the project file, and `--debug-info=false` turns it off for one run. `tifa dev` follows `build.debug_info` too, so its program has no debug info by default, which makes a rebuild after a Go edit about 0.1 s faster on the example shop (0.76 s against 0.86 s), and it never passes `-trimpath`, so paths stay in full. To debug the program of `tifa dev` with Delve, see [Debugging](/docs/build-and-deploy/debugging).
 
 `go build` takes several `-ldflags`, each for a package pattern or, without one, for the packages named on the command line. For each package it uses the last one that matches it, and the command line comes after `GOFLAGS`, so a `-ldflags` there replaces the one in `GOFLAGS`. So Tifa puts the flags of the last `-ldflags` in `GOFLAGS` (set in the environment or with `go env -w`) in front of `-w`: with `GOFLAGS=-ldflags=-X=main.version=v1`, Tifa passes `-ldflags=-X=main.version=v1 -w`. It adds nothing when those flags already have `-w` or `-s`, which then decide. It also adds nothing when an `-ldflags` in `GOFLAGS` is for a package pattern, such as `-ldflags=all=-X=main.version=v1`: write `-w` there yourself.
 

@@ -1,6 +1,6 @@
 ---
 title: Layouts
-description: layout.tsx and Layout, nesting, tifa.Use, breadcrumbs and the current page, layout_.tsx, instead of route groups
+description: layout.tsx and Layout, nesting, tifa.Use, checking access, breadcrumbs and the current page, layout_.tsx, instead of route groups
 source: docs/pages-and-data/layouts.md
 group: Pages and data
 groupOrder: 2
@@ -25,8 +25,38 @@ func Layout(c *tifa.Ctx) (projects.Project, error) {
 - A Layout reads the path parameters of its own folder: `Layout` in `app/projects/project+/route.go` may read `project`, not `order`. A parameter of a folder below it reads as `""`, in `c.Param` and in `c.Request()`, since the data of the Layout stays while the visitor moves between the pages below it. The build fails where it sees such a name as a constant. A page's `Load` reads the parameters of its own path, and the build checks a constant name the same way.
 - When you switch between pages under the same Layout, the Layout component is not remounted and keeps its state. When a path parameter of its folder or of a folder above it changes (for example, you move from `/projects/a` to `/projects/b` under `app/projects/projectId+/`), the Layout remounts and its state resets, whether or not its `Layout` function reads the parameter: the path names the thing the page shows, so a draft, an open panel or the values of a form never carry over to another project. Pages work the same way, those without a `Load` too, as in Next.js. Keep what should outlive such a move, such as the scroll position of a list next to the details of an item, in a Layout above the folder of the parameter. When a query parameter changes, even one it reads, the Layout loads its data again and renders it, but is not remounted and keeps its state, as TanStack Router does by default. So a filter keeps the view the visitor chose. State a component set up from the data of `Load`, such as with `useState(data.x)`, is not reset by a new query either. Where it should follow the new data, give the component a `key` from the value, or update the state in an effect. Pages work the same way.
 - Pages and Layouts can call `tifa.Use(c, project.Layout)` to get the result of a Layout that wraps them, for the current request: the Layout of the same folder or of an ancestor folder, unless a `layout_.tsx` between drops it. The same `Layout` runs only once per request. Passing any other Layout, or anything but a package-level `Layout` function, such as a closure, fails the build where it sees it. A `Layout` function cannot use its own Layout, directly or through a helper. A Layout with query parameters cannot be passed to `tifa.Use` yet, and the build says so: when other `Load` functions need the result of a Layout, give that Layout no query parameters, and read them in the `Load` of the page.
-- On navigation in the browser, the navigation data request runs only the `Load` and `Layout` functions of the listed routes. If an ancestor Layout's data is still in the cache, that Layout is not in the list and its `Layout` does not run this time. So do not put permission checks only in a Layout. Put them in `OnRequest`, or have the page's `Load` depend on the checking Layout through `tifa.Use`, so the check runs on every request.
+- On navigation in the browser, the navigation data request runs only the `Load` and `Layout` functions of the listed routes. If an ancestor Layout's data is still in the cache, that Layout is not in the list and its `Layout` does not run this time. So a `Layout` that turns visitors away does not keep them from the pages below it: see [Checking access](#checking-access).
 - The root Layout also holds the `documentHead` of the site (see [The document shell and documentHead](/docs/pages-and-data/head#the-document-shell-and-documenthead)).
+
+## Checking access
+
+A `Layout` function that turns visitors away, such as those who are not signed in, does not keep them from the pages below it on its own:
+
+- When a `Layout` runs and refuses, the server sends no data of the routes below it: in the page that shows the error of the Layout and in the answer to a link click, each of them gets the error of the Layout. But their `Load` functions run anyway, at the same time as the `Layout` functions above, so whatever a `Load` does besides returning its data still happens: a header or a cookie it sets, a write, the time it takes. A `Load` only reads, and writes go in handlers (see [Database](/docs/guides/database#use-it-in-load-and-handlers)).
+- On a link click between pages below the Layout, the browser asks only for the data it does not have yet. It still has the data of the Layout, so its `Layout` function does not run, and nothing turns the visitor away. Anyone can send such a request for the data of one page.
+
+So check where the check runs for every request of the page:
+
+- In `OnRequest`, by the route that matched (`c.Pattern()`). It runs before any `Load`, for page loads and link clicks alike. [The guard](/docs/guides/sign-in#the-guard) shows one.
+- In the `Load` of each page below, with `tifa.Use(c, admin.Layout)` at the top. The `Layout` function then runs for the page too, still once per request, and its error is the error of the page. Calling the function that checks, such as `auth.RequireUser(c)`, works as well.
+
+```go
+// app/admin/users/route.go
+func Load(c *tifa.Ctx) ([]users.User, error) {
+	if _, err := tifa.Use(c, admin.Layout); err != nil {
+		return nil, err
+	}
+	return users.List(c.Context())
+}
+```
+
+`tifa build`, `tifa check` and `tifa dev` fail for a `Layout` function that turns visitors away by their session while a `Load` below it does not check, and name each `Load` and `Layout` to change. What they look for:
+
+- A refusal in the `Layout` function, or in a function of the module it passes the Ctx to: `tifa.Redirect`, `tifa.ErrNotFound`, or a `tifa.Error` with a 4xx status, returned on a path that depends on `tifa.Session` and that a visitor who is not signed in can take. A `Layout` that only sends signed-in visitors elsewhere, such as away from a sign-up page, is left alone.
+- A `Load` below that calls `tifa.Session` (itself or in a function it passes the Ctx to), or passes that Layout to `tifa.Use`, also through another Layout that does, checks.
+- When `OnRequest` reads the session, the build cannot tell which routes it guards, and says nothing. Nor does it for a `Load` that passes the Ctx to code it cannot read, such as an interface method or a function value.
+
+A check it does not see, such as one on a cookie or a header of your own, is yours to keep out of a Layout alone.
 
 ## Breadcrumbs and the current page
 
@@ -68,7 +98,7 @@ export default function Layout() {
 
 ## A Layout without the Layouts above
 
-Name the component file `layout_.tsx` instead of `layout.tsx`, and the Layout of the folder shows its pages without any Layout above it, the root Layout included. Only the document shell the framework writes stays around them. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop) works this way: it draws its own header and footer, and none of the workbench the root Layout draws around the other pages.
+Name the component file `layout_.tsx` instead of `layout.tsx`, and the Layout of the folder shows its pages without any Layout above it, the root Layout included. Only the document shell the framework writes stays around them. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop) works this way: it draws its own header and footer, and none of the workbench the root Layout draws around the other pages.
 
 ```text
 app/

@@ -42,11 +42,13 @@ tifa dev: 07:36:30 ready in 58.3s, open http://127.0.0.1:9527
 2026/11/26 08:00:04 INFO POST /api/orders 201 4ms /api/orders
 ```
 
-`memo miss` 是在 VM 里渲染的页面，`memo hit` 是记忆里已有的页面，`memo shared` 是等了另一个请求已经开始的渲染的页面，`memo off` 是记忆不保存的页面（`Memo = false`、404 或错误页）。`data` 是客户端跳转请求的导航数据，它不渲染任何东西。路由是页面或处理函数的模板，没有路由匹配时就没有这一项。浏览器包的文件、`public/` 里的文件、`tifa dev` 自己的请求和 Vite 的模块都没有这一行。构建出的程序不写这些行，`tifa dev` 也不给响应加任何头：memo 那个词读自页面本来就带着的 `X-Tifa-Render`。想在构建出的程序里记请求，见[记录每个请求](/docs/guides/logs#logging-each-request)。
+`memo miss` 是在 VM 里渲染的页面，`memo hit` 是记忆里已有的页面，`memo shared` 是等了另一个请求已经开始的渲染的页面，`memo off` 是记忆不保存的页面（`Memo = false`、404 或错误页）。`data` 是客户端跳转请求的导航数据，它不渲染任何东西。路由是页面或处理函数的模板，没有路由匹配时就没有这一项。浏览器包的文件、`public/` 里的文件、`tifa dev` 自己的请求和 Vite 的模块都没有这一行。构建出的程序写它自己的一行，没有 URL 和 memo 那个词（见[请求行](/docs/guides/logs#the-request-line)），`tifa dev` 也不给响应加任何头：memo 那个词读自页面本来就带着的 `X-Tifa-Render`。
 
-当一次渲染不带 locale 调用 Intl 或 `toLocale*` 方法，或者对日期不带 `timeZone` 时，应用会记一条 `tifa: ssr:` 警告，写出你源码里的位置，每个位置一次。页面照常渲染。见 [`tifa dev` 里的警告](/docs/pages-and-data/server-render#warnings-in-tifa-dev)。
+当一次渲染不带 locale 调用 Intl 或 `toLocale*` 方法，或者对日期不带 `timeZone` 时，应用会记一条 `tifa: ssr:` 警告，写出你源码里的位置，每个位置一次。你的代码在渲染时读取时间、本地时间或随机数时也一样，这些值在服务端渲染和浏览器里会不同。页面照常渲染。见 [`tifa dev` 里的警告](/docs/pages-and-data/server-render#warnings-in-tifa-dev)。
 
 `tifa dev` 把每个页面渲染两次，第二次把时钟拨快 36 小时。当同样的数据两次渲染结果不同，说明页面在渲染时读了时间或随机数，渲染记忆 memo 会把这个值冻住。终端和页面上的覆盖层都会指出这一点，附上两次渲染最先分开的位置周围的 HTML，以及你代码里读时间（`Date.now()`、`new Date()`、`Date()`）或随机数（`Math.random()`、`crypto`）的位置。包内部的读取会记在调用它们的那一行你的代码上，React、TanStack Router 和 Tifa 的读取不列出。请修改组件，或者在该页面的 `route.go` 里写 `Memo = false`（见 [SSR 与缓存](/docs/pages-and-data/ssr-and-cache#ssr-and-cache)）。这样的页面在修好之前不会被缓存。构建出来的程序不会渲染两次。
+
+同一个 URL、同一个会话的两次请求，`Load` 和 `Layout` 函数给出了不同的数据，页面却渲染得一样时，`tifa dev` 运行期间日志对每个路由警告一次。它列出不同的字段和它们前后的值，比如每次请求都变的时间，并说明渲染记忆 memo 会为每个请求重新渲染这个页面。页面照常渲染。见[每次请求都变的数据](/docs/reference/memo#data-that-changes-on-every-request)。
 
 在 `tifa dev` 下，页面在服务器上渲染时用 `console.log` 和其他 console 方法打印的内容也会被记录，带着页面和它在你源码中的位置。见 [`tifa dev` 里的 console](/docs/pages-and-data/server-render#console-in-tifa-dev)。想单步调试 Go 代码或某个组件，见[调试](/docs/build-and-deploy/debugging)。
 
@@ -59,7 +61,7 @@ tifa dev: 07:36:30 ready in 58.3s, open http://127.0.0.1:9527
 - 如果安装的 React 或 React DOM 低于 19.3.0（见 [生成的文件和应用的配置](/docs/reference/generated-files#the-apps-tsconfig-and-vite-config)），bundle 步骤会带着那条错误失败。装上更新的版本后要重启 `tifa dev`。
 - 如果最开始的第一次构建就失败，就没有旧版本可以提供。每个请求都得到 502 和原始错误，修好之后会自己恢复。
 - 如果应用启动后马上退出，或者 30 秒内没有监听，覆盖层的标题是 `The app did not start`。正文显示退出状态和应用写到 stderr 的最后 40 行，`OnStart` 的错误和 panic 都在那里。只要输出以那个 panic 的报告结尾，panic 那一行即使堆栈更长也会保留。应用记下日志后继续运行的 `panic: ` 行则不会。如果运行中的应用退出了（比如请求之外发生了 panic），标题是 `The app stopped`，正文相同。到下一次构建之前，页面请求会得到 502 和同样的文字。`tifa dev` 的日志只说应用退出了，因为应用自己的输出已经打印在它上面。
-- 如果运行中的应用无法加载重建后的 SSR 包（比如 beastjs 编译不了，或者它的顶层代码抛了错），覆盖层标题是 `The app did not load the SSR bundle`。应用继续使用它已有的包。堆栈给出源文件里的位置，调用了 beastjs 没有的 `require` 的包，会连同该怎么做一起指出来。
+- 如果运行中的应用无法加载服务端渲染里改动过的模块（用 `dev.ssr: bundle` 时是重建后的 SSR 包），比如 beastjs 编译不了的代码，或者顶层代码抛了错的模块，覆盖层标题是 `The app did not load the new server render`。应用继续使用它已有的服务端渲染。堆栈给出源文件里的位置，调用了 beastjs 没有的 `require` 的包，会连同该怎么做一起指出来。
 
 你可以关掉覆盖层。关掉它不影响以后的重新加载。
 

@@ -1,4 +1,4 @@
-<!-- Written by Tifa v0.8.2 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.10.1 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Testing a Tifa app
 
 Contents: the check command, testing domain code, testing route code with `tifatest`, middleware, signed-in requests, commands, the render clock, checking the real HTML, testing page components and pages in a browser.
@@ -11,7 +11,7 @@ Full docs (in the folder `go tool tifa docs` prints): `docs/pages-and-data/testi
 go tool tifa check
 ```
 
-Run it before you finish. It runs, and stops at the first failure: the Tifa analysis, the `.tifa/` generation, `go vet ./...`, `go test ./...` and the TypeScript check (`tsc --noEmit` with the app's own `typescript`). An app without pages skips the TypeScript step. The TypeScript step needs `pnpm install` (or npm) to have been run.
+Run it before you finish. It runs, and stops at the first failure: the Tifa analysis, the `.tifa/` generation, `go vet ./...`, `go test ./...` and the TypeScript check (`tsc --noEmit` with the app's own `typescript`). An app without pages skips the TypeScript step. The TypeScript step needs `pnpm install` to have been run.
 
 A new app has `.github/workflows/ci.yml`, which runs this command on pull requests and pushes to `main`.
 
