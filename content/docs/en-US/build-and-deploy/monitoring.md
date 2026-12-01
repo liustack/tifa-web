@@ -8,11 +8,11 @@ order: 25
 ---
 
 
-`tifa.Stats()` says how busy the program is and how much render work the [render memo](/docs/reference/memo) saves. Read it from a route of your own, write it in the format your monitoring system takes, and look at it when the app feels slow or the machine looks too small or too large. Tifa has no metrics route of its own, and the health check at `/healthz` is in [Deploy by hand](/docs/build-and-deploy/deploy-by-hand#health-check).
+`tifa.Stats()` says how busy the program is, how much render work the [render memo](/docs/reference/memo) saves and how much memory and CPU the Go runtime uses, with the stats your app adds for its libraries and its own code. Read it from a route of your own, write it in the format your monitoring system takes, and look at it when the app feels slow or the machine looks too small or too large. Tifa has no metrics route of its own, and the health check at `/healthz` is in [Deploy by hand](/docs/build-and-deploy/deploy-by-hand#health-check).
 
 ## What it returns
 
-Counts run from the start of the program. The other fields are the state at the moment you call it. Before the server starts and after it stops, `tifa.Stats()` returns zeros. An app without pages has no VMs. Under `tifa dev` the counts of the VM pool start again from zero each time the front end is rebuilt.
+Counts run from the start of the program. The other fields are the state at the moment you call it. Before the server starts and after it stops, `SSR` and `Memo` are zero and `App` is empty, while `Runtime` and `Process` are filled. An app without pages has no VMs. Under `tifa dev` the counts of the VM pool start again from zero each time the front end is rebuilt.
 
 `SSR`, the VM pool that renders pages:
 
@@ -43,6 +43,39 @@ Counts run from the start of the program. The other fields are the state at the 
 | `MemoSize` | What it may hold, `ssr.memo_size` (next to `Memo` too) |
 
 A 304 is answered before the memo is asked, and counts in none of them. Navigation data (the requests of a link click), pages with `Memo = false` and requests with a render clock do not go through the memo, so they do not count either. `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` and the `.md` version of a page count with the pages: a miss there is a file built.
+
+`Runtime`, the Go runtime, read from `runtime/metrics` without stopping the program:
+
+| Field | What it is |
+| --- | --- |
+| `Goroutines` | Goroutines now |
+| `GOMAXPROCS` | Threads that may run Go code at once |
+| `LiveHeapBytes` | The heap the last collection kept |
+| `HeapGoalBytes` | The heap size at which the next collection starts |
+| `TotalMemoryBytes` | All the memory the Go runtime has mapped: heap, stacks and its own. The VMs are Go memory too |
+| `GCCycles` | Collections that ran |
+| `GCPauses` | Times a collection stopped the program |
+| `GCPauseP50Time`, `GCPauseP99Time`, `GCPauseMaxTime` | The median, the 99th percentile and the longest of those pauses since the start, rounded up to the bucket of the runtime's histogram |
+| `GOGC` | `GOGC`, `-1` when it is off |
+| `GOMEMLIMITBytes` | `GOMEMLIMIT`, the largest `int64` when there is none |
+| `CPUTime` | CPU time the Go code and the runtime used, as of the end of the last collection |
+| `GCCPUTime` | The part of `CPUTime` the collections used |
+
+`CPUTime` and `GCCPUTime` are estimates of the runtime, which counts them at the end of each collection: compare them with each other, not with the CPU time `top` shows.
+
+`Process`, the program:
+
+| Field | What it is |
+| --- | --- |
+| `PID` | Its process ID |
+| `Started` | When it started |
+| `UpTime` | How long it has run |
+| `Module`, `Version` | The module of the app and its version, as `go version -m` shows them |
+| `Revision`, `Modified` | The commit it was built from, and whether files had changed |
+| `Tifa` | The version of Tifa it was built with |
+| `GoVersion` | The Go it was built with |
+
+`App` holds the sections your app added, by name: see [Adding the stats of a library or of your app](#adding-the-stats-of-a-library-or-of-your-app).
 
 ## The counts of each route
 
@@ -83,6 +116,40 @@ What it costs: for each page that enters the memo, a hash of what it shows, unde
 | `Evictions` grows, `MemoBytes` near `MemoSize` | The memo drops pages before they are asked for again | A larger `ssr.memo_size` |
 
 Some misses are normal. The first request for each URL renders, a write changes the data of the pages that show it, and a search or a page number nobody asked for before is a new page.
+
+## Adding the stats of a library or of your app
+
+Add a section with one call in `OnStart`. A library gives a function that returns its stats, and you name the section after the library:
+
+```go
+// app/hooks.go
+func OnStart(ctx context.Context) error {
+	// ...open the database...
+	tifa.AddStats("sqlite", func(ctx context.Context) (any, error) { return sqlite.Stats(), nil })
+	return nil
+}
+```
+
+- **Tifa calls the function only when the stats are read,** never for a request, with a context that ends after about a second. An error, a panic or a missed deadline shows in that section as `tifa.StatsError{Error: "..."}`, and the other sections still come back. Return quickly: no query that can wait on a lock.
+- **One section per library,** named after it, with the numbers of the whole process. Sections of your own code take names of your own, such as `cache-users` and `cache-orders`. A name is lowercase letters, digits, `-`, `_` and `.`, and starts with a letter.
+- **Return a plain struct.** The section is written with `encoding/json`, so its fields keep their Go names: give them no json tags. Say the unit in the type and the name: a `time.Duration` named `...Time` or `...Duration` (written in nanoseconds), a byte count named `...Bytes`, a moment as a `time.Time`. Counters only grow from the start of the process, and every other number is its value now.
+- **What `OnStart` adds lasts until the server stops.** Tifa removes the sections before `OnStart` runs and when the server stops, so a test that starts the app twice adds the same names again.
+
+`AddStats` panics, when the program starts, for a name added twice (it says where both calls are), one of Tifa's sections (`ssr`, `memo`, `runtime`, `process`), a name with other characters, a nil function, and a call once the server listens.
+
+In Go, the section is `tifa.Stats().App["sqlite"]`, the value your function returned. In JSON, `tifa.Stats()` has one key for each section: `ssr`, `memo` (with `MemoBytes` and `MemoSize`), `runtime`, `process`, then your sections by name:
+
+```text
+{
+  "ssr": {"VMs": 4, "Busy": 1, ...},
+  "memo": {"Entries": 120, "Hits": 5130, ..., "MemoBytes": 9437184, "MemoSize": 67108864},
+  "runtime": {"Goroutines": 31, "GOMAXPROCS": 4, ...},
+  "process": {"PID": 812, "Started": "2026-12-01T09:12:03Z", ...},
+  "sqlite": {...}
+}
+```
+
+A section whose value does not encode as JSON shows its error as `{"Error": "..."}`, and the others still come back.
 
 ## A metrics route for Prometheus
 
@@ -148,6 +215,22 @@ func GET(c *tifa.Ctx) error {
 - The numbers say nothing about visitors, but they say how loaded the program is and which pages it serves. Keep the route away from the public: let the proxy in front refuse `/metrics` from outside, or check a token in the handler.
 - The counts start at zero with each start of the program, which Prometheus reads as a restart, as after a deploy.
 
+## Reading a running program on its machine
+
+Set `server.debug_socket` to a path, and the program opens a Unix socket there that only its own user may open (mode `0600`), and answers `GET /stats` on it with the JSON of `tifa.Stats()`. `stats`, a command of every program, reads the same setting and prints that JSON:
+
+```sh
+SERVER_DEBUG_SOCKET=/run/shop/debug.sock ./shop &
+SERVER_DEBUG_SOCKET=/run/shop/debug.sock ./shop stats
+```
+
+- It is off by default: a program run by hand or in a container opens nothing it was not asked to.
+- [`tifa deploy setup`](/docs/build-and-deploy/deploy-setup) turns it on for the service of the app, at `/run/user/<uid of tifa>/tifa-<app>/debug.sock`, and [`tifa deploy status` and `tifa deploy stats`](/docs/build-and-deploy/deploy-operate#what-the-program-says-about-itself) read it over ssh: the checks of `status` say what to change, and `stats` shows every number.
+- It only reads, and answers nothing else. It has no route under the address of the site and no port, so visitors never reach it. Who can read it is who can log in as the user of the program.
+- At start, a socket file that a program left when it died is removed. When another program answers on the path, or the path is a file that is not a socket, the program does not start and says why. The file goes when the program stops.
+- It works on Windows 10 and later too.
+- A team that scrapes with Prometheus keeps the route above: the socket gives it nothing new.
+
 ## How often to read it
 
-The counts are atomic, and reading the number of entries and VMs takes a short lock, so reading it every few seconds, as Prometheus does, costs nothing you can measure. Each call builds the map of the routes anew, a few hundred bytes for an app of a few dozen routes, so it is safe from many requests at once but has no place in the path of every page.
+The counts are atomic, reading the number of entries and VMs takes a short lock, and `runtime/metrics` reads in microseconds without stopping the program, so reading it every few seconds, as Prometheus does, costs nothing you can measure. Each call builds the map of the routes anew, a few hundred bytes for an app of a few dozen routes, and calls the functions of `tifa.AddStats` at once, so it takes as long as the slowest of them, a second at most. It is safe from many requests at once but has no place in the path of every page.

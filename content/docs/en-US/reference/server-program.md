@@ -15,9 +15,10 @@ order: 14
 | `serve` (default) | Loads the config, sets up [HTTPS](/docs/build-and-deploy/https) when it is on, runs `OnStart`, listens on `server.addr` (and with HTTPS on `server.http_addr`), and on SIGINT or SIGTERM shuts down gracefully and runs `OnShutdown`. Both addresses stop accepting and finish their requests together |
 | `config` | Prints every setting, of Tifa and of the app, with its value and where the value comes from, as a commented YAML file a deployment can pass with `-c` |
 | `version` | Prints the versions of the app module, the Tifa module and Go |
+| `stats` | Prints what the program that runs on this machine answers on its debug socket, `server.debug_socket`: the JSON of `tifa.Stats()`. It reads the settings as `serve` does, so it finds the socket the service was given. With the setting empty, or nothing answering, it says so and exits with 1. See [Reading a running program on its machine](/docs/build-and-deploy/monitoring#reading-a-running-program-on-its-machine) |
 | A command of the app | What [`OnCommand`](/docs/pages-and-data/hooks#hooksgo) adds. Loads the settings as `serve` does, takes the same flags of the settings, and runs without `OnStart`, `OnShutdown`, the server or the VMs. Its context ends on SIGINT or SIGTERM, and a second one ends the program. An error it returns is printed once and the program exits with 1. See [Commands of the app](/docs/guides/commands) |
 
-`help` and `completion` come from Cobra. `--help` lists the commands of the app next to these. A command of the app with the name or an alias of one of the five, or with a flag of the settings, stops the program at start with the reason.
+`help` and `completion` come from Cobra. `--help` lists the commands of the app next to these. A command of the app with the name or an alias of one of the six, or with a flag of the settings, stops the program at start with the reason.
 
 Settings come from, highest first: command-line flags, environment variables, the `.env` file of the working folder, the file given with `-c` (or `--config`), the values of `tifa.yaml` built into the program, and the defaults. The program does not read `tifa.yaml` itself. A flag that is no setting is an error. Variables and file keys that are no setting are left alone. See [Configuration](/docs/build-and-deploy/config#where-settings-come-from).
 
