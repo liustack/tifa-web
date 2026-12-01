@@ -1,4 +1,4 @@
-<!-- Written by Tifa v0.10.1 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.10.2 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Routing and data
 
 Contents: URLs from folders, `route.go`, `Load`, Layouts and `tifa.Use`, method handlers, `Ctx`, what `Load` may do with `Ctx`, the page side (`route.gen`), JSON rules, `app/hooks.go` and commands of the app, sessions.

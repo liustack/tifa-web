@@ -1,7 +1,7 @@
 # Notes for coding agents
 
 <!-- tifa:begin -->
-<!-- Written by Tifa v0.10.1 with go tool tifa agents. After an upgrade run it again: it refreshes the text between these markers and leaves the rest of this file alone. Put your own notes outside it. -->
+<!-- Written by Tifa v0.10.2 with go tool tifa agents. After an upgrade run it again: it refreshes the text between these markers and leaves the rest of this file alone. Put your own notes outside it. -->
 
 This is a [Tifa](https://github.com/liustack/tifa) app. Go routes requests, loads data and runs the hooks. React pages render to HTML inside the Go process (beastjs, no Node at run time), and TanStack Router takes over in the browser. The build bundles the front end with Vite on Node into one executable that needs no Node.
 
@@ -15,7 +15,7 @@ Before you change code, read the docs that apply. [Docs](#docs) at the end of th
 | `go mod tidy` | After you add or remove a Go import. Until then `go build` and `go tool tifa` stop with "missing go.sum entry" |
 | `go tool tifa gen` | Write the generated types into `.tifa/`. Run it once after a batch of Go changes, before the TS that uses them. `tifa dev` does it itself |
 | `go tool tifa dev --background` | Start the dev server detached (plain `tifa dev` holds the terminal) and return once it answers at http://127.0.0.1:9527. Then `go tool tifa dev status`, `logs` and `stop`. Stop it when you finish |
-| `go tool tifa errors` | While `tifa dev` runs, print the errors since the last build, those of the browser too. Run it after a change and after you open the pages you changed. Exits with 1 when there are errors |
+| `go tool tifa errors` | Print the errors `tifa dev` saw since the last build. Run it after a change and after you open the pages you changed, or add `--visit /path` to render one with no browser. Exits 1 on errors |
 | `go tool tifa check` | The one command to run before you finish: the routing conventions, `.tifa/`, `go vet ./...`, `go test ./...` and the TypeScript check. It stops at the first step that fails |
 | `go tool tifa build` | Generate `.tifa/`, bundle the front end and build `bin/` |
 | `go tool tifa routes` | List the routes, their URLs and the addresses Tifa answers itself |
