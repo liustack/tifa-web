@@ -90,7 +90,7 @@ export default function StatsPage() {
 - `.client.tsx` 文件 import 的任何东西，都不会进入 SSR 包。在浏览器里，它是一个单独的 chunk，在组件第一次渲染时才获取，即使页面本身属于入口脚本（根布局就是）也一样。
 - 组件会比页面的其余部分晚一会儿才出现，因为它的代码是在水合之后才获取的。如果获取失败，组件会抛出错误，最近的 `ErrorBoundary` 会显示出来。
 
-这样把只在浏览器里用的库挡在 SSR 包之外，让示例商店的 SSR 包小了三分之一，统计页的渲染快了 21%。完整的数字见 [优化](https://github.com/liustack/tifa/blob/v0.8.2/docs/studies/optimizations.md#build)。
+这样把只在浏览器里用的库挡在 SSR 包之外，让示例商店的 SSR 包小了三分之一，统计页的渲染快了 21%。完整的数字见 [优化](https://github.com/liustack/tifa/blob/v0.10.1/docs/studies/optimizations.md#build)。
 
 ## 服务端渲染里的 Intl {#intl-in-server-rendering}
 
@@ -111,7 +111,9 @@ export default function StatsPage() {
 - 给每个调用都传上语言区域，对日期还要传 `timeZone`，它们来自 `Load` 或布局的数据。它们从哪里来由应用决定：用户保存的设置，浏览器把 `Intl.DateTimeFormat().resolvedOptions().timeZone` 存进的 cookie，或者 `c.Header("Accept-Language")`。来自请求的值，在到达页面之前要先检查：未知的时区会抛出 `RangeError`，渲染就会失败。
 - 不要用 `Date` 的本地时间方法来渲染（`getHours`、`getDate`、`toString`、`new Date(2026, 0, 1)`）：它们在服务器上给出 UTC，在浏览器里给出用户的时区。请用 UTC 方法，或者带 `timeZone` 的 Intl。
 - 依赖当前时间的文本，比如「3 分钟前」，不管你传什么，渲染和水合时都会不同。请在 `Load` 里计算它，或者在 `useEffect` 里渲染它。
+- 在渲染里生成的随机数或 id，比如 `Math.random()` 或 `crypto.randomUUID()`，也会不同。请在 `useEffect` 里生成，在 `Load` 里算好，或者用 React 的 `useId`。
 
+`tifa dev` 会对上面每一种发出警告，见 [`tifa dev` 里的警告](#warnings-in-tifa-dev)。
 ```go
 type Receipt struct {
 	Amount   float64 `json:"amount"`
@@ -160,6 +162,14 @@ export default function ReceiptPage() {
 ```
 
 每个位置只记录一次，`tifa dev` 重新加载 SSR 包之后会再记录一次。警告不会改变渲染。构建出的程序不做检查。包内部的调用，会先写出包的文件，你的代码在调用栈更靠下的位置。
+
+如果你的代码在渲染时读取了时间、本地时间或随机数，也会记录一条警告，每个位置一次，直到 `tifa dev` 停止：
+
+```text
+2026/10/16 08:00:00 WARN tifa: ssr: Date.now() at app/orders/order+/header.tsx:9:21 while the server renders. The value differs between the server render and the browser, so if it reaches the HTML React reports a hydration mismatch. Read it in a useEffect, or compute it in Load and pass it to the page as data.
+```
+
+会点名的调用有：不带参数的 `Date.now()`、`new Date()` 和 `Date()`，`performance.now()`，`Math.random()`，`crypto.getRandomValues()` 和 `crypto.randomUUID()`，以及给出日期本地时间的方法：`getFullYear`、`getMonth`、`getDate`、`getDay`、`getHours`、`getMinutes`、`getSeconds`、`getMilliseconds`、`getTimezoneOffset`、`toString`、`toDateString` 和 `toTimeString`。对本地时间方法，建议改用 UTC 方法或固定的时区。Tifa 无法判断这个值会不会进入 HTML，所以只给 `useEffect` 回调或日志用的读取也会收到警告，可以不理它。包内部、React、TanStack Router 或 Tifa 运行时里的读取不会被点名，只在浏览器里运行的代码也不会。带多个数字的 `new Date(2026, 0, 1)` 同样读取本地时间，它没有警告。
 
 ### 开销 {#cost}
 

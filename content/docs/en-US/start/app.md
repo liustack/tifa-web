@@ -10,18 +10,18 @@ order: 2
 
 This page covers how a Tifa app is laid out: how folders under `app/` become URLs, which files Tifa reads, how static files are served, and what to write in place of habits from other frameworks.
 
-For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop). For the build, the generated files and how to set up go.mod, see [Build the program](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
+For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop). For the build, the generated files and how to set up go.mod, see [Build the program](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
 
 ## Folders
 
 ```text
 myapp/
   go.mod
-  hooks.go                          process and request hooks (optional)
-  setup.ts                          top-level code, run before the first render on the server and in the browser (optional)
   options.go                        options of the app, see Configuration (optional)
   db.go                             resources the whole app shares: package-level variables and functions (optional)
   app/
+    hooks.go                        process and request hooks (optional)
+    setup.ts                        top-level code, run before the first render on the server and in the browser (optional)
     route.go  layout.tsx            root Layout (Layout in route.go), wraps every page, and / (GET in route.go)
     projects/
       project.go  project_test.go   the project domain: Project, GetProject, ListProjects
@@ -104,10 +104,10 @@ Vite says the same: prefer importing assets, and use `public/` for files never r
 | A folder named `[id]`, `[...slug]`, `$id`, `:id`, `(group)` or `@slot` | `id+` and `slug++` (see [URLs come from folders](#urls-come-from-folders)). There are no route groups and no parallel routes | error |
 | `+page.svelte`, `+page.server.ts`, `_index.tsx` (only in a folder with no `page.tsx`) | `page.tsx`, `layout.tsx` and `route.go` (see [The files of a folder](#the-files-of-a-folder)) | error |
 | `page.js`, `layout.jsx`, `route.ts` without `page.tsx`, `layout.tsx` or `route.go` beside them, `$id.tsx` | The same | warning |
-| `middleware.ts`, and `loading`, `error` or `not-found` files in a route folder | `OnRequest` in `hooks.go`, and the `ErrorBoundary` export (see [404](/docs/pages-and-data/errors#404)) | warning |
+| `middleware.ts`, and `loading`, `error` or `not-found` files in a route folder | `OnRequest` in `app/hooks.go`, and the `ErrorBoundary` export (see [404](/docs/pages-and-data/errors#404)) | warning |
 | In `route.go`, a function `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `Load` or `Layout` that takes `http.ResponseWriter`, `*http.Request`, `*gin.Context`, `echo.Context` or `*fiber.Ctx` | `func POST(c *tifa.Ctx, in AddInput) (Todo, error)`, or `func POST(c *tifa.Ctx) error` with `c.Writer()` and `c.Request()` (see [Method handlers with input and result](/docs/pages-and-data/handlers#method-handlers-with-input-and-result)) | error |
 
-What Tifa allows is not reported. `@tanstack/react-router` and `@tanstack/react-query` are fine. A page may export `action`, `loader`, `metadata`, `revalidate` or `dynamic` for its own use when the value is not what the other framework writes (a function for `loader` and `action`, an object for `metadata`, a number or `false` for `revalidate`, one of `auto`, `force-dynamic`, `error` and `force-static` for `dynamic`). The exports and calls are read in `page.tsx`, `layout.tsx` and `layout_.tsx` only. Imports and directives are read in every TypeScript file of `app/` and in `setup.ts`, except tests.
+What Tifa allows is not reported. `@tanstack/react-router` and `@tanstack/react-query` are fine. A page may export `action`, `loader`, `metadata`, `revalidate` or `dynamic` for its own use when the value is not what the other framework writes (a function for `loader` and `action`, an object for `metadata`, a number or `false` for `revalidate`, one of `auto`, `force-dynamic`, `error` and `force-static` for `dynamic`). The exports and calls are read in `page.tsx`, `layout.tsx` and `layout_.tsx` only. Imports and directives are read in every TypeScript file of `app/`, `app/setup.ts` among them, except tests.
 
 ### No static generation
 
@@ -123,7 +123,7 @@ Tifa has no `loading.tsx`. A page is rendered whole on the server, so a first vi
 
 ## A site in several languages
 
-Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
+Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
 
 ```yaml
 # tifa.yaml
@@ -157,7 +157,7 @@ The [guide](/docs/guides/i18n) goes through all of it: translating, the language
 - [Render switches and caches](/docs/pages-and-data/ssr-and-cache): `SSR`, `Memo`, `Cache`, and query parameters in the server render.
 - [The server render](/docs/pages-and-data/server-render): what the server has, components to load only in the browser, Intl and Temporal.
 - [Styles](/docs/pages-and-data/styles): CSS, Tailwind CSS and shadcn/ui.
-- [Hooks](/docs/pages-and-data/hooks): `hooks.go` and `setup.ts`.
+- [Hooks](/docs/pages-and-data/hooks): `app/hooks.go` and `app/setup.ts`.
 - [Testing](/docs/pages-and-data/testing-apps): tests with `go test` and `tifatest`.
 - [Testing pages](/docs/pages-and-data/testing-pages): page components with Vitest, and pages in a browser with Playwright.
 - [Deploy by hand](/docs/build-and-deploy/deploy-by-hand#pages-open-while-you-deploy): what pages open in a browser do when you deploy a new version.

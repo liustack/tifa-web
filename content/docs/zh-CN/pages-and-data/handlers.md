@@ -26,6 +26,7 @@ func POST(c *tifa.Ctx, in ShipInput) (Shipment, error)
 - 当输入类型有 `Validate` 方法时（必须是 `func() error` 或 `func(c *tifa.Ctx) error`），它在解码之后、处理函数之前运行。返回 `nil` 就继续。有了 Ctx，`Validate` 可以读取请求：用 `c.Language()` 给出访问者所用语言的消息（见[校验消息](/docs/guides/i18n#validation-messages)），还有 `c.Param`、`c.Query`、`c.QueryValues`、`c.Header`、`c.Cookie`、`c.Path()`、`c.Context()`、`c.Request()` 和 `tifa.Session`。它只做检查，只用返回的错误来回答，所以当 `Validate`，或它把 Ctx 传进去的函数，写响应（`c.JSON`、`c.Text`、`c.NoContent`、`c.SetHeader`、`c.SetCookie`、`c.Writer`）、再次读取请求体（`c.Bind`、`c.BindQuery`、`c.SetBodyLimit`、`c.SetReadTimeout`）、调用 `tifa.SetSession` 或 `tifa.ClearSession`，或调用 `tifa.Use` 时，构建会失败。Ctx 可以去 `Load` 里允许它去的地方（见 [Load 如何使用 Ctx](/docs/pages-and-data/loading-data#how-load-may-use-ctx)）。`tifa.Error` 或 `tifa.Fields` 会原样作为响应，所以要标记单个字段，就返回 `tifa.Fields`。把它们收集到一个 `tifa.Fields{}` 里，最后 `return fields.Err()`，没有添加任何内容时它是 nil（空的 `tifa.Fields` 仍然是一个错误）。其他任何错误和处理函数返回的一样，算应用自己出的错：交给 `OnError`，没有 `OnError` 时以 500 响应，用户看不到它的文字（见[你返回的错误会变成什么](/docs/pages-and-data/errors#what-an-error-you-return-becomes)）。
 - 浏览器从另一个站点发来的 POST、PUT、PATCH 或 DELETE（包括表单和 multipart），会在处理函数运行之前被以 403 响应，所以处理函数不需要为此做自己的检查。`server.trusted_origins` 和 `server.cross_site_paths` 可以放行指定的来源和路径（见[跨站写入](/docs/build-and-deploy/headers-and-origins#cross-site-writes)）。
 - 无法解码的请求体或查询字符串，会以 400 响应（请求体超过限制是 413，内容类型不对或没有、或把 JSON 发给含文件的输入是 415，请求体没有按时到达是 408），并且处理函数不会运行。
+- 带着表单类型发来的 JSON 请求体，会以 400 响应，消息里说明要发送 `Content-Type: application/json`。`curl -d '{"name":"x"}'` 就会这样发。没有这项检查时，输入会是空的，并以校验失败的样子返回。判断条件是：请求体是 URL 编码的表单，只有一个字段，字段名以 `{` 或 `[` 开头。正常的表单，包括值里带花括号的，不受影响。
 - 自己写响应的处理函数，用 `c.Bind(&in)` 解码请求体，用 `c.BindQuery(&in)` 解码查询字符串。它们按字段的 `json` 标签命名，再按 Go 名，和有类型的输入一样。传给它们的结构体里有名字不同的 `form` 标签，会让构建失败，和有类型的输入一样（构建看不到类型的值，比如在接口后面的，不会检查，标签被忽略）。`c.Bind` 也会从 multipart 表单填充 `*multipart.FileHeader` 和 `[]*multipart.FileHeader` 字段。
 
 ### 输入里的文件 {#files-in-the-input}
@@ -75,7 +76,7 @@ await POST({ input: { title, photo: file instanceof File ? file : null, extras: 
 每个请求体都受 `server.body_limit` 限制，每个请求也只有 `server.read_timeout` 的时间把它发完。接收上传的路由这两样都要更大。在 `OnRequest` 里为需要的请求设置它们，要在任何东西读取请求体之前设置。也要匹配方法：页面的 GET 没有请求体可等。
 
 ```go
-// hooks.go
+// app/hooks.go
 func OnRequest(c *tifa.Ctx, next func(*tifa.Ctx) error) error {
 	if c.Pattern() == "/photos" && c.Request().Method == http.MethodPost {
 		if err := c.SetBodyLimit(100 << 20); err != nil {
@@ -89,7 +90,7 @@ func OnRequest(c *tifa.Ctx, next func(*tifa.Ctx) error) error {
 }
 ```
 
-- `c.SetBodyLimit(n)` 的 `n` 是字节数。超过它的请求体，会在处理函数运行之前以 413 响应。没有输入参数、自己读 `c.Request().Body` 的处理函数，读的时候拿到的是一个 `*http.MaxBytesError`：用 `tifa.Error{Status: 413, Message: "The file is too large."}` 回答它，不然它就是意外错误，交给 `OnError`。这个上限统计整个请求体：文件、其他字段和 multipart 的分隔结构。如果想不重新构建就能改，数字可以取自[应用的选项](/docs/build-and-deploy/config#options-of-the-app)：`c.SetBodyLimit(int64(UploadLimit))`，其中 `UploadLimit = tifa.Size("upload.limit", 4<<20, "Largest upload")`。
+- `c.SetBodyLimit(n)` 的 `n` 是字节数。超过它的请求体，会在处理函数运行之前以 413 响应。没有输入参数、自己读 `c.Request().Body` 的处理函数，读的时候拿到的是一个 `*http.MaxBytesError`：用 `tifa.Error{Status: 413, Message: "The file is too large."}` 回答它，不然它就是意外错误，交给 `OnError`。这个上限统计整个请求体：文件、其他字段和 multipart 的分隔结构。如果想不重新构建就能改，数字可以取自[应用的选项](/docs/build-and-deploy/config#options-of-the-app)：`c.SetBodyLimit(int64(myapp.UploadLimit))`，其中 `UploadLimit = tifa.Size("upload.limit", 4<<20, "Largest upload")` 写在根包 `myapp` 的 `options.go` 里。
 - `c.SetReadTimeout(d)` 让请求体从现在起有 `d` 的时间到达，之后响应再得到 `server.write_timeout`，因为响应是在请求体收完之后才写的。时间到了请求体还在传，就以 408 响应。没有请求体的请求，比如 GET，保持它的期限，这个调用什么都不做。
 - 读取请求体开始之后，两者都会返回错误，`SetReadTimeout` 在 `d` 不大于 0 时，或响应到不了连接时（比如在一个不会解开包装的 `tifa.SetHTTPHandler` 中间件后面）也会返回错误。检查这个错误并返回它。
 

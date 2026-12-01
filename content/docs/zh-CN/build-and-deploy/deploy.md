@@ -8,7 +8,7 @@ order: 10
 ---
 
 
-Tifa 应用就是一个可执行文件。服务器需要这个文件、环境里的设置，以及一个可以写数据的文件夹。它不需要 Node、进程管理器和 Redis。默认的会话存储放在内存里，所以如果要运行多份程序，请给它[你自己的存储](/docs/pages-and-data/sessions#where-to-store-sessions)。
+Tifa 应用就是一个可执行文件。服务器需要这个文件、环境里的设置，以及一个可以写数据的文件夹。它不需要 Node、进程管理器和 Redis。应用没有设置存储时，Tifa 把会话放在内存里。用 `tifa new` 做出来的应用把会话放在它的 SQLite 数据库里，所以重启不会让人退出登录。同一台机器上的多份程序可以共用这个数据库文件。多台机器上的程序需要[大家共用的存储](/docs/pages-and-data/sessions#where-to-store-sessions)，比如 Redis 或数据库服务器。
 
 `tifa deploy` 把 Tifa 应用放到你自己的服务器上，一条命令就设置好从 push 到上线的整条 CI/CD 路径。
 
@@ -63,7 +63,7 @@ deploy:
 
 你需要：一台带 systemd 的 Linux 服务器，x86_64 或 aarch64，你能用 `ssh root@<TIFA_DEPLOY_HOST>` 连上它一次，或者能以一个有免密码 sudo 的用户连上它（在 Ubuntu 24.04 上测试过）。在你的机器上，需要 `tifa build` 需要的东西（Go，带页面的应用还要 Node）和 `ssh`。对于 `front: cloudflare` 和 `connect: cloudflare`，需要 [cf](https://developers.cloudflare.com/cf/get-started/)，即 Cloudflare CLI（测试版），并且已安装（`pnpm add --global cf`）、已登录（`cf auth login`）。setup 和 remove 能分清这两种情况：PATH 里没有 cf 时，它们说要先安装，装了 cf 就请你登录。对于 `connect: cloudflare`，你的机器上还需要 [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)：setup 在 macOS 上用 `brew install cloudflared` 安装它，在 Windows 上用 `winget install --id Cloudflare.cloudflared -e`，在 Linux 上，或者没有 brew 和 winget 时，它会告诉你去哪里下载。对于 `front: nginx`，需要一台带 apt 的服务器（Debian 或 Ubuntu），setup 以 root 用 apt 在上面安装 nginx 和 certbot。对于 `auto`，需要已登录的 [gh](https://cli.github.com/)（`gh auth login`），没有 gh 的话，需要把细粒度令牌放在 `TIFA_DEPLOY_GITHUB_TOKEN` 里（见[从 GitHub Actions 部署](/docs/build-and-deploy/deploy-github-actions)）。对于 `connect: tailscale`，需要一台已在你的 tailnet 里的服务器（装了 Tailscale 并登录），以及一个你在 Tailscale 控制台里创建的 Tailscale 凭证（见 [`connect: tailscale`](/docs/build-and-deploy/deploy-github-actions#connect-tailscale)）。你的机器上不需要任何 Tailscale 的东西。在终端里，setup 会替你安装并登录 cf 和 gh（见[按方案设置](/docs/build-and-deploy/deploy-setup#set-up-with-a-plan)）。
 
-第一次要先运行 `go tool tifa deploy setup`，见[配好服务器](/docs/build-and-deploy/deploy-setup)。之后只需要部署，某个版本有问题时再回滚。
+第一次直接运行 `go tool tifa deploy` 就行：在你的机器上，它会先把服务器准备好（见[服务器还没准备好](#a-server-that-is-not-ready)）。`go tool tifa deploy setup` 除了这些，还会配好 Cloudflare 和 GitHub，见[配好服务器](/docs/build-and-deploy/deploy-setup)。之后只需要部署，某个版本有问题时再回滚。
 
 没有终端时（比如 agent 或脚本运行命令），ssh 什么都不问：服务器的主机密钥还不在你的 `known_hosts` 里时，命令会停下，报错里给出接受这个密钥的命令。ssh 直接连到的服务器有 15 秒的应答时间，除非你的 ssh 配置自己设了 `ConnectTimeout`。经过 `ProxyCommand` 或 `ProxyJump` 连到的服务器（比如在浏览器里登录 Cloudflare Access）不限时间，等多久都行。
 
@@ -135,14 +135,29 @@ Host myserver
 go tool tifa deploy
 ```
 
-1. 向服务器询问它的系统，并在你的机器上为它构建应用，做法和[为另一个系统构建](/docs/build-and-deploy/build#building-for-another-system)一样。服务器上什么也不构建。在 setup 已经准备好、但还没有这个应用的文件夹的服务器上，它先以 `tifa` 身份（不需要 root）创建文件夹、端口和单元。自己接待访客的应用，如果 `tifa` 还不能打开 80 端口，要先在那里运行 setup，部署会这样提示。在没有准备好的服务器上，它会停下，并说明要运行 `go tool tifa deploy setup`。
+1. 向服务器询问它的系统，并在你的机器上为它构建应用，做法和[为另一个系统构建](/docs/build-and-deploy/build#building-for-another-system)一样。服务器上什么也不构建。在 setup 已经准备好、但还没有这个应用的文件夹的服务器上，它先以 `tifa` 身份（不需要 root）创建文件夹、端口和单元。服务器还没准备好时，比如没有用户 `tifa`，会先给它做 setup，见[服务器还没准备好](#a-server-that-is-not-ready)。
 2. 把程序压缩成 gzip，上传到 `/srv/tifa/<app>/releases/<id>/`，其中 `<id>` 是部署时的 UTC 时间，并在那里检查它的 SHA-256。
 3. 设置了 `release_command` 时，用新程序运行这条命令，旧发布照常服务（见[发布命令](#the-release-command)）。命令失败时，部署在这里停下。
 4. 把 `/srv/tifa/<app>/current` 指向它，并重启服务。socket 保持打开，所以这期间到来的请求会等着，然后得到回答（见[重启而不丢请求](/docs/build-and-deploy/deploy-by-hand#restart-without-dropping-requests)）。
-5. 在服务器上检查新程序：每秒一次 `GET /healthz`，最长 `start_timeout`（不设置就是 30 秒），直到它以低于 500 的状态回答。它在回环地址上访问，有自己 HTTPS 的应用则像访客一样，用它的域名走 HTTPS。没有 `/healthz` 路由的应用，一有响应就带着它的 404 通过。写一个会看数据库的[健康检查](/docs/build-and-deploy/deploy-by-hand#health-check)，让这项检查更有意义。`OnStart`（包括迁移）必须在这段时间内完成（见[慢启动](#a-slow-start)和[迁移能花多长时间](/docs/guides/database#how-long-a-migration-may-take)）。
+5. 在服务器上检查新程序：每秒一次 `GET /healthz`，最长 `start_timeout`（不设置就是 30 秒），直到它以 200 到 299 之间的状态回答。它在回环地址上访问，有自己 HTTPS 的应用则像访客一样，用它的域名走 HTTPS。程序一开始提供服务就在这里回答 200，`tifa new` 写的路由会代替它，并且还会 ping 数据库（见[健康检查](/docs/build-and-deploy/deploy-by-hand#health-check)）。`OnStart`（包括迁移）必须在这段时间内完成（见[慢启动](#a-slow-start)和[迁移能花多长时间](/docs/guides/database#how-long-a-migration-may-take)）。
 6. 检查通过后，把这次部署记下来，并保留最近 5 个发布。检查失败时，它会打印应用日志的最后几行，重新启动之前运行的那个发布，并以 1 退出。如果从来没有通过的发布，它会停掉应用。
 7. 用 `front: cloudflare` 时，会清除那个主机名的 CDN 缓存（见[清除 CDN 缓存](/docs/build-and-deploy/deploy-cloudflare#clearing-the-cdn-cache)）。
 8. 说明访客从哪里访问应用：`visitors: https://shop.example.com`，没有域名时是 `http://<服务器的地址>`。用 `front: none` 或 `front: nginx` 时，它接着从你的机器访问应用的端口，有端口没回答时，会提示你服务商的防火墙或安全组可能挡住了它，这些 Tifa 不改。用 `front: external` 时，它改为列出要填进负载均衡器的目标和健康检查，并在应用的端口能从你的机器访问到时说出来（见[在你的负载均衡器后面](/docs/build-and-deploy/deploy-proxy#behind-your-load-balancer)）。
+
+### 服务器还没准备好 {#a-server-that-is-not-ready}
+
+在你的机器上，`tifa deploy` 发现服务器还没为这个应用准备好时，会自己做 `tifa deploy setup` 里属于服务器的那部分，然后接着发布。会这样做的情况有：
+
+- 服务器上还没有用户 `tifa`，或者它的 systemd 没有开机运行
+- 应用在服务器上没有端口，或者端口不是 `server.addr` 写的那个，或者在几台服务器上不一样
+- 应用自己接待访客，而 `tifa` 还不能打开 80 端口
+- 访客连不到应用：用 `front: nginx` 时服务器上没有它的 nginx 站点，用 `front: none` 时应用只监听回环地址（旧版 setup 留下的应用）
+
+它打印的计划和 `tifa deploy setup` 的一样，前面加一行说缺了什么，询问的方式也一样：在终端里问 `Apply this plan? [y/N]`。没有终端时，它打印计划后停下，等你运行 `tifa deploy --yes` 来执行。你同意之前什么都不会改。
+
+只运行服务器这一部分：用户，应用的文件夹、端口和单元，自己接待访客的应用所需端口的 ufw，以及 `front: nginx` 的 nginx 和证书。Cloudflare、GitHub Actions 和 `connect: cloudflare` 的 ssh 主机名留给 `go tool tifa deploy setup`，它们需要 cf、gh 或令牌。`tifa.yaml` 里有这些时，服务器准备好后部署会提醒你。`tifa deploy harden` 绝不会自己运行：服务器上可能还跑着别的东西，所以由你决定什么时候运行（见[加固服务器](/docs/build-and-deploy/deploy-harden)）。
+
+在 CI 里，`tifa deploy` 不改任何服务器：它和以前一样停下，并说明要运行 `go tool tifa deploy setup`。
 
 每次部署和回滚都是 `/srv/tifa/<app>/deploys.log` 里的一行：时间、发布、git 提交（应用有未提交的改动时带 `-dirty`）、`deploy` 或 `rollback`，以及 `ok`、`failed`（健康检查没通过）或 `failed-release-command`。上传从不包含 `.env`。一个应用同一时间只运行一次部署。
 
@@ -166,7 +181,7 @@ deploy:
   release_command: migrate
 ```
 
-`migrate` 是 `tifa new` 写进 `hooks.go` 的命令。它运行的迁移和 `OpenDB` 一样，数据库文件还不存在时什么也不做，因为服务第一次启动时会创建它，或者用 `db.backup` 恢复它。任何[应用的命令](/docs/guides/commands)都可以，带上它的参数。
+`migrate` 是 `tifa new` 写在 `db.go` 里、并在 `app/hooks.go` 的 `OnCommand` 里加上的命令。它运行的迁移和 `OpenDB` 一样，数据库文件还不存在时什么也不做，因为服务第一次启动时会创建它，或者用 `db.backup` 恢复它。任何[应用的命令](/docs/guides/commands)都可以，带上它的参数。
 
 每次部署运行一次，在上传之后、`current` 指向新发布之前：
 

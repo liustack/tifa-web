@@ -16,7 +16,7 @@ The code is from a scratch app made with `tifa new`, module `example.com/notes`.
 
 Use [`github.com/liustack/sqlite`](https://github.com/liustack/sqlite). It answers the three usual reasons not to run SQLite on a server:
 
-- **`database is locked`.** SQLite lets one write in at a time. The driver queues the writes of the app in the order they came, so with `_txlock=immediate` a write waits for the ones ahead of it instead of failing. It fails only when writes keep coming faster than the disk commits them for longer than `busy_timeout`. See [When a write gets `database is locked`](#when-a-write-gets-database-is-locked).
+- **`database is locked`.** SQLite lets one write in at a time. The driver queues the writes of the app in the order they came, so a write waits for the ones ahead of it instead of failing. It fails only when writes keep coming faster than the disk commits them for longer than `busy_timeout`. See [When a write gets `database is locked`](#when-a-write-gets-database-is-locked).
 - **Write speed.** With 64 goroutines inserting at once it takes 3.7 µs a row, against 22.8 µs for the cgo driver (linux/amd64, [its benchmarks](https://github.com/liustack/sqlite#benchmarks)). It also reads faster than the cgo driver and the other pure Go drivers in most of the driver's benchmarks.
 - **Losing the machine.** It copies every commit to Cloudflare R2 or another S3 store about a second later, from inside the app, and one call brings the database back on a new machine, as it is now or as it was at an earlier time. See [Back it up](#back-it-up).
 
@@ -37,7 +37,7 @@ import (
 	"database/sql"
 	"embed"
 
-	_ "github.com/liustack/sqlite"
+	"github.com/liustack/sqlite"
 )
 
 // DB is the database of the app. OnStart opens it and OnShutdown closes it.
@@ -55,28 +55,29 @@ func OpenDB(path string) (*sql.DB, error) {
 	return open(path)
 }
 
-// open opens the database at path. The pragmas run on every connection of the pool. WAL lets
-// reads go on during a write, and SQLite checks foreign keys only when asked to. A write waits up
-// to 5s for another one by default (change it with _pragma=busy_timeout(ms)). A transaction that
-// reads first and then writes can fail with SQLITE_BUSY even with a timeout, so _txlock=immediate
-// makes every transaction take the write lock as it starts.
+// open opens the database at path, with the pool of connections that sqlite.Open sets up. The
+// driver puts the file in WAL mode, so reads go on during a write, and starts every transaction
+// with BEGIN IMMEDIATE, so writers wait their turn instead of failing halfway. A write waits up to
+// 5s for another one by default (change it with _pragma=busy_timeout(ms)). The pragmas in the name
+// run on every connection: NORMAL syncs less than the driver's FULL, and SQLite checks foreign keys
+// only when asked to.
 func open(path string) (*sql.DB, error) {
-	return sql.Open("sqlite", "file:"+path+"?_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)&_txlock=immediate")
+	return sqlite.Open("file:" + path + "?_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)")
 }
 ```
 
 ```go
-// hooks.go
+// app/hooks.go
 func OnStart(ctx context.Context) error {
-	db, err := OpenDB(DBPath)
+	db, err := notes.OpenDB(notes.DBPath)
 	if err != nil {
 		return err
 	}
-	DB = db
+	notes.DB = db
 	return nil
 }
 
-func OnShutdown(ctx context.Context) error { return DB.Close() }
+func OnShutdown(ctx context.Context) error { return notes.DB.Close() }
 ```
 
 The parameters after `?` are read by the driver ([its README](https://github.com/liustack/sqlite#readme)). `_pragma=name(value)` runs `PRAGMA name = value` on every new connection. `OnShutdown` runs after the requests in flight have finished, so nothing uses `DB` while it closes.
@@ -262,7 +263,7 @@ PRAGMA foreign_keys = ON;
 A deploy can run the migrations at one of two moments. Both run the same `migrate` of `db.go`.
 
 - **At start, the default.** `OnStart` of the new release runs them through `OpenDB`. `tifa deploy` has stopped the old program by then, so the site pauses while they run: requests wait on the socket and get their answer once the new release listens, none is lost. A short migration adds little to the pause of the restart itself.
-- **Before the switch, with `deploy.release_command: migrate` in `tifa.yaml`.** The deploy runs the command `migrate`, which `tifa new` writes into `hooks.go`, with the new release once, before it starts it, while the old release keeps serving (see [The release command](/docs/build-and-deploy/deploy#the-release-command)). When it fails, nothing is switched. `OnStart` of the new release then finds nothing to run, so the pause is only the restart. On SQLite this keeps reads going during a long migration, but not writes: a migration holds the write lock until its file commits, so the writes of the old release wait `busy_timeout` (5 seconds) and then fail with `database is locked`. Split a long migration into short files, or run it at a quiet time.
+- **Before the switch, with `deploy.release_command: migrate` in `tifa.yaml`.** The deploy runs the command `migrate`, which `tifa new` writes into `db.go` and adds in `OnCommand` of `app/hooks.go`, with the new release once, before it starts it, while the old release keeps serving (see [The release command](/docs/build-and-deploy/deploy#the-release-command)). When it fails, nothing is switched. `OnStart` of the new release then finds nothing to run, so the pause is only the restart. On SQLite this keeps reads going during a long migration, but not writes: a migration holds the write lock until its file commits, so the writes of the old release wait `busy_timeout` (5 seconds) and then fail with `database is locked`. Split a long migration into short files, or run it at a quiet time.
 
 The rules are the same for both:
 
@@ -338,7 +339,7 @@ func Load(c *tifa.Ctx) (todos.Todo, error) {
 
 ### Several statements at once
 
-Changes that must stand or fall together go in a transaction. `OpenDB` sets `_txlock=immediate`, so the transaction holds the write lock from its first line and cannot fail halfway with `SQLITE_BUSY`:
+Changes that must stand or fall together go in a transaction. The driver starts a transaction with `BEGIN IMMEDIATE`, so it holds the write lock from its first line and cannot fail halfway with `SQLITE_BUSY`:
 
 ```go
 tx, err := notes.DB.BeginTx(ctx, nil)
@@ -361,14 +362,15 @@ Keep a transaction short. SQLite lets one writer in at a time, and the others wa
 SQLite lets one write in at a time. The driver queues the writes of the app in the order they came, so a write waits for the ones ahead of it instead of failing. What your code does:
 
 - **A write on its own**, a plain `db.ExecContext`, needs nothing more: the driver queues it with the others and may commit several in one go, each with its own result.
-- **A transaction that reads and then writes**, such as reading a stock and then taking from it, needs `_txlock=immediate`, as `OpenDB` above and the `db.go` of `tifa new` have. Every transaction then takes the write lock at `BEGIN` and waits its turn there. Without it, `BEGIN` takes no lock: the transaction reads, another request writes and commits, and the first write of the transaction fails however long `busy_timeout` is.
-- **A transaction that only reads** starts with `db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})`. It takes no write lock and does not wait behind the writes. A query outside a transaction needs neither.
+- **A transaction that reads and then writes**, such as reading a stock and then taking from it, needs nothing more: the driver starts every transaction with `BEGIN IMMEDIATE`, so it takes the write lock at `BEGIN` and waits its turn there. With SQLite's own `BEGIN`, no lock is taken: the transaction reads, another request writes and commits, and the first write of the transaction fails however long `busy_timeout` is.
+- **A transaction that only reads** starts with `db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})`. It takes no write lock and does not wait behind the writes. A plain `db.Begin()` holds the write lock from `BEGIN` even when it only reads, and one that runs longer than `busy_timeout` makes the writers behind it fail with `database is locked`. A query outside a transaction needs neither.
 
 With that, `database is locked` (`SQLITE_BUSY`) means one of these:
 
 - **Writes came faster than the disk can commit them**, for longer than `busy_timeout` (5 seconds by default). That is real overload: answer with an error that says to try again later, or let fewer writes in. A longer timeout only waits longer for the same disk.
 - **Another process writes the same file**, such as a script or the `sqlite3` shell. The queue is inside one process, and between processes SQLite's own lock applies. Give the other process a `busy_timeout` too (`.timeout 5000` in the shell).
-- **A transaction that read before it wrote was started without `_txlock=immediate`.** Run the whole transaction again from `BEGIN`, not only the statement that failed, or better, open the database with `_txlock=immediate`.
+- **A transaction that only reads was started with a plain `db.Begin()`.** It holds the write lock for as long as it runs. Start it with `sql.TxOptions{ReadOnly: true}`.
+- **The database was opened with `_txlock=deferred`.** A transaction that reads before it writes then fails when another request wrote in between. Run the whole transaction again from `BEGIN`, not only the statement that failed, or better, leave `_txlock` out.
 - **`busy_timeout` is 0.** A write then fails at once whenever another holds the lock.
 
 Check for it:
@@ -380,7 +382,7 @@ if errors.As(err, &e) && e.Code() == sqlite.BUSY {
 }
 ```
 
-Keep `_pragma=journal_mode(WAL)` too: without it, a write cannot commit while another connection reads, so reads can get `database is locked` as well. The driver's [database is locked](https://github.com/liustack/sqlite/blob/main/docs/database-is-locked.md) explains each case in more detail.
+The driver puts the file in WAL mode: with `_pragma=journal_mode(delete)`, a write cannot commit while another connection reads, so reads can get `database is locked` as well. The driver's [database is locked](https://github.com/liustack/sqlite/blob/main/docs/database-is-locked.md) explains each case in more detail.
 
 ### Reject a duplicate
 
@@ -434,7 +436,7 @@ The first start with `DB_BACKUP` uploads the whole database, and from then on on
 
 ### What the app does with it
 
-`db.go` and `hooks.go` from `tifa new` hold all of it:
+`db.go` and `app/hooks.go` from `tifa new` hold all of it:
 
 - **At start**, before the database opens: when the file at `db.path` does not exist, the app first restores it from the bucket. An empty bucket means a first start, and the app goes on with an empty database. Then it starts the copy.
 - **While it runs**, each commit is in the bucket about a second later. `notes.Backup.Sync(ctx)` waits until everything committed so far is there, for a write that must be safe before you answer.
@@ -487,26 +489,26 @@ func StartBackup(ctx context.Context, path, url string) (*replica.Replica, error
 }
 ```
 
-In `hooks.go`, start it before `OpenDB` and close it after the database:
+In `app/hooks.go`, start it before `OpenDB` and close it after the database:
 
 ```go
 func OnStart(ctx context.Context) error {
-	if DBBackup != "" {
-		b, err := StartBackup(ctx, DBPath, DBBackup)
+	if notes.DBBackup != "" {
+		b, err := notes.StartBackup(ctx, notes.DBPath, notes.DBBackup)
 		if err != nil {
 			return err
 		}
-		Backup = b
+		notes.Backup = b
 	}
-	db, err := OpenDB(DBPath)
+	db, err := notes.OpenDB(notes.DBPath)
 	// ... as before
 }
 
 func OnShutdown(ctx context.Context) error {
-	err := DB.Close()
-	if Backup != nil {
-		err = errors.Join(err, Backup.Close())
-		Backup = nil
+	err := notes.DB.Close()
+	if notes.Backup != nil {
+		err = errors.Join(err, notes.Backup.Close())
+		notes.Backup = nil
 	}
 	return err
 }

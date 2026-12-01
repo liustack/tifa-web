@@ -1,4 +1,4 @@
-<!-- Written by Tifa v0.8.2 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.10.1 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Rendering on the server
 
 Contents: how a render works, what the server has and lacks, dates and numbers that must match, Temporal, browser-only components, libraries, `head` and the document shell, `SSR` and `Memo`, styles.
@@ -197,7 +197,7 @@ pnpm dlx shadcn@latest init
 pnpm dlx shadcn@latest add button card
 ```
 
-Then point the aliases in `components.json` into `components/` so the app root keeps only `hooks.go`, `app/` and `components/` (a React hooks folder at the root would be mistaken for `hooks.go`):
+Then point the aliases in `components.json` into `components/` so what shadcn writes stays in one folder and the app root gets no `hooks/` or `lib/` beside its Go files:
 
 ```json
 "aliases": {

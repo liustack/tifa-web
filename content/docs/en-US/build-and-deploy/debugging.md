@@ -12,7 +12,7 @@ Three places run your code under [`tifa dev`](/docs/build-and-deploy/dev), and e
 
 ## Go: Delve
 
-`tifa dev` runs the app as a process of its own and keeps its debug info, so [Delve](https://github.com/go-delve/delve) attaches to it. `tifa dev status` names the process ID as `app pid`, and `--json` as `appPid`. It is the app, not `tifa dev`, which is the `pid` above it:
+`tifa dev` runs the app as a process of its own, so [Delve](https://github.com/go-delve/delve) attaches to it once the program has debug info. Set `build.debug_info: true` in `tifa.yaml` or start `tifa dev --debug-info` (see [Debug info](/docs/build-and-deploy/build#debug-info)), since without it the program of `tifa dev` has none. `tifa dev status` names the process ID as `app pid`, and `--json` as `appPid`. It is the app, not `tifa dev`, which is the `pid` above it:
 
 ```sh
 go tool tifa dev --background

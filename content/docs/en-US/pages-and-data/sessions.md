@@ -124,7 +124,7 @@ Each failure message names the rule. A store that has no `ctx.Err()` check at th
     Delete with a canceled context deleted the record
 ```
 
-A store on a database client that takes a `ctx` returns these errors by itself. The test app [test/apps/session](https://github.com/liustack/tifa/blob/v0.8.2/test/apps/session/hooks_test.go) runs this test on a store that keeps its records in a file.
+A store on a database client that takes a `ctx` returns these errors by itself. The test app [test/apps/session](https://github.com/liustack/tifa/blob/v0.10.1/test/apps/session/sessions_test.go) runs this test on a store that keeps its records in a file.
 
 ## Where to call what
 
@@ -154,6 +154,7 @@ Writes from other sites are refused before any of this runs (see [Cross-site wri
 - `Session` or `ClearSession` is called and nothing calls `SetSession`
 - the type is not a struct, or cannot be read back from JSON
 - `Load` or `Layout`, or a function they pass the Ctx to, calls `SetSession` or `ClearSession`
+- a `Layout` function turns visitors away by their session while a `Load` below it does not check: see [Checking access](/docs/pages-and-data/layouts#checking-access)
 - a page or API route path starts with `/__tifa/`, or `public/__tifa/` holds a file (`/__tifa/session` is the path of the session answer)
 
 The session type may have a method `Exposed() M` (a pointer receiver works too). It returns the part of the session that may go to the browser. It is written into the page HTML and kept in the browser's `localStorage`, so every field in it must be fine to stay on the visitor's device for a long time. Put no credentials and no secrets in it, and always check access with the server-side session. `M` follows the rules of a `Load` result, and the build writes its TypeScript type, which `tifa/client` exports as `SessionData`:
@@ -183,7 +184,7 @@ function Header() {
 ```
 
 - `useSession()` returns `{ signedIn, data, ready }`. `data` is what the `Exposed` method returned (its type is `SessionData`), and `undefined` when the type has no `Exposed` or nobody is signed in. Calling it in an app that never calls `tifa.SetSession` is a type error, and throws.
-- `SignedIn` and `SignedOut` show their child only to someone signed in or signed out. Each takes exactly one element as its child and renders no element of its own. The child must pass its props on to its DOM element, as `<a>`, `<div>` and components that spread `...props` do. In development a child that does not fails with a message when it mounts. A style Tifa puts at the start of the head hides the wrong one from the first paint, so you write no CSS.
+- `SignedIn` and `SignedOut` show their child only to someone signed in or signed out. Each takes exactly one element as its child and renders no element of its own. To show several things, wrap them in one element such as a `<div>` (or a `<span>`, or a `<div>` with `display: contents` when the layout must not change). The child must pass its props on to its DOM element, as `<a>`, `<div>` and components that spread `...props` do. In development a child that does not fails with a message when it mounts. A style Tifa puts at the start of the head hides the wrong one from the first paint, so you write no CSS.
 - `ready` is `true` once the browser knows which state it shows. For a page rendered for the visitor it is `true` from the first render. See below for the pages that come without a session.
 - The copy decides what to show, never what someone may do. Check access in Go.
 

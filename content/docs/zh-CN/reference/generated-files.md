@@ -14,8 +14,8 @@ order: 8
 
 | 文件 | 内容 |
 | --- | --- |
-| `main.go` | 用 `go:embed` 嵌入前端输出 `dist/`，把它设为 `tifaapp.App` 的 `Dist`，并调用 `server.Main`（在 [`tifa dev`](/docs/build-and-deploy/dev) 下是 `server.DevMain`） |
-| `tifaapp/app.go` | 包 `tifaapp`，里面只有一个变量 `App`：`tifa build` 找到的那个应用。它只填入 `hooks.go` 里真正存在的 hook，把 `tifa.yaml` 的运行时设置作为 Go 代码保存（`Settings`），当根包的 `options.go` 定义了设置、或它的 `content.go` 声明了集合并且没有 `hooks.go` 时，会导入根包，并注册会话类型。每个 `Load` 和 `Layout` 函数会被包成 `func(c *tifa.Ctx) (any, error) { return tifa.Use(c, pkg.Load) }`，布局则是 `pkg.Layout`，同时还作为 `Func` 给出，服务器靠它认出这个函数的每次运行，并给每次运行它能看到的那部分请求。带输入或结果的方法处理函数会经过 `server.Input`、`server.Output` 或 `server.InputOutput`，它们用 `(*tifa.Ctx).Bind` 解码输入（GET 和 DELETE 用 `(*tifa.Ctx).BindQuery`），运行它的 `Validate`，并写出结果。`Fingerprint` 是这个文件的哈希，`tifatest.Start` 会拿它和代码核对。应用的测试以 `<module>/.tifa/tifaapp` 导入它（见[测试](/docs/pages-and-data/testing-apps)） |
+| `main.go` | 用 `go:embed` 嵌入前端输出 `dist/`，把它设为 `tifaapp.App` 的 `Dist`，并调用 `server.Main`（在 [`tifa dev`](/docs/build-and-deploy/dev) 下是 `server.DevMain`，它的 `main.go` 什么都不嵌入，通过 `--dist` 读 `.tifa/dist`） |
+| `tifaapp/app.go` | 包 `tifaapp`，里面只有一个变量 `App`：`tifa build` 找到的那个应用。它只填入 `app/hooks.go` 里真正存在的 hook，把 `tifa.yaml` 的运行时设置作为 Go 代码保存（`Settings`），当根包的 `options.go` 定义了设置、或它的 `content.go` 声明了集合时，会导入根包，这样即使 `app/` 里没有包导入它，这些设置和集合也已定义，并注册会话类型。每个 `Load` 和 `Layout` 函数会被包成 `func(c *tifa.Ctx) (any, error) { return tifa.Use(c, pkg.Load) }`，布局则是 `pkg.Layout`，同时还作为 `Func` 给出，服务器靠它认出这个函数的每次运行，并给每次运行它能看到的那部分请求。带输入或结果的方法处理函数会经过 `server.Input`、`server.Output` 或 `server.InputOutput`，它们用 `(*tifa.Ctx).Bind` 解码输入（GET 和 DELETE 用 `(*tifa.Ctx).BindQuery`），运行它的 `Validate`，并写出结果。`Fingerprint` 是这个文件的哈希，`tifatest.Start` 会拿它和代码核对。应用的测试以 `<module>/.tifa/tifaapp` 导入它（见[测试](/docs/pages-and-data/testing-apps)） |
 | `routes.tsx` | TanStack 路由树和 `Register` 类型注册 |
 | `session.gen.ts` | `SessionData`，即会话类型的 `Exposed` 方法返回的 JSON（它是 `Exposed` 返回的那个 Go 结构体的别名，文件里按 Go 名字声明了这个结构体），以及 `SessionEnabled`（应用调用了 `tifa.SetSession` 时为 `true`）。当应用没有会话，或它的类型没有 `Exposed` 时，`SessionData` 是 `never`。页面从 `tifa/client` 导入这个类型（见[会话](/docs/pages-and-data/sessions)） |
 | `i18n.gen.ts` | `i18n`，给浏览器运行时用的应用语言信息，当没有文件夹带 `_locales` 文件夹时是 `undefined`。其中有：默认语言，`i18n.prefix` 是否为 `always`，站点的语言，以及 `routes`，即路由树里属于某个区域的每个路由的语言，按它的 TanStack 路由 ID 索引（布局、页面，以及显示某个布局的 404 的路由）。不属于任何区域的路由不在 `routes` 里：它没有语言，也没有前缀 |
@@ -63,13 +63,13 @@ export default defineConfig({
 - 生成的 tsconfig 设置了 `rootDirs: ["..", "."]`：TypeScript 把 `.tifa/app/x/route.gen.ts` 当作 `app/x/route.gen.ts`，所以你源码里的 `import { page } from './route.gen'` 能解析，上面某个文件夹的模块也能，比如为那个文件夹的布局数据用的 `'../../route.gen'`。应用的 `include` 单独写出 `.tifa/**/*`，因为 TypeScript 的通配符会跳过名字以点开头的文件夹。生成的 tsconfig 还会加载 `vite/client` 的类型，所以图片和样式表的导入以及 `import.meta.env` 都能通过类型检查。
 - `paths` 在应用自己的 tsconfig 里，所以从那里读取它的工具，比如 shadcn CLI，能看到应用根目录。`@/` 是应用根目录：`@/components/ui/button` 是 `components/ui/button.tsx`。`tifa/client` 是页面代码导入 `clientOnly`、`TifaError`、会话 hook 和 `SessionData` 类型所用的固定模块名，`tifa/i18n` 是 i18next 适配器的模块名。这两个名字，`tifa/client` 和 `tifa/i18n`，以及 `@tanstack/react-router`，不会改变。以后加进 Tifa 的模块会在 `.tifa/tifa/` 下得到它自己的入口，所以 `paths` 永远不需要再加一行。两者在第一次构建之前就能用。
 - Vite 通过同样的 `paths` 解析导入（它的 `resolve.tsconfigPaths`），所以你加的或改的路径，比如 `"@/components/*": ["./src/components/*"]`，对类型检查和打包同样生效。Vite 只对 `include` 匹配的文件应用 `paths`，所以请在里面保留 `**/*`。
-- `.tifa/vite.js` 里的 `tifa()` 返回 Tifa 的 Vite 插件，并传入项目配置的 `build.target`。它的选项 `markdown`（`{ remarkPlugins, rehypePlugins }`）把应用的插件加进内容集合的转换里，见[内容](/docs/pages-and-data/content#markdown-to-html)。它们解析 `./route.gen` 的方式和 TypeScript 相同：任何最后一段是 `route.gen`（带不带 `.js` 或 `.ts` 都行），并且指向 `app/` 之下某个文件夹的相对导入，不管经过多少层（`'../../page/route.gen'` 也行），都会解析到 `.tifa/` 里匹配的文件。如果那个文件夹没有生成的模块，构建会失败。它们还设置下面的入口和输出，并构建 SSR 包。
+- `.tifa/vite.js` 里的 `tifa()` 返回 Tifa 的 Vite 插件，并传入它们要用的 `tifa.yaml` 设置。它的选项 `markdown`（`{ remarkPlugins, rehypePlugins }`）把应用的插件加进内容集合的转换里，见[内容](/docs/pages-and-data/content#markdown-to-html)。它们解析 `./route.gen` 的方式和 TypeScript 相同：任何最后一段是 `route.gen`（带不带 `.js` 或 `.ts` 都行），并且指向 `app/` 之下某个文件夹的相对导入，不管经过多少层（`'../../page/route.gen'` 也行），都会解析到 `.tifa/` 里匹配的文件。如果那个文件夹没有生成的模块，构建会失败。它们还设置下面的入口和输出，并构建 SSR 包。
 - `@vitejs/plugin-react` 编译 JSX，并在 `tifa dev` 下加上 React Fast Refresh。把其他 Vite 插件加在这两个之后，比如 `@tailwindcss/vite`（见 [styles.md](/docs/pages-and-data/styles#tailwind-css)）。入口、`base`、输出和 `ssr` 环境请留给 Tifa。
 - `vite.config.ts` 导入 `./.tifa/vite.js`，所以在 Tifa 生成了 `.tifa/` 之后它就能通过类型检查。`tifa build` 和 `tifa dev` 在 Vite 读取配置之前就会生成它。
 
 应用的 `package.json` 需要 React、React DOM 和 TanStack Router，并且开发依赖里要有 `vite` 和 `@vitejs/plugin-react`。类型检查还需要 `typescript`、`@types/react` 和 `@types/react-dom`。`tifa new` 写出的 `package.json` 里就有这些。Tailwind CSS 见[样式](/docs/pages-and-data/styles)。
 
-TanStack Router 必须是这个 Tifa 测试过的版本：`tifa new` 写进 `package.json` 的 `@tanstack/react-router`，以及它装上的 `@tanstack/router-core`。Tifa 通过 TanStack Router 的一个在 TanStack Start 之外没有文档的选项把页面数据交给浏览器（见[数据协议](/docs/reference/data-protocol)），别的版本可能不再在浏览器里读它。那样，每个带对象数据的页面都会保持空白。所以 `tifa build` 和 `tifa dev` 会按 Node 解析它们的方式读取这两个包的已安装版本，并以一个点出已安装版本和测试过的版本的错误停止。要换到更新的 TanStack Router，请升级 Tifa。想要无论如何都用另一个版本来构建，风险自负，请在 `tifa.yaml` 里设置 `build.skip_tanstack_check: true`（见[设置](/docs/reference/settings)）。没有页面的应用不检查。
+TanStack Router 必须是这个 Tifa 测试过的版本：`tifa new` 写进 `package.json` 的 `@tanstack/react-router`，以及它装上的 `@tanstack/router-core`。Tifa 通过 TanStack Router 的一个在 TanStack Start 之外没有文档的选项把页面数据交给浏览器（见[数据协议](/docs/reference/data-protocol)），别的版本可能不再在浏览器里读它。那样，每个带对象数据的页面都会保持空白。所以 `tifa build` 和 `tifa dev` 会按 Node 解析它们的方式读取这两个包的已安装版本，并以一个点出已安装版本和测试过的版本的错误停止。要换到更新的 TanStack Router，请升级 Tifa。没有办法用别的版本来构建。在你的机器上，`tifa dev` 和 `tifa check` 会把 `package.json` 里的版本设成测试过的那个并安装，见[升级 Tifa](/docs/build-and-deploy/upgrade#upgrading-tifa)。没有页面的应用不检查。
 
 React 和 React DOM 必须是 19.3.0 或更高。Vite 插件按 19.3 写出的样子改写 React DOM 的字符串渲染器（见[前端输出](/docs/reference/build-output)），所以 `tifa build` 和 `tifa dev` 用同样的方式读取 `react` 和 `react-dom` 的已安装版本，并以一个点出要安装哪个版本的错误停止。19.3.0 的预发布版本，比如 canary，算作更旧。没有页面的应用不检查。
 
@@ -88,5 +88,5 @@ Tifa 用应用自己的 Vite 打包前端，因为有页面的应用是一个 Re
 它的代价：
 
 - 构建有页面的应用需要 Node、`vite` 和 `@vitejs/plugin-react`。Node 必须是 20.19、22.12 或更高，这是 Vite 8 需要的：在更旧的版本上，`tifa build`、`tifa dev`、`tifa gen` 和 `tifa check` 会停下来，并给出一行点出所发现版本的信息。没有页面的应用不需要 Node 也能构建，除非它的内容集合里有条目。
-- `tifa dev` 在应用旁边运行一个 Node 进程，Vite 的开发服务器在同一个地址后面，SSR 包则在它自己的一个 worker 线程上构建，因为 Vite 对每个线程只选一次 React 的构建。
+- `tifa dev` 在应用旁边运行一个 Node 进程，Vite 的开发服务器在同一个地址后面。服务端渲染从这个开发服务器导入模块，用 `dev.ssr: bundle` 时 SSR 包则在它自己的一个 worker 线程上构建，因为 Vite 对每个线程只选一次 React 的构建（见 [runner 还是 bundle](/docs/build-and-deploy/dev#runner-or-bundle)）。
 - 有些功能会读取 Vite 和 Rolldown 内部做的事，比如 `dist/inputs.json` 背后的模块列表，所以新的 Vite 可能需要新的 Tifa。

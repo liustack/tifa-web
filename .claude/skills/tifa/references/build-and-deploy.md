@@ -1,4 +1,4 @@
-<!-- Written by Tifa v0.8.2 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.10.1 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Build, configure and deploy
 
 Contents: `tifa dev`, `tifa build`, go.mod and package setup, settings, search engines and language models, `tifa deploy`, building for Linux, running the program, a Dockerfile and Kubernetes manifests, HTTPS, running behind a CDN or proxy, sizing, license notices.
@@ -8,13 +8,13 @@ Full docs (in the folder `go tool tifa docs` prints): `docs/build-and-deploy/dev
 ## `tifa dev`
 
 ```sh
-go tool tifa dev [--dir app-root] [--addr 127.0.0.1:9527] [--background]
+go tool tifa dev [--dir app-root] [--addr 127.0.0.1:9527] [--background] [--ssr runner|bundle]
 ```
 
 A terminal that cannot stay open, such as yours as an agent, needs `go tool tifa dev --background`. It starts the server detached and returns once the build ended and `GET /` answers, printing the address and PID. Then `go tool tifa dev status` (`--json`, exit 1 when none runs) says where it runs and how the last build went, `go tool tifa dev logs` (`-n 100`, `-f`) prints `.tifa/dev.log`, which holds all output, and `go tool tifa dev stop` stops it, also when none runs. Stop it when you finish. A second `tifa dev` in the same app fails and names the one that runs. The first `tifa dev` or `tifa build` on a machine downloads Go and npm packages and compiles Tifa, which can take a few minutes: give the command time before you decide it hangs.
 
 - The first build compiles beastjs and SQLite, so it takes several seconds up to a minute. Later builds use Go's build cache. A page opened during the first build waits 2 seconds, then shows "building" and reloads on its own.
-- What an edit triggers: `.ts`, `.tsx`, `.css`, `.json` update open pages in place through Vite (React Fast Refresh) and rebuild the SSR bundle without a restart. `.go`, `go.mod` and `go:embed` files rebuild the Go program and reload the page. A new or removed `page.tsx`, `layout.tsx` or `layout_.tsx`, or a changed `tifa.yaml`, runs every step. A changed `.env` only restarts the app.
+- What an edit triggers: `.ts`, `.tsx`, `.css`, `.json` update open pages in place through Vite (React Fast Refresh), and the server render imports the changed modules from Vite without a restart. Tests with `tifatest.StartPages` render through the running `tifa dev` then, and need `go tool tifa build` once it stopped. `--ssr=bundle`, or `dev: {ssr: bundle}` in `tifa.yaml`, builds an SSR bundle on every change instead, slower, as `tifa build` does: try it when a library breaks only under `tifa dev`. `.go`, `go.mod` and `go:embed` files rebuild the Go program and reload the page. A new or removed `page.tsx`, `layout.tsx` or `layout_.tsx`, or a changed `tifa.yaml`, runs every step. A changed `.env` only restarts the app.
 - A failed build keeps the old version running and shows the original compiler or Vite error as an overlay. Fix it and the overlay goes away.
 - If the app exits at start or does not listen within 30 seconds, the overlay says `The app did not start` with the last stderr lines. An `OnStart` error and a panic are there.
 - It does not watch `node_modules`, `.git`, `.tifa` or `bin/`. A new file in `migrations/` rebuilds the program, which runs it at start. It serves plain HTTP and ignores the HTTPS settings.
@@ -28,7 +28,7 @@ A terminal that cannot stay open, such as yours as an agent, needs `go tool tifa
 go tool tifa build [--dir app-root] [-o output-path]
 ```
 
-1. Analyzes `app/` and `hooks.go`. A broken convention prints `file:line: reason` and stops.
+1. Analyzes `app/`, `app/hooks.go` included, and the root package. A broken convention prints `file:line: reason` and stops.
 2. Writes generated code into `.tifa/`.
 3. Bundles with the app's own Vite on Node into `.tifa/dist/`. An app without pages builds without Node.
 4. `CGO_ENABLED=0 go build` into `bin/<last segment of the module path>` (not counting a major version suffix such as `/v2`, and with `.exe` added when building for Windows), with `.tifa/dist/` embedded and debug info left out (`-ldflags=-w`).
@@ -68,14 +68,13 @@ Common settings (full table in `docs/reference/settings.md`):
 | `server.body_limit` | `1MiB` | `--server-body-limit`, `SERVER_BODY_LIMIT` | Larger body gets 413. `c.SetBodyLimit` in `OnRequest` overrides it for one request |
 | `server.compress` | `true` | `--server-compress=false`, `SERVER_COMPRESS` | Set false when a proxy or CDN compresses |
 | `server.shutdown_timeout` | `10s` | `SERVER_SHUTDOWN_TIMEOUT` | Time for in-flight requests after SIGTERM, then for `OnShutdown` |
-| `ssr.vms` | CPU count, at most 4 | `--ssr-vms`, `SSR_VMS` | How many pages render at once. Leave it at the default |
+| `ssr.vms` | one per CPU, as many as the memory holds, at most 32 | `--ssr-vms`, `SSR_VMS` | The most pages that render at once. The program starts with up to 4 VMs and loads more while renders wait. Leave it at the default |
 | `ssr.vm_memory` | `128MiB` | `SSR_VM_MEMORY` | Limit per VM |
 | `ssr.timeout` | `3s` | `SSR_TIMEOUT` | One render. Over it is an unexpected error |
 | `ssr.queue_limit`, `ssr.wait_timeout` | `32`, `3s` | `SSR_QUEUE_LIMIT`, `SSR_WAIT_TIMEOUT` | Renders allowed to wait for a VM. Beyond that, 503 with `Retry-After: 1` |
 | `ssr.memo_size` | `64MiB` | `--ssr-memo-size`, `SSR_MEMO_SIZE` | Size of the render memo, 0 turns it off |
 | `cache.s_maxage` | `1m` | `--cache-s-maxage`, `CACHE_S_MAXAGE` | The `s-maxage` of a page that writes `const Cache = true`. A duration in `Cache` sets its own time |
 | `session.cookie`, `session.max_age`, `session.memory_limit` | `__Host-tifa_session`, `720h`, `64MiB` | `SESSION_COOKIE`, `SESSION_MAX_AGE`, `SESSION_MEMORY_LIMIT` | Name and lifetime of the session cookie, and the memory of the default session store |
-| `build.target` | `es2020` | project file only | Browser bundle target, such as `es2019,chrome90,safari14` |
 | `build.public` | `public` | project file only | Folder of static files that need a fixed name, served from `/` with `no-cache`. Import images and fonts instead (docs/start/app.md, "Static files") |
 
 Sizes are whole numbers with `B`, `KiB`, `MiB` or `GiB`. Durations use Go's format (`500ms`, `3s`). A bad value stops the program before `OnStart`, listing every one. A flag that is no setting stops the program. Variables and keys of the file of `-c` that are no setting are left alone, so a misspelt name there changes nothing. A key in `tifa.yaml` that is no setting of Tifa fails the build, and the options of the app never go in that file. `build.*` keys are read only from `tifa.yaml`. `./bin/app config` prints every setting with its value and its source, as a commented file that is a good start for a deployment file.
@@ -100,7 +99,7 @@ The pages without parameters are in the sitemap on their own. Pages with paramet
 func OnStart(ctx context.Context) error {
 	tifa.SetSitemap(func(c *tifa.Ctx) (tifa.Sitemap, error) {
 		sm := tifa.Sitemap{Name: "Acme Blog", Summary: "Notes on Go web apps.", Exclude: []string{"/account", "/login"}}
-		for _, p := range Blog.All() {
+		for _, p := range myapp.Blog.All() { // Blog is a collection of content.go
 			sm.Pages = append(sm.Pages, tifa.SitemapPage{
 				Language: p.Language, Path: "/blog/" + p.Slug, Modified: p.Date,
 				Title: p.Title, Description: p.Description, Content: p,
@@ -155,7 +154,7 @@ go tool tifa deploy harden --host vps   # per server, not per app: ssh keys only
 - With the block `deploy.auto` and gh logged in (or, without gh, a fine-grained token limited to the repository with Secrets and Variables set to Read and write, in `TIFA_DEPLOY_GITHUB_TOKEN` of `.env`), setup writes `.github/workflows/tifa-deploy.yml` (on a push to `auto.branch` once the workflow of `auto.needs` passed, `ci.yml` of `tifa new` by default, `needs: none` to wait for nothing. Setup stops with an error when that file is missing, has no `name:` or does not run on a push to the branch. GitHub starts the workflow from the file on the default branch only, so merge it there), makes a key for the repository, and sets the secrets. With `front: cloudflare`, setup asks you to paste a token that can only clear the cache of the zone, from a prefilled Cloudflare form, and keeps it with the zone ID on the server in `/srv/tifa/.config/tifa/cloudflare-purge` (only `tifa` can read it). Every `tifa deploy` and rollback, from CI or any machine, reads it there over ssh and clears the cache. The token is optional: without it a page with `Cache` can stay old on the CDN for up to its `Cache` time after a deploy. Setup asks on the first setup of the domain or of CI, and not again once the server has a token for the zone. `tifa deploy setup --cache-purge-token` adds or replaces it later. Never tell the user to run gh for it. `TIFA_DEPLOY_CF_PURGE_TOKEN` and `TIFA_DEPLOY_CF_ZONE_ID` in the environment or `.env` override the server. Taking the block `deploy.auto` out takes them away. `deploy.connect: tailscale` needs the block `deploy.auto`, and `cloudflare` needs `front: cloudflare`. With `tailscale`, the workflow joins the tailnet with a Tailscale identity (workload identity federation) that the user makes in the Tailscale admin console: setup prints the steps and the subject to use, and takes its client ID (not secret) from a question on a terminal or from `go tool tifa deploy setup --yes --tailscale-client-id <ID>`, which an agent may pass. Tailscale must be installed and up on the server, and `TIFA_DEPLOY_HOST` must be an address the runner reaches on the tailnet, such as its MagicDNS name. The user sets Tailscale up: setup installs and changes nothing of it. See `docs/build-and-deploy/deploy-github-actions.md#deploy-from-github-actions`.
 - `go tool tifa deploy env set NAME` (value on a terminal's hidden prompt, or piped on stdin by a script, never an argument), `env unset NAME` and `env list` (names only) edit `/srv/tifa/<app>/shared/.env` on the server, restart the app and check it, and put the old file back when the check fails.
 - A secret never goes through you. Run `go tool tifa deploy env set NAME` with nothing on its stdin, or `go tool tifa deploy setup --yes --cache-purge-token` when setup lists that token as left to do: tifa opens a page on `http://127.0.0.1:<port>/<code>` in the user's browser and prints that URL on stderr. Give the user the URL and say what to type there, then wait: the command goes on once they send it, or stops after 10 minutes. Never ask for the secret in chat and never pipe it into the command yourself. See `docs/build-and-deploy/deploy-operate.md#secrets-without-a-terminal`.
-- A deploy builds on this machine (never on the server), uploads to `releases/<id>/`, switches `current`, restarts through the socket (no request is refused) and asks `GET /healthz` on the server for up to `deploy.start_timeout` (30 seconds by default, 1s to 10m). Visitors wait on the socket while the release starts, so a long start is a stall of the site. Below 500 passes, so an app without the route passes with 404. Otherwise it prints the log of the app, starts the release before again and exits with 1. Write a `/healthz` that checks the database. Then it prints `visitors: <url>`, and with `front: none` whether the ports answered from this machine.
+- A deploy builds on this machine (never on the server), uploads to `releases/<id>/`, switches `current`, restarts through the socket (no request is refused) and asks `GET /healthz` on the server for up to `deploy.start_timeout` (30 seconds by default, 1s to 10m). Visitors wait on the socket while the release starts, so a long start is a stall of the site. 200 to 299 passes. The program answers 200 there before `OnRequest`, and `app/healthz/route.go`, which `tifa new` writes and which pings the database, answers in its place. Otherwise it prints the log of the app, starts the release before again and exits with 1. Then it prints `visitors: <url>`, and with `front: none` whether the ports answered from this machine.
 - `deploy.connect: cloudflare` puts your own machine behind the tunnel too, so the server needs no open ssh port (Tifa never closes the ssh port: the person closes it after a deploy through the tunnel worked). With cf logged in, setup adds the email of the cf login to the Access application it made for the ssh host name (a second person's setup adds theirs), installs cloudflared when missing (brew, winget, else it says where to get it, and `--yes` applies it), writes a marked block at the top of `~/.ssh/config`, checks `ssh tifa@<ssh host>`, and then sets `TIFA_DEPLOY_HOST` in `.env` to the ssh host (when the value came from the environment or `--host`, it only says what to set once the check passed). The first ssh opens the Cloudflare Access login in the browser and waits up to 4 minutes: it is the human's one step, so tell the user to finish it there and read the address from the stderr of setup when no browser opened. `tifa deploy remove` deletes the policy and the block. See `docs/build-and-deploy/deploy-cloudflare.md#connect-cloudflare`.
 - The log of the app: `go tool tifa deploy logs`, which reads it over ssh as `tifa`. Never tell the user to log in to the server for it. Records: `/srv/tifa/<app>/deploys.log`, which `go tool tifa deploy status` reads. The last 5 releases stay.
 - `go tool tifa deploy remove` deletes `/srv/tifa/<app>` with `shared/.env` and the data in `shared/`, so ask the user before you run it with `--yes`. It removes only what Tifa made, the tunnel and cloudflared only with the last app of the server, and keeps `.github/workflows/tifa-deploy.yml`, which fails each push until the user deletes it. Without cf or gh logged in it removes the rest, lists what is left and exits non-zero: run it again after the login. See `docs/build-and-deploy/deploy-operate.md#logs-status-and-remove`.
@@ -190,17 +189,14 @@ Off by default. Leave it off behind a CDN or a proxy that ends TLS. Turn it on w
 
 ```yaml
 server:
-  addr: :443
   tls_domains: example.com,www.example.com
   tls_email: ops@example.com   # optional
-  tls_cache: /var/lib/myapp/certs
 ```
 
-- `tls_cache` must survive restarts and deployments (mount a volume). Without it every start asks for new certificates and Let's Encrypt limits that to 5 a week per set of names.
+- `tls_cache` (`certs` in the working folder unless set) must survive restarts and deployments (mount a volume). Without it every start asks for new certificates and Let's Encrypt limits that to 5 a week per set of names.
 - DNS must point at the machine, and port 443 or 80 must be reachable. Port 80 (`server.http_addr`) redirects to HTTPS. Wildcards and IP addresses are not supported.
 - Your own certificate instead: `tls_cert` and `tls_key` (PEM, reloaded when they change). Setting both ways fails.
-- With HTTPS on, `server.addr` must be set (the default loopback address refuses to start). HTTP/2 comes with it, which loads pages with many files faster than HTTP/1.1.
-- `server.hsts: true` adds `Strict-Transport-Security` once HTTPS works.
+- With HTTPS on, the program listens on `:443` unless `server.addr` is set, and sends `Strict-Transport-Security` (a year, no `includeSubDomains`, no `preload`). HTTP/2 comes with it, which loads pages with many files faster than HTTP/1.1.
 
 ## Behind a CDN or proxy
 
@@ -221,7 +217,7 @@ server:
 - Memory: about 45 MiB for the process plus 12 to 16 MiB per VM. Heavier pages need up to about 21 MiB per VM.
 - Only a full page load renders. Browser navigation fetches JSON that Go writes without a VM. API routes, render memo hits, and 304 answers do not render either.
 - Overload answers 503 with `Retry-After: 1` from Go, without a VM and without calling `OnError`. `errors.Is(err, tifa.ErrSSRBusy)` matches it in `OnRequest`.
-- `tifa.Stats()` returns the VMs loaded, rendering and waited for, the renders, failures, render time and 503 refusals, and the hits, misses and entries of the render memo. Tifa has no health or metrics route: write a `GET /healthz` that answers 204, and a `GET /metrics` that writes the stats in the Prometheus text format. Code and what to read in the numbers: docs/build-and-deploy/deploy-by-hand.md, section "Health checks and metrics".
+- `tifa.Stats()` returns the VMs loaded, rendering and waited for, the renders, failures, render time and 503 refusals, and the hits, misses and entries of the render memo, in total and for each route, with `SamePage`, the renders whose data changed while the page did not. Every program answers `GET /healthz` with 200 unless the app has its own route there, as `tifa new` writes one that pings the database (docs/build-and-deploy/deploy-by-hand.md, section "Health check"). Tifa has no metrics route: you write a `GET /metrics` that writes the stats in the Prometheus text format. Code and what to read in the numbers: docs/build-and-deploy/monitoring.md.
 - Code that recurses without end can add up to about 26 MB per VM for a moment. On a small machine lower `ssr.vm_stack_depth` (2000 keeps normal pages working).
 
 ## Notices to ship with the program

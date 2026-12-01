@@ -23,14 +23,14 @@ From highest to lowest priority:
 
 A source sets only the keys it names, so a deployment file holds just what it changes. The program reads only its own keys: other keys of the file of `-c` and other environment variables are left alone. `tifa.yaml` is stricter, see below. A flag that is neither a setting of Tifa nor one of the app, such as `--addr` for `--server-addr`, stops the program with `unknown flag`.
 
-`tifa.yaml` holds values of the settings of Tifa. `build.*`, `i18n.*`, `site.*` and `deploy.*` settings can only be set here, and `tifa build` fails on a value of the wrong type or format. The program does not read the file: change it and build again.
+`tifa.yaml` holds values of the settings of Tifa. `build.*`, `dev.*`, `i18n.*`, `site.*` and `deploy.*` settings can only be set here, and `tifa build` fails on a value of the wrong type or format. The program does not read the file: change it and build again. `tifa dev` reads `dev.ssr` as it starts.
 
 `tifa.yaml` holds only the settings of Tifa, and no key of your app. A key in it that is not a setting of Tifa, such as `deploy.ssh` or a misspelt `server.adr`, fails `tifa check`, `tifa build`, `tifa dev` and the deploy commands at its line, with the closest name when one is near. The options of your app, even one that sits in a section of Tifa such as `server.name`, are set in a flag, an environment variable, `.env` or the file of `-c`, and never in `tifa.yaml`.
 
 ```yaml
 # tifa.yaml
-build:
-  target: es2020,safari14
+site:
+  url: https://shop.example.com
 server:
   addr: 0.0.0.0:9527
   body_limit: 4MiB
@@ -39,7 +39,7 @@ ssr:
   memo_size: 128MiB
 ```
 
-Run `./bin/app config` to print every setting, of Tifa and of the app, with its value and where the value comes from (`default`, `tifa.yaml`, `file prod.yaml`, `.env SSR_VMS`, `env PORT`, `flag --ssr-vms` and so on). The output is a commented YAML file, a good starting point for a deployment file. It leaves out the values of the app's secrets ([`tifa.Secret`](#options-of-the-app)).
+Run `./bin/app config` to print every setting, of Tifa and of the app, with its value and where the value comes from (`default`, `tifa.yaml`, `file prod.yaml`, `.env SSR_VMS`, `env PORT`, `flag --ssr-vms` and so on). The output is a commented YAML file, a good starting point for a deployment file. Its last lines say what the program sets `GOMEMLIMIT` and `GOMAXPROCS` to when it serves, and where that comes from. It leaves out the values of the app's secrets ([`tifa.Secret`](#options-of-the-app)).
 
 ### Names
 
@@ -71,7 +71,7 @@ GREETING="Hello # not a comment\n"
 - Lines starting with `#` and blank lines are skipped. An unquoted value ends at a `#` after a space or a tab and loses the spaces around it, so `TLS_CERT= # none` is empty and `COLOR=#fff` is `#fff`.
 - A value in double quotes may hold `\n`, `\t`, `\"` and `\\`. A value in single quotes is taken as it is. A quoted value stays on one line.
 - A line it cannot read stops the program with its line number.
-- `GOMEMLIMIT`, `GOGC` and `GOMAXPROCS` work in `.env` as in the environment. Go reads them before the program reads `.env`, so the program sets them itself when it starts, before anything else, and `ssr.vms` follows a `GOMAXPROCS` of `.env`. A value Go would not take stops the program. Other names Go reads, such as `GODEBUG`, work only in the real environment.
+- `GOMEMLIMIT`, `GOGC` and `GOMAXPROCS` work in `.env` as in the environment. Go reads them before the program reads `.env`, so the program sets them itself when it starts, before anything else, and `ssr.vms` counts a `GOMAXPROCS` of `.env` as the CPUs. A value Go would not take stops the program. Without them the program sizes `GOMEMLIMIT` and `GOMAXPROCS` for the machine (see [Memory and CPUs of the Go runtime](/docs/reference/settings#memory-and-cpus-of-the-go-runtime)). Other names Go reads, such as `GODEBUG`, work only in the real environment.
 - `tifa deploy` reads its inputs from this file too, `TIFA_DEPLOY_HOST` to know the server and the other names that start with `TIFA_DEPLOY_`. The program ignores them. Without `TIFA_DEPLOY_HOST`, `tifa deploy` uses the server it remembered in `~/.tifa/config.yaml`, and `TIFA_HOME` moves that folder (see [Deploy with tifa deploy](/docs/build-and-deploy/deploy)).
 
 `tifa dev` runs the app in the app root, so the app reads the `.env` there, and a change of `.env` starts the app again. Vite does not read `.env` (`envDir: false`): a page gets the values it needs from its `Load`.
@@ -115,11 +115,11 @@ var (
 - The arguments are the key, the default and a line of help. Each returns a plain value: read `shop.DBURL`, and a test sets `shop.DBURL = "test.db"`.
 - The value comes from the same sources as the settings of Tifa: the flag `--db-url`, the variable `DB_URL`, `.env`, the file of `-c`, then the default. `tifa.yaml` holds only settings of Tifa: an app key written there fails the build.
 - The types: `String` (`string`), `Strings` (`[]string`), `Int` (`int`), `Bool` (`bool`), `Duration` (`time.Duration`) and `Size` (`int64` bytes). Their values are written as for the settings of Tifa, see [Value formats](#value-formats). `Strings` is comma-separated text, such as `FEED_HOSTS=a.example,b.example`.
-- `Secret` (`string`) is for a password, a token or a key. It has no default and is empty when no source sets it. It comes from the environment variable, `.env` or the file of `-c`, and not from a flag: a flag shows in the process list to every user of the machine, so the program refuses one and says where to put the value. `./bin/app config` writes where it came from and leaves the value out, as the comment `# api_key: (hidden)`. An error about a secret, such as an unquoted number in the file, names the key and the source but not the value. Put a secret that starts with `*`, `!`, `&` or another YAML sign in quotes.
+- `Secret` (`string`) is for a password, a token or a key. It has no default and is empty when no source sets it. It comes from the environment variable, `.env` or the file of `-c`, and not from a flag: a flag shows in the process list to every user of the machine, so the program refuses one and says where to put the value, and `--help` lists the secret with its environment variable and has no flag for it. `./bin/app config` writes where it came from and leaves the value out, as the comment `# api_key: (hidden)`. An error about a secret, such as an unquoted number in the file, names the key and the source but not the value. Put a secret that starts with `*`, `!`, `&` or another YAML sign in quotes.
 - Values are single values. Structured data goes into a file of the app, and an option holds its path.
 - An invalid value gives the default, and the program lists it with the other invalid settings and options and stops before `OnStart`.
 - In `go test` the options keep their defaults, whatever the flags, variables and `.env` are.
-- The packages that the root package imports cannot read these variables (it would be an import cycle): `OnStart` passes the values to them, such as `store.Open(DBURL)`.
+- The packages that the root package imports, such as a client package `store/`, cannot read these variables (it would be an import cycle): `OnStart` in `app/hooks.go` passes the values to them, such as `store.Open(myapp.DBURL)`. The packages under `app/` import the root package and read them directly.
 - An app that needs more can run its own configuration in `OnStart`.
 
 `tifa build` fails, naming the file and line, when `tifa.String` and the like are called anywhere but as the value of a package-level `var` in `options.go` at the root, when a key is not a string literal or does not follow the rule of [Names](#names), and when two settings, of the app or of Tifa, would have the same flag or environment variable, such as `a.b_c` and `a_b.c`, and when one key is a section of another, such as `db.url` next to `db.url.timeout`, or `server.addr.port` next to `server.addr` of Tifa. The program panics on the same mistakes if they get past the build.
@@ -136,10 +136,10 @@ var (
 - `ssr.vms` is a whole number of at least 1.
 - `ssr.queue_limit` is a whole number of at least 0. `ssr.wait_timeout` must be positive even with a queue limit of 0.
 - `ssr.vm_stack_depth` is a whole number from 1 to 10000, the deepest the engine lets calls nest.
-- `build.skip_tanstack_check`, `build.debug_info`, `build.i18next_cache`, `server.compress` and `server.hsts` are `true` or `false`, without quotes in a file. The flag alone is `true` and takes another value only after `=`: `--server-compress=false`. It never takes the next word.
+- `build.debug_info`, `build.i18next_cache` and `server.compress` are `true` or `false`, without quotes in a file. The flag alone is `true` and takes another value only after `=`: `--server-compress=false`. It never takes the next word.
 - `server.trusted_origins` and `server.cross_site_paths` are comma-separated lists, without brackets or quotes inside, and may be empty. A higher source can empty what a lower one set: `SERVER_TRUSTED_ORIGINS=` clears the origins of the project file. An origin needs `http` or `https`, a host and no path, query or user name, and a bad one fails with what is wrong. A pattern that `http.ServeMux` rejects, or that conflicts with another of the list, fails too.
 - `server.tls_domains` is a comma-separated list of host names, without scheme, port or path. Each needs a dot. `server.tls_ca` is an `https` URL. `server.http_addr` is an address with a port, such as `:80` or `0.0.0.0:80`, or `off` in lower case. Words that read as a switch, such as `OFF`, `false` or `none`, fail with what to write.
-- `server.csp` is `off`, `on` or `report-only`, in lower case. `true`, `false`, `yes` and the like fail with what to write. `server.csp_policy` may not be empty: to send no policy, set `server.csp` to `off`.
+- `server.csp` is `base`, `on`, `report-only` or `off`, in lower case. `true`, `false`, `yes` and the like fail with what to write. `server.csp_policy` may not be empty: to send no policy, set `server.csp` to `off`.
 - `server.tls_domains`, `server.tls_email`, `server.tls_cache`, `server.tls_cert` and `server.tls_key` may be empty, which turns off what a lower source set: `SERVER_TLS_DOMAINS=` with `--server-tls-cert` serves your own certificate where the project file asks for Let's Encrypt.
 
 ## Errors
@@ -150,12 +150,12 @@ var (
 - a secret of the app (`tifa.Secret`) is given as a flag,
 - the file of `-c` cannot be read or is not YAML, or a line of `.env` cannot be read.
 
-A flag that is no setting stops the program with `unknown flag`. A key or variable that is no setting is not an error, so a misspelt one such as `SERVER_PORT` changes nothing: `./bin/app config` shows what each setting ended up as. `build.*` settings are read only from `tifa.yaml`: a deployment file, a `BUILD_*` variable or a `--build-*` flag does not change them.
+A flag that is no setting stops the program with `unknown flag`. A key or variable that is no setting is not an error, so a misspelt one such as `SERVER_PORT` changes nothing: `./bin/app config` shows what each setting ended up as. `build.*` and `dev.*` settings are read only from `tifa.yaml`: a deployment file, a `BUILD_*` or `DEV_*` variable or a `--build-*` or `--dev-*` flag does not change them.
 
 It also refuses to start, before `OnStart`, and names the settings when:
 
-- HTTPS is on and `server.addr` is the default `127.0.0.1:9527`, left out or written out, and systemd passed no socket for it,
-- the HTTPS settings do not go together once all sources are merged: `tls_domains` with `tls_cert`, `tls_cert` without `tls_key` or the other way round, `tls_domains` without `tls_cache`, or `tls_email` or `tls_cache` without `tls_domains`. The project file alone may leave out what the deployment adds, so `tifa build` does not check this,
+- HTTPS is on and `server.addr` is `127.0.0.1:9527` written out, and systemd passed no socket for it,
+- the HTTPS settings do not go together once all sources are merged: `tls_domains` with `tls_cert`, `tls_cert` without `tls_key` or the other way round, or `tls_email` or `tls_cache` without `tls_domains`. The project file alone may leave out what the deployment adds, so `tifa build` does not check this,
 - the files of `tls_cert` and `tls_key` do not load, or `tls_cache` cannot be created.
 
 When `server.addr` or `server.http_addr` cannot be listened on, the error names the setting, and for a port only root may take it says what to do.

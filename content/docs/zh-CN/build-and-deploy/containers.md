@@ -51,7 +51,7 @@ node_modules
 .env
 ```
 
-- `pnpm install --ignore-scripts` 跳过 `prepare` 脚本，`tifa new` 写的 CI 也是这样：`tifa build` 自己会写 `.tifa/`。用 npm 的应用改成运行 `npm ci --ignore-scripts`，并复制 `package-lock.json`。
+- `pnpm install --ignore-scripts` 跳过 `prepare` 脚本，`tifa new` 写的 CI 也是这样：`tifa build` 自己会写 `.tifa/`。
 - `go tool tifa build` 运行[构建程序](/docs/build-and-deploy/build#tifa-build)里说的 Go 和 Node 步骤，写出一个文件。请在运行它的系统上构建镜像，或者用 `docker buildx --platform`。在 ARM Mac 上不带 `--platform` 为 x86 平台构建，得到的镜像启动不了。
 - 程序是静态的（`CGO_ENABLED=0`），所以 distroless 镜像就够了。`distroless/static` 带着程序对外发 HTTPS 请求所需的 CA 证书，还有编号 65532 的用户 `nonroot`。`FROM scratch` 也行，只要你自己从构建阶段复制 `/etc/ssl/certs/ca-certificates.crt`。
 - `HOST=0.0.0.0` 让程序监听所有网卡，因为默认的 `127.0.0.1` 从容器外面连不上。为什么这里不用 `SERVER_ADDR`，见[端口](#the-port)。
@@ -72,7 +72,7 @@ node_modules
 
 ## 健康检查和停止 {#health-check-and-stop}
 
-- **健康检查。** 加上[健康检查](/docs/build-and-deploy/deploy-by-hand#health-check)里的 `/healthz` 路由（新应用还没有它），再让平台的检查指向它。程序在 `OnStart` 完成之后才开始监听，所以收到 204 就说明它能提供服务。
+- **健康检查。** 让平台的检查指向 `/healthz`。程序在 `OnStart` 完成之后就在这里回答 200，所以收到 200 就说明它能提供服务，新应用在这里的路由还会检查数据库（见[健康检查](/docs/build-and-deploy/deploy-by-hand#health-check)）。
 - **停止。** 收到 SIGTERM（和 SIGINT）后，程序停止监听，给处理中的请求 `server.shutdown_timeout`（默认 10 秒），取消剩下的并再等同样长的时间，然后运行 `OnShutdown`，同样最多这么久。默认设置下最多 30 秒。请给平台设一个至少一样长的停止时间，或者调低 `SERVER_SHUTDOWN_TIMEOUT`。
 - **日志。** 程序把日志写到 stdout 和 stderr，平台正是从那里收集。不会写日志文件。
 - **设置和密钥。** 设置是环境变量：键里的点换成下划线，用大写（见[名字](/docs/build-and-deploy/config#names)）。把它们和密钥放在平台的变量里，不要放进镜像。

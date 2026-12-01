@@ -27,7 +27,7 @@ var site = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 })
 
 func TestAgentsGetTheMarkdownOfAPage(t *testing.T) {
-	h := markdownForAgents(site)
+	h := MarkdownForAgents(site)
 	for _, tc := range []struct {
 		method, url, accept, body, vary string
 	}{

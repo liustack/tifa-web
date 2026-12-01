@@ -94,10 +94,12 @@ func GET(c *tifa.Ctx) error {
 握手和别的请求一样：`OnRequest` 会为它运行，`tifa.Session` 会读 cookie。所以 [登录与退出](/docs/guides/sign-in#the-hooks) 里的守卫同样管着这个端点，下面这个就是。`app/ws` 在处理函数运行之前就被 401 拒绝：
 
 ```go
+// app/hooks.go imports the root package example.com/ws.
+
 // OnRequest keeps visitors who are not signed in away from /ws. It runs for the handshake, which
 // is an ordinary GET.
 func OnRequest(c *tifa.Ctx, next func(*tifa.Ctx) error) error {
-	if c.Pattern() == "/ws" && tifa.Session[Session](c) == nil {
+	if c.Pattern() == "/ws" && tifa.Session[ws.Session](c) == nil {
 		return tifa.Error{Status: 401, Message: "Sign in first."}
 	}
 	return next(c)

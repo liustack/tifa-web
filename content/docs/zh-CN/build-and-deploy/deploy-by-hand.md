@@ -32,11 +32,11 @@ SERVER_ADDR=0.0.0.0:9527 ./myapp
 - 从它保存数据的文件夹里运行它。相对路径，比如 `tifa new` 模板的 `app.db`（设置 `db.path`），是相对工作目录解析的。请备份那个文件夹，或者在容器里把它挂载出来。
 - SIGINT 和 SIGTERM 会让它优雅地停止：新连接停止，正在处理的请求有 `server.shutdown_timeout` 的时间来完成，然后 `OnShutdown` 运行。自己没有终点的流，比如 server-sent events，在监视 `tifa.ShuttingDown` 时会立刻返回（见[流式传输](/docs/guides/streaming#when-the-program-stops)）。systemd 单元或容器只需要可执行文件、环境和一个可写的数据文件夹。
 - `FROM scratch` 的容器能用。程序里带着它的渲染需要的时区数据。Kubernetes 用的 Dockerfile 和清单见[部署到 Kubernetes](/docs/build-and-deploy/kubernetes)。
-- 用[性能](/docs/reference/performance#sizing-a-machine)来给机器定规格。`ssr.vms` 跟随容器的 CPU 限制，最多 4 个 VM。CPU 更多时，请自己设置。
+- 用[性能](/docs/reference/performance#sizing-a-machine)来给机器定规格。程序按它能用的 CPU 和内存来定 `ssr.vms`、`GOMEMLIMIT` 和 `GOMAXPROCS`，容器或 systemd 单元（`MemoryMax`）的限制也算在内。一台服务器上的两个应用，各自都按整台服务器来定：请给每个应用设 `GOMEMLIMIT` 和 `ssr.vms`（见 [Go 运行时的内存和 CPU](/docs/reference/settings#memory-and-cpus-of-the-go-runtime)）。
 
 ## 重启而不丢请求 {#restart-without-dropping-requests}
 
-重启会让程序停下，下一个程序在监听之前先预热它的 VM。在这期间到来的连接会被拒绝，除非 systemd 持有 socket：用 socket 激活时，systemd 监听端口，把 socket 交给程序，程序重启期间也保持它打开。系统接下来收下这期间到来的连接，由下一个程序回答它们。访客只是多等一会儿：在 M4 Mac 上，示例 shop 的程序用 10 个 VM 启动后，0.42 秒就回答第一个页面，用 `ssr.vms: 1` 是 0.27 秒。构建之后的第一次启动，文件还不在系统缓存里，用了 0.79 秒。在装着 systemd 261 的 Linux 机器上，`systemctl restart` 运行期间，一个小应用每 10 毫秒收到的 300 个请求全部以 200 回答，最慢的用了 0.14 秒。
+重启会让程序停下，下一个程序在监听之前先预热最先的几个 VM，最多 4 个。在这期间到来的连接会被拒绝，除非 systemd 持有 socket：用 socket 激活时，systemd 监听端口，把 socket 交给程序，程序重启期间也保持它打开。系统接下来收下这期间到来的连接，由下一个程序回答它们。访客只是多等一会儿：在 M4 Mac 上，示例 shop 的程序启动时加载 10 个 VM 的话，启动后 0.42 秒回答了第一个页面，用 `ssr.vms: 1` 是 0.27 秒。现在启动时最多加载 4 个，在 4 核的 Linux 服务器上设 `ssr.vms: 32`，启动后 0.45 秒就回答了，而一开始就加载全部 32 个要 1.7 秒。构建之后的第一次启动，文件还不在系统缓存里，用了 0.79 秒。在装着 systemd 261 的 Linux 机器上，`systemctl restart` 运行期间，一个小应用每 10 毫秒收到的 300 个请求全部以 200 回答，最慢的用了 0.14 秒。
 
 只有当会话保存在程序之外时，用户才会在重启之后保持登录。默认的存储在内存里，所以每次重启都会让所有人退出登录（见[会话存放在哪里](/docs/pages-and-data/sessions#where-to-store-sessions)）。从 `tifa new` 得到的应用把它们放在自己的 SQLite 数据库里（`sessions.go`）。
 
@@ -140,11 +140,13 @@ HTML 是旧的、而入口脚本已经没了的页面，页面自己没法修复
 
 ## 健康检查和指标 {#health-checks-and-metrics}
 
-Tifa 自己没有健康检查路由或指标路由。把你需要的作为 API 路由加上。
+每个程序都在 `/healthz` 回答健康检查。Tifa 没有指标路由：把你需要的作为 API 路由加上。
 
 ### 健康检查 {#health-check}
 
-一个 `GET`，程序能提供服务时回答 204。检查它离了就没法工作的东西，比如[数据库指南](/docs/guides/database)里的数据库，它挂了就回答 503：
+程序对 `GET` 和 `HEAD /healthz` 回答 200 和文本 `ok`。它只有在 `OnStart` 完成、VM 都加载好之后才监听，所以这个回答就说明它能提供服务。这个回答在 `OnRequest` 之前，所以把每个访客都送去登录页的守卫不会挡住检查。
+
+应用在 `app/healthz/route.go` 的路由会代替它回答，和其他路由一样经过 `OnRequest`。想检查应用离了就没法工作的东西，比如[数据库指南](/docs/guides/database)里的数据库，就写一个这样的路由，它挂了就回答 503。`tifa new` 会写好这个路由，默认应用和 `--empty` 都有：
 
 ```go
 // app/healthz/route.go
@@ -154,69 +156,14 @@ func GET(c *tifa.Ctx) error {
 	if err := notes.DB.PingContext(c.Context()); err != nil {
 		return tifa.Error{Status: 503, Message: "database unreachable"}
 	}
-	return c.NoContent(204)
+	return c.Text(200, "ok")
 }
 ```
 
-- `tifa deploy` 在每次部署之后请求 `/healthz`，如果它在 `deploy.start_timeout`（不设置就是 30 秒）内没有以低于 500 的状态回答，就回滚（见[部署](/docs/build-and-deploy/deploy#deploy)）。
-- 把负载均衡器、容器的 `HEALTHCHECK` 或 Kubernetes 探针指向 `/healthz`。程序只有在 `OnStart` 完成、VM 都加载好之后才监听，所以第一个 204 就表示它能渲染。被告知停止时，新连接会失败，检查就变红。
-- 这个路由什么也不渲染，所以满了的渲染队列不会让它失败，繁忙的程序也不会因为忙而被重启。要看这一点，请看下面指标里的 `tifa_renders_rejected_total`。
+- `tifa deploy` 在每次部署之后请求 `/healthz`，如果它在 `deploy.start_timeout`（不设置就是 30 秒）内没有以 200 到 299 之间的状态回答，就回滚（见[部署](/docs/build-and-deploy/deploy#deploy)）。
+- 把负载均衡器、容器的 `HEALTHCHECK` 或 Kubernetes 探针指向 `/healthz`。第一个 200 就表示程序能渲染。被告知停止时，新连接会失败，检查就变红。
+- 这个路由什么也不渲染，所以满了的渲染队列不会让它失败，繁忙的程序也不会因为忙而被重启。要看这一点，请看[指标](/docs/build-and-deploy/monitoring)里的 `Rejected`。
 
 ### 指标 {#metrics}
 
-`tifa.Stats()` 返回 VM 池的状态、渲染记忆 memo，以及它自程序启动以来做了什么。计数是原子的，读取条目数和 VM 数需要一把很短的锁，所以每隔几秒读一次，花销小到测不出来。在 `tifa dev` 下，每次重新构建前端，VM 池的计数都会从零重新开始。这个路由用 Prometheus 读取的文本格式把它写出来，不用任何库：
-
-```go
-// app/metrics/route.go
-package metrics
-
-import (
-	"fmt"
-	"io"
-	"strings"
-
-	"github.com/liustack/tifa"
-)
-
-func GET(c *tifa.Ctx) error {
-	s := tifa.Stats()
-	var b strings.Builder
-	metric := func(name, kind, help string, value float64) {
-		fmt.Fprintf(&b, "# HELP %s %s\n# TYPE %s %s\n%s %g\n", name, help, name, kind, name, value)
-	}
-	metric("tifa_vms", "gauge", "VMs loaded.", float64(s.SSR.VMs))
-	metric("tifa_vms_busy", "gauge", "VMs rendering.", float64(s.SSR.Busy))
-	metric("tifa_renders_queued", "gauge", "Renders waiting for a VM.", float64(s.SSR.Queued))
-	metric("tifa_renders_total", "counter", "Renders that ran in a VM.", float64(s.SSR.Renders))
-	metric("tifa_renders_failed_total", "counter", "Renders that failed.", float64(s.SSR.Failed))
-	metric("tifa_render_seconds_total", "counter", "Time the renders took.", s.SSR.RenderTime.Seconds())
-	metric("tifa_renders_rejected_total", "counter", "Renders answered 503 as busy.", float64(s.SSR.Rejected))
-	metric("tifa_vms_replaced_total", "counter", "VMs replaced because they grew.", float64(s.SSR.Replaced))
-	metric("tifa_vms_memory_bytes", "gauge", "Bytes the VMs hold after their last GC.", float64(s.SSR.Memory))
-	metric("tifa_memo_entries", "gauge", "Entries kept.", float64(s.Memo.Entries))
-	metric("tifa_memo_hits_total", "counter", "Answered from an entry.", float64(s.Memo.Hits))
-	metric("tifa_memo_misses_total", "counter", "Rendered by the request.", float64(s.Memo.Misses))
-	metric("tifa_memo_shared_total", "counter", "Waited for another request.", float64(s.Memo.Shared))
-	metric("tifa_memo_evictions_total", "counter", "Dropped to make room for another.", float64(s.Memo.Evictions))
-	metric("tifa_memo_bytes", "gauge", "Bytes the render memo holds.", float64(s.MemoBytes))
-	metric("tifa_memo_size_bytes", "gauge", "Bytes the render memo may hold.", float64(s.MemoSize))
-	c.SetHeader("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
-	_, err := io.WriteString(c.Writer(), b.String())
-	return err
-}
-```
-
-- 已经在用 `client_golang` 的应用，可以改写一个 `prometheus.Collector`，它的 `Collect` 读一次 `tifa.Stats()`，用 `prometheus.MustNewConstMetric` 发送每个值。
-- 这些数字不说明访客的情况，但能说明程序有多忙。不要把这个路由暴露给公众：让前面的代理拒绝来自外部的 `/metrics`，或者在处理函数里检查一个令牌。
-- 服务器启动之前和停止之后，`tifa.Stats()` 返回零。没有页面的应用没有 VM。每次程序启动，计数都从零开始，Prometheus 把这读作一次重启。
-
-读什么，改什么：
-
-| 你看到什么 | 它意味着什么 | 该怎么做 |
-| --- | --- | --- |
-| `tifa_renders_rejected_total` 在增长 | 渲染发现队列满了，或者等得超过了 `ssr.wait_timeout`，得到 503 | 增加 CPU 和 `ssr.vms`，或者减少渲染（见[给机器定规格](/docs/reference/performance#sizing-a-machine)和[渲染队列](/docs/build-and-deploy/tuning#render-queue)） |
-| `tifa_vms_busy` 大部分时间等于 `tifa_vms`，`tifa_renders_queued` 大于 0 | 每个 VM 都在渲染，别的在等 | 同上：程序到了它的极限 |
-| `rate(tifa_render_seconds_total[5m]) / rate(tifa_renders_total[5m])` | 一次渲染的平均时间 | 它增长时，找出变慢的那个页面 |
-| `tifa_renders_failed_total` 在增长 | 渲染抛错、超过 `ssr.timeout` 或用光 `ssr.vm_memory` | 日志里有每一次失败 |
-| `tifa_vms_memory_bytes` 一直在涨，或者 `tifa_vms_replaced_total` 在增长 | VM 在每次回收之后占用得更多。占用超过 `ssr.vm_memory` 一半的 VM 会被换掉 | 找出页面保留了什么，或者应用里的泄漏。如果 VM 在几分钟之内又被换掉，请调高 `ssr.vm_memory`（见[内存](/docs/reference/performance#memory)） |
-| 命中数低于未命中数，`tifa_memo_evictions_total` 在增长，`tifa_memo_bytes` 接近 `tifa_memo_size_bytes` | 渲染记忆 memo 在页面被再次请求之前就把它们丢掉了 | 调大 `ssr.memo_size` |
+`tifa.Stats()` 返回 VM 池和渲染记忆 memo 的状态。每个计数是什么意思、哪个不对劲时该做什么，以及把它们写给 Prometheus 的路由，见[观察运行中的应用](/docs/build-and-deploy/monitoring)。

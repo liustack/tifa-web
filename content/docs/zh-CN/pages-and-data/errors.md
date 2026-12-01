@@ -46,7 +46,7 @@ func POST(c *tifa.Ctx, in ShipInput) (Shipment, error) {
 
 ### OnError {#onerror}
 
-`hooks.go` 里的 `OnError` 对每个意外错误只看到一次，`Load`、处理函数或 `OnRequest` 里的 panic 也一样。它返回访客看到的 `tifa.Error`。上报到错误跟踪服务和写日志都写在这里（见 [Hooks](/docs/pages-and-data/hooks#hooksgo)）。没有 `OnError` 时，Tifa 记日志并以 500 响应。`OnError` 返回的状态码在 400 到 599 之外时，响应是 500，`Message` 为空时用状态文字。
+`app/hooks.go` 里的 `OnError` 对每个意外错误只看到一次，`Load`、处理函数或 `OnRequest` 里的 panic 也一样。它返回访客看到的 `tifa.Error`。上报到错误跟踪服务和写日志都写在这里（见 [Hooks](/docs/pages-and-data/hooks#hooksgo)）。没有 `OnError` 时，Tifa 记日志并以 500 响应。`OnError` 返回的状态码在 400 到 599 之外时，响应是 500，`Message` 为空时用状态文字。
 
 ### 浏览器拿到什么 {#what-the-browser-gets}
 

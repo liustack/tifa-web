@@ -124,7 +124,7 @@ func TestRedisStoreIsAValidStore(t *testing.T) {
     Delete with a canceled context deleted the record
 ```
 
-基于接受 `ctx` 的数据库客户端的存储，会自己返回这些错误。测试应用 [test/apps/session](https://github.com/liustack/tifa/blob/v0.8.2/test/apps/session/hooks_test.go) 对一个把记录放在文件里的存储运行了这个测试。
+基于接受 `ctx` 的数据库客户端的存储，会自己返回这些错误。测试应用 [test/apps/session](https://github.com/liustack/tifa/blob/v0.10.1/test/apps/session/sessions_test.go) 对一个把记录放在文件里的存储运行了这个测试。
 
 ## 在哪里调用什么 {#where-to-call-what}
 
@@ -154,6 +154,7 @@ func TestRedisStoreIsAValidStore(t *testing.T) {
 - 调用了 `Session` 或 `ClearSession`，却没有任何地方调用 `SetSession`
 - 这个类型不是结构体，或者无法从 JSON 读回来
 - `Load` 或 `Layout`，或它们把 Ctx 传进去的函数，调用了 `SetSession` 或 `ClearSession`
+- `Layout` 函数按会话拒绝访客，而它下面有 `Load` 不做检查：见[检查访问权限](/docs/pages-and-data/layouts#checking-access)
 - 某个页面或 API 路由的路径以 `/__tifa/` 开头，或者 `public/__tifa/` 里有文件（`/__tifa/session` 是会话响应的路径）
 
 会话类型可以有一个方法 `Exposed() M`（指针接收者也可以）。它返回会话中可以交给浏览器的那部分。这部分会被写进页面 HTML，并保存在浏览器的 `localStorage` 里，所以其中的每个字段，都必须可以放心地在访问者的设备上长期保留。不要放凭据和密钥，并且始终用服务器端的会话检查访问权限。`M` 遵循 `Load` 结果的规则，构建会写出它的 TypeScript 类型，由 `tifa/client` 导出为 `SessionData`：
@@ -183,7 +184,7 @@ function Header() {
 ```
 
 - `useSession()` 返回 `{ signedIn, data, ready }`。`data` 是 `Exposed` 方法返回的内容（它的类型是 `SessionData`），当类型没有 `Exposed` 或没人登录时是 `undefined`。在从不调用 `tifa.SetSession` 的应用里调用它，是类型错误，并且会抛出异常。
-- `SignedIn` 和 `SignedOut` 只对已登录或未登录的人显示它们的子元素。每个都只接受恰好一个元素作为子元素，自己不渲染任何元素。子元素必须把它的 props 传给它的 DOM 元素，`<a>`、`<div>` 和展开 `...props` 的组件都是这样。在开发环境里，不这样做的子元素会在挂载时以一条消息失败。Tifa 放在 head 开头的一段样式，会从首次绘制起就隐藏不对的那个，所以你不用写任何 CSS。
+- `SignedIn` 和 `SignedOut` 只对已登录或未登录的人显示它们的子元素。每个都只接受恰好一个元素作为子元素，自己不渲染任何元素。要显示多个东西时，用一个元素包起来，比如 `<div>`（或 `<span>`，布局不能变时用设了 `display: contents` 的 `<div>`）。子元素必须把它的 props 传给它的 DOM 元素，`<a>`、`<div>` 和展开 `...props` 的组件都是这样。在开发环境里，不这样做的子元素会在挂载时以一条消息失败。Tifa 放在 head 开头的一段样式，会从首次绘制起就隐藏不对的那个，所以你不用写任何 CSS。
 - 当浏览器知道要显示哪种状态时，`ready` 是 `true`。对于为访问者渲染的页面，它从第一次渲染起就是 `true`。不带会话的页面见下文。
 - 这份副本只决定显示什么，绝不决定某人能做什么。访问权限要在 Go 里检查。
 

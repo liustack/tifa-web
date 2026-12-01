@@ -1,7 +1,7 @@
-<!-- Written by Tifa v0.8.2 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.10.1 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Routing and data
 
-Contents: URLs from folders, `route.go`, `Load`, Layouts and `tifa.Use`, method handlers, `Ctx`, what `Load` may do with `Ctx`, the page side (`route.gen`), JSON rules, `hooks.go` and commands of the app, sessions.
+Contents: URLs from folders, `route.go`, `Load`, Layouts and `tifa.Use`, method handlers, `Ctx`, what `Load` may do with `Ctx`, the page side (`route.gen`), JSON rules, `app/hooks.go` and commands of the app, sessions.
 
 Full docs (in the folder `go tool tifa docs` prints): `docs/start/app.md`, `docs/pages-and-data/routing.md`, `docs/pages-and-data/layouts.md`, `docs/pages-and-data/loading-data.md`, `docs/pages-and-data/handlers.md`, `docs/pages-and-data/navigation.md`, `docs/pages-and-data/head.md`, `docs/reference/ctx.md`, `docs/reference/json.md`, `docs/pages-and-data/hooks.md`.
 
@@ -19,7 +19,7 @@ Every folder under `app/` is one URL segment. `app/` itself is `/`.
 - Name the Go package after the parameter: `project+` holds `package project`, and others import it as `project`.
 - A folder has at most one parameter folder. Two routes whose URLs overlap fail the build, as in `http.ServeMux`. A literal beats a parameter, so `items/new` next to `items/id+` is fine.
 - A folder with a Layout but no page shows a 404 inside that Layout for its own URL. Add the page, or leave it.
-- Run `go tool tifa routes` to see what the build understood. Its last table, BUILT IN, lists the addresses Tifa answers that are not a folder, such as `/sitemap.xml`, `/robots.txt` and `/__tifa/session`, and when each one is there.
+- Run `go tool tifa routes` to see what the build understood. Its last table, BUILT IN, lists the addresses Tifa answers that are not a folder, such as `/healthz`, `/sitemap.xml`, `/robots.txt` and `/__tifa/session`, and when each one is there.
 
 ## route.go
 
@@ -87,7 +87,7 @@ export default function ProjectLayout() {
 - `c.Param` in a `Layout` may read only the parameters of its own folder path. `Load` is held to its own path the same way.
 - Moving between pages under one Layout keeps the Layout mounted and its state. When a path parameter of its folder or a folder above changes, it remounts, whatever its `Layout` reads, and so does a page: keep state that should outlive another value of the parameter (the scroll of a list beside the details) in a Layout above that folder. A query parameter only loads the data again: state set from `Load` data needs a `key` or an effect to follow it.
 - `tifa.Use(c, project.Layout)` gives a `Load` or `Layout` the result of a Layout above it (same folder or an ancestor), for the current request. It runs once per request however many callers ask. The argument must be a package-level `Layout` function of a Layout that wraps the caller. Anything else fails the build.
-- On browser navigation only the `Load` and `Layout` of routes not already loaded run. A Layout whose data is cached does not run. Never rely on a Layout alone for a permission check. Put it in `OnRequest`, or make the page's `Load` call `tifa.Use` on the checking Layout so the check runs on every request.
+- On browser navigation only the `Load` and `Layout` of routes not already loaded run. A Layout whose data is cached does not run. Never rely on a Layout alone for a permission check: a link click below it leaves it out, and the `Load` functions below run at the same time even when it refuses (the server drops their data then, but not what they did). Put it in `OnRequest`, or make the page's `Load` call `tifa.Use` on the checking Layout so the check runs on every request. The build refuses a Layout that turns visitors away by their session while a `Load` below it does not check (`docs/pages-and-data/layouts.md#checking-access`).
 - Name the file `layout_.tsx` to show a section without any Layout above it, for example a storefront inside a site that has an admin shell. Details in `docs/pages-and-data/layouts.md#a-layout-without-the-layouts-above`.
 
 ## Method handlers with input and result
@@ -246,7 +246,7 @@ If the build rejects a type, the error names the file and line. Convert to a pla
 
 ## hooks.go
 
-`hooks.go` sits in the root package. All five functions are optional:
+`app/hooks.go` is in package `app`, and imports the root package and any domain it needs. All five functions are optional:
 
 ```go
 func OnStart(ctx context.Context) error         // before listening: open the database, etc.
@@ -271,8 +271,8 @@ func OnRequest(c *tifa.Ctx, next func(*tifa.Ctx) error) error {
 ```
 
 - `next(c)` returns the outermost `Load` error. Return it unchanged (or wrapped once with `%w`) to let the framework handle it. Returning another error makes the middleware win.
-- Use `OnStart` for background goroutines too (jobs, mail queues) and stop them in `OnShutdown`. Do not use `init()`.
-- One-off work (seed data, make a user an admin, fix rows) is a command: `OnCommand` adds plain `*cobra.Command` values with `root.AddCommand`, each made inside the function (not in a package-level variable). A command gets the flags and settings of `serve`, so options such as `DBPath` have their values, and `cmd.Context()` ends on Ctrl-C. `OnStart` and `OnShutdown` do not run: open what the command needs, such as `db, err := OpenDB(DBPath)` with `defer db.Close()`. Return errors (printed once, exit 1), and write with `fmt.Fprintln(cmd.OutOrStdout(), ...)`. `serve`, `config`, `version`, `help`, `completion` and flags of the settings are taken. Run it as `./bin/<app> seed` after `go tool tifa build`, in a test with `tifatest.Command(t, tifaapp.App, "seed", "--count", "3")`, and on the server with `go tool tifa deploy run seed` (arguments and flags after the command go to it). See `docs/guides/commands.md`.
+- Use `OnStart` for background goroutines too (jobs, mail queues) and stop them in `OnShutdown`. Register what a domain offers there too, such as `jobs.Handle("issue-digest", issues.Digest)`. Do not use `init()`.
+- One-off work (seed data, make a user an admin, fix rows) is a command: `OnCommand` adds plain `*cobra.Command` values with `root.AddCommand`, each made inside the function (not in a package-level variable). A command gets the flags and settings of `serve`, so options such as `DBPath` have their values, and `cmd.Context()` ends on Ctrl-C. `OnStart` and `OnShutdown` do not run: open what the command needs, such as `db, err := myapp.OpenDB(myapp.DBPath)` with `defer db.Close()`. Return errors (printed once, exit 1), and write with `fmt.Fprintln(cmd.OutOrStdout(), ...)`. `serve`, `config`, `version`, `help`, `completion` and flags of the settings are taken. Run it as `./bin/<app> seed` after `go tool tifa build`, in a test with `tifatest.Command(t, tifaapp.App, "seed", "--count", "3")`, and on the server with `go tool tifa deploy run seed` (arguments and flags after the command go to it). See `docs/guides/commands.md`.
 
 ## Sessions
 
@@ -303,7 +303,7 @@ func POST(c *tifa.Ctx, in Login) error {
 // app/logout/route.go
 func POST(c *tifa.Ctx) error { return tifa.ClearSession(c) }
 
-// hooks.go: keep visitors out of a part of the site
+// app/hooks.go: keep visitors out of a part of the site
 func OnRequest(c *tifa.Ctx, next func(*tifa.Ctx) error) error {
 	if strings.HasPrefix(c.Request().URL.Path, "/admin") && tifa.Session[auth.Session](c) == nil {
 		return tifa.Redirect("/login?next="+url.QueryEscape(c.Request().URL.RequestURI()), 302)

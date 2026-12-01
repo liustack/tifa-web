@@ -16,20 +16,20 @@ Tifa 读取的每样东西占一行，后面链到讲它的那一页。名字按
 | --- | --- |
 | `go.mod` | 应用的模块。`tifa` 是它的一个 tool，用 `go tool tifa` 运行。见 [go.mod](/docs/build-and-deploy/build#gomod) |
 | `app/` | 应用的全部路由。见[路由](/docs/pages-and-data/routing) |
-| `hooks.go` | `OnStart`、`OnShutdown`、`OnRequest`、`OnError` 和 `OnCommand`，都是可选的。见 [Hooks](/docs/pages-and-data/hooks#hooksgo) |
+| `app/hooks.go` | `OnStart`、`OnShutdown`、`OnRequest`、`OnError` 和 `OnCommand`，都是可选的。见 [Hooks](/docs/pages-and-data/hooks#hooksgo) |
 | `options.go` | 应用自己的选项，每个都是用 `tifa.String` 之类做出来的包级 `var`。见[应用自己的选项](/docs/build-and-deploy/config#options-of-the-app) |
 | `content.go` | Markdown 集合，每个都是用 `content.Define` 做出来的包级 `var`。见[声明一个集合](/docs/pages-and-data/content#declaring-a-collection) |
 | `content/` | 集合的 Markdown 文件，每个集合一个文件夹。见[哪些文件是条目](/docs/pages-and-data/content#which-files-are-entries) |
-| `setup.ts` | 顶层代码，在每个 VM 里和浏览器里、任何页面之前运行一次。它不导出任何东西。见 [setup.ts](/docs/pages-and-data/hooks#setupts) |
+| `app/setup.ts` | 顶层代码，在每个 VM 里和浏览器里、任何页面之前运行一次。它不导出任何东西。见 [setup.ts](/docs/pages-and-data/hooks#setupts) |
 | `public/` | 原样从 `/` 提供的文件，文件名不变。这个文件夹由 `build.public` 指定。见[静态文件](/docs/start/app#static-files) |
 | `tifa.yaml` | Tifa 的设置，以及每项对应的参数和环境变量。见[设置](/docs/reference/settings) |
 | `.env` | 本地运行用的设置和选项。见 [.env](/docs/build-and-deploy/config#env) |
 | `vite.config.ts`、`tsconfig.json` | 带 `tifa()` 插件的 Vite 配置，以及继承 `.tifa/tsconfig.json` 的 tsconfig。见[应用的 tsconfig 和 Vite 配置](/docs/reference/generated-files#the-apps-tsconfig-and-vite-config) |
 | `.tifa/` | 由 `tifa build`、`tifa gen` 和 `tifa dev` 写出。不要改它，也不要提交它。见[生成的文件](#generated-files) |
 
-根目录的其他文件，比如 `db.go`、`mail.go`、`migrations/` 或 `sessions.go`，是应用自己的，`tifa new` 会写出其中一些。Tifa 一个都不读。根包可以放 hooks 和整个应用共享的东西，不放业务域的代码。见[应用的结构](/docs/start/structure)。
+根目录的其他文件，比如 `db.go`、`mail.go`、`migrations/` 或 `sessions.go`，是应用自己的，`tifa new` 会写出其中一些。Tifa 一个都不读。根包放整个应用共享的东西，不导入 `app/` 里的任何东西，也不放业务域的代码。见[应用的结构](/docs/start/structure)。
 
-只有 `hooks.go` 存在时，Tifa 才读 hooks。五个 hook 的名字随后在根包里查找，包里的任何文件都行。把它们放在 `hooks.go` 里。
+只有 `app/hooks.go` 存在时，Tifa 才读 hooks。五个 hook 的名字随后在 `package app` 里查找，包里的任何文件都行。把它们放在 `app/hooks.go` 里。根目录下的 `hooks.go` 或 `setup.ts` 会让构建停下，并说出该移到哪里。
 
 ## app/ 下的文件夹 {#folders-under-app}
 

@@ -10,7 +10,7 @@ order: 8
 
 你希望别人能在搜索结果里，以及在 ChatGPT、Claude 这类工具的回答里找到你的站点。做完之后，搜索引擎会拿到一份 sitemap，里面有每个公开页面、它的日期和它其他语言的版本，语言模型会拿到一份简短的站点索引，以及你的文章的 Markdown 文本。
 
-这一切来自一个设置和一个函数。下面的代码来自 [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.8.2/test/apps/i18n) 和 [examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop/sitemap.go)。
+这一切来自一个设置和一个函数。下面的代码来自 [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.10.1/test/apps/i18n) 和 [examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop/app/sitemap.go)。
 
 ## 打开它 {#turn-it-on}
 
@@ -95,20 +95,20 @@ INFO tifa: sitemap.xml lists the pages without parameters only. List the pages o
 在 `OnStart` 里用 `tifa.SetSitemap` 列出它们。它接收一个返回页面的函数：
 
 ```go
-// hooks.go
+// app/hooks.go
 func OnStart(ctx context.Context) error {
 	tifa.SetSitemap(sitemap)
 	return nil
 }
 
-// sitemap.go
+// app/sitemap.go
 func sitemap(c *tifa.Ctx) (tifa.Sitemap, error) {
 	sm := tifa.Sitemap{
 		Name:    "Acme Blog",
 		Summary: "Notes on building small web apps in Go.",
 		Exclude: []string{"/account", "/login"},
 	}
-	for _, p := range Blog.All() {
+	for _, p := range myapp.Blog.All() {
 		var versions []tifa.Alternate
 		for _, t := range p.Translations {
 			versions = append(versions, tifa.Alternate{Language: t.Language, Path: "/blog/" + t.Slug})
@@ -129,7 +129,7 @@ func sitemap(c *tifa.Ctx) (tifa.Sitemap, error) {
 
 这个函数在每个对 `/sitemap.xml`、`/llms.txt`、`/llms-full.txt` 和 `.md` 路径的请求上运行，所以到了日期才发布的文章，从那一刻起就在 sitemap 里了。只要列表和上一次一样，这些文件就不会重新生成：Tifa 按函数返回的内容，把每个文件保存在[渲染记忆](/docs/reference/memo#site-files)里，发送时带 `ETag`，客户端已有该文件时得到 304。所以 `llms-full.txt` 不会每次都把每个条目的 Markdown 重新读一遍，一个抓取所有 `.md` 的爬虫也不用每页都付一次整张列表的代价。列表变了，比如有了新文章或新标题，下一次请求就能看到。函数每次仍然会运行，所以要保持它很快：读内存里已有的东西，比如内容集合，或者只跑一次查询。`SetSitemap` 和 `SetHTTPHandler` 一样，服务器开始监听之后调用会 panic。
 
-这个函数放在根包里，在 `hooks.go` 旁边。它可以直接读 `content.go` 里的集合。要读 `app/` 下的某个域，根包必须能导入它：见 [导入的方向](/docs/start/structure#which-way-imports-go)。
+这个函数放在 `app` 包里，在 `app/hooks.go` 旁边，所以它能通过根包读 `content.go` 里的集合（这里是 `myapp.Blog`），也能读 `app/` 下的任何域（见 [导入的方向](/docs/start/structure#which-way-imports-go)）。
 
 ### `tifa.Sitemap` {#tifasitemap}
 
@@ -275,7 +275,7 @@ sitemap、`llms` 文件和 Markdown 版本和其他请求一样：`OnRequest` �
 
 ## 测试它 {#test-it}
 
-`tifatest.Start` 运行整个应用，包括 `OnStart`，所以测试可以像搜索引擎那样读 sitemap（取自 [examples/shop](https://github.com/liustack/tifa/blob/v0.8.2/examples/shop/sitemap_test.go)）：
+`tifatest.Start` 运行整个应用，包括 `OnStart`，所以测试可以像搜索引擎那样读 sitemap（取自 [examples/shop](https://github.com/liustack/tifa/blob/v0.10.1/examples/shop/app/sitemap_test.go)）：
 
 ```go
 func TestSitemapListsTheStorefront(t *testing.T) {

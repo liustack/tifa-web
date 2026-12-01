@@ -16,20 +16,20 @@ One line for each thing Tifa reads, with a link to the page that explains it. Na
 | --- | --- |
 | `go.mod` | The module of the app. `tifa` is a tool of it, run as `go tool tifa`. See [go.mod](/docs/build-and-deploy/build#gomod) |
 | `app/` | Every route of the app. See [Routing](/docs/pages-and-data/routing) |
-| `hooks.go` | `OnStart`, `OnShutdown`, `OnRequest`, `OnError` and `OnCommand`, all optional. See [Hooks](/docs/pages-and-data/hooks#hooksgo) |
+| `app/hooks.go` | `OnStart`, `OnShutdown`, `OnRequest`, `OnError` and `OnCommand`, all optional. See [Hooks](/docs/pages-and-data/hooks#hooksgo) |
 | `options.go` | The options of the app, each a package-level `var` made with `tifa.String` and the like. See [Options of the app](/docs/build-and-deploy/config#options-of-the-app) |
 | `content.go` | The Markdown collections, each a package-level `var` made with `content.Define`. See [Declaring a collection](/docs/pages-and-data/content#declaring-a-collection) |
 | `content/` | The Markdown files of the collections, one folder for each collection. See [Which files are entries](/docs/pages-and-data/content#which-files-are-entries) |
-| `setup.ts` | Top-level code that runs once in each VM and in the browser before any page. It exports nothing. See [setup.ts](/docs/pages-and-data/hooks#setupts) |
+| `app/setup.ts` | Top-level code that runs once in each VM and in the browser before any page. It exports nothing. See [setup.ts](/docs/pages-and-data/hooks#setupts) |
 | `public/` | Files served as they are from `/`, with their names. The folder is `build.public`. See [Static files](/docs/start/app#static-files) |
 | `tifa.yaml` | The settings of Tifa, with the flag and the environment variable of each. See [Settings](/docs/reference/settings) |
 | `.env` | Settings and options for local runs. See [.env](/docs/build-and-deploy/config#env) |
 | `vite.config.ts`, `tsconfig.json` | The Vite config with the `tifa()` plugin, and a tsconfig that extends `.tifa/tsconfig.json`. See [The app's tsconfig and Vite config](/docs/reference/generated-files#the-apps-tsconfig-and-vite-config) |
 | `.tifa/` | Written by `tifa build`, `tifa gen` and `tifa dev`. Do not edit or commit it. See [Generated files](#generated-files) |
 
-Other files at the root, such as `db.go`, `mail.go`, `migrations/` or `sessions.go`, are the app's own, and `tifa new` writes some of them. Tifa reads none of them. The root package may hold the hooks and what the whole app shares, and no domain code. See [Structuring an app](/docs/start/structure).
+Other files at the root, such as `db.go`, `mail.go`, `migrations/` or `sessions.go`, are the app's own, and `tifa new` writes some of them. Tifa reads none of them. The root package holds what the whole app shares, imports nothing of `app/`, and holds no domain code. See [Structuring an app](/docs/start/structure).
 
-Tifa reads `hooks.go` only when it exists. The five hook names are then looked up in the root package, in any file of it. Keep them in `hooks.go`.
+Tifa reads `app/hooks.go` only when it exists. The five hook names are then looked up in `package app`, in any file of it. Keep them in `app/hooks.go`. A `hooks.go` or a `setup.ts` at the root stops the build with the place to move it to.
 
 ## Folders under app/
 

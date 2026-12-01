@@ -1,7 +1,7 @@
 # Notes for coding agents
 
 <!-- tifa:begin -->
-<!-- Written by Tifa v0.8.2 with go tool tifa agents. After an upgrade run it again: it refreshes the text between these markers and leaves the rest of this file alone. Put your own notes outside it. -->
+<!-- Written by Tifa v0.10.1 with go tool tifa agents. After an upgrade run it again: it refreshes the text between these markers and leaves the rest of this file alone. Put your own notes outside it. -->
 
 This is a [Tifa](https://github.com/liustack/tifa) app. Go routes requests, loads data and runs the hooks. React pages render to HTML inside the Go process (beastjs, no Node at run time), and TanStack Router takes over in the browser. The build bundles the front end with Vite on Node into one executable that needs no Node.
 
@@ -54,20 +54,20 @@ Never edit `.tifa/`. It is generated.
 
 ## Hooks
 
-`hooks.go` in the root package, all optional: `OnStart(ctx)` wires what the whole process shares (an error stops the app), `OnShutdown(ctx)`, `OnRequest(c, next)` and `OnError(c, err)`. See `docs/pages-and-data/hooks.md`.
+`app/hooks.go` (`package app`), all optional: `OnStart(ctx)` opens what the app shares and registers what domains offer (an error stops the app), `OnShutdown(ctx)`, `OnCommand(root)`, `OnRequest(c, next)` and `OnError(c, err)`. Front-end setup goes in `app/setup.ts`. See `docs/pages-and-data/hooks.md`.
 
 ## Tests
 
 - Domain code: plain Go tests next to it. `useTestDB(t)` gives a test a fresh database by replacing `tifaweb.DB`, so these tests do not run in parallel.
 - Route code: `tifatest.NewCtx(t, httptest.NewRequest(...))` gives a `*tifa.Ctx`. Set path parameters with `r.SetPathValue`, run `Load` through `tifa.Use(c, Load)`, call handlers directly and test `Validate` on its own.
-- Whole requests: `tifatest.Start(t, tifaapp.App)`, from a test in a package of its own (`package app_test`) that imports `github.com/liustack/tifa-web/.tifa/tifaapp`. Set `tifaweb.DBPath` to a file in `t.TempDir()` first, and do not call `t.Parallel`. Pages answer their data as JSON there. `tifatest.StartPages` renders them, after `go tool tifa build`.
+- Whole requests: `tifatest.Start(t, tifaapp.App)`, from a test in a package of its own (`package app_test`) that imports `github.com/liustack/tifa-web/.tifa/tifaapp`. The app runs in an empty `t.TempDir()`, so `app.db` is new. Do not call `t.Parallel`. Pages answer their data as JSON there. `tifatest.StartPages` renders them, after `go tool tifa build`.
 - See `docs/pages-and-data/testing-apps.md`.
 
 ## Settings and data
 
 - `tifa.yaml` lists every setting at its default, and `options.go` holds the options of the app. See `docs/build-and-deploy/config.md`.
 - `deploy.front` is `cloudflare` in `tifa.yaml` (needs a `site.url` domain). Others: `deploy.md`.
-- `db.go` opens SQLite with `_txlock=immediate`, so a transaction takes the write lock at `BEGIN` and never fails with `database is locked`. Keep it, and start a transaction that only reads with `sql.TxOptions{ReadOnly: true}`. See `docs/guides/database.md`.
+- `db.go` opens SQLite with `sqlite.Open`: WAL and `BEGIN IMMEDIATE` come from the driver, so a transaction never fails with `database is locked`. Start one that only reads with `sql.TxOptions{ReadOnly: true}`. See `docs/guides/database.md`.
 - The option `db.backup` (`DB_BACKUP`) copies every commit to S3 or R2 and restores a missing database at start. See "Back it up" in `docs/guides/database.md`.
 - Under `tifa dev`, a page that fails answers with the whole error: `curl -i` the page, or run `go tool tifa errors`.
 
@@ -78,7 +78,7 @@ Never edit `.tifa/`. It is generated.
 - `docs/start/`: `tutorial.md`, `app.md`, `philosophy.md`, `structure.md`, `agents.md`
 - `docs/pages-and-data/`: `routing.md`, `layouts.md`, `loading-data.md`, `handlers.md`, `navigation.md`, `head.md`, `errors.md`, `styles.md`, `content.md`, `sessions.md`, `hooks.md`, `server-render.md`, `ssr-and-cache.md`, `testing-apps.md`, `testing-pages.md`
 - `docs/guides/`: `forms.md`, `database.md`, `sign-in.md`, `uploads.md`, `email.md`, `jobs.md`, `i18n.md`, `seo.md`, `streaming.md`, `environment.md`, `logs.md`, `security.md`, `sign-up.md`, `password-reset.md`, `oauth.md`, `flash-messages.md`, `cors.md`, `websocket.md`, `commands.md`
-- `docs/build-and-deploy/`: `create-app.md`, `dev.md`, `dev-reloads.md`, `dev-errors.md`, `dev-scripts.md`, `debugging.md`, `check.md`, `build.md`, `upgrade.md`, `deploy.md`, `deploy-setup.md`, `deploy-github-actions.md`, `deploy-cloudflare.md`, `deploy-proxy.md`, `deploy-operate.md`, `deploy-by-hand.md`, `config.md`, `tuning.md`, `https.md`, `headers-and-origins.md`, `kubernetes.md`, `deploy-harden.md`, `deploy-several-servers.md`, `containers.md`
+- `docs/build-and-deploy/`: `create-app.md`, `dev.md`, `dev-reloads.md`, `dev-errors.md`, `dev-scripts.md`, `debugging.md`, `check.md`, `build.md`, `upgrade.md`, `deploy.md`, `deploy-setup.md`, `deploy-github-actions.md`, `deploy-cloudflare.md`, `deploy-proxy.md`, `deploy-operate.md`, `deploy-by-hand.md`, `config.md`, `tuning.md`, `https.md`, `headers-and-origins.md`, `kubernetes.md`, `deploy-harden.md`, `deploy-several-servers.md`, `containers.md`, `monitoring.md`
 - `docs/reference/`: `conventions.md`, `memo.md`, `performance.md`, `compatibility.md`, `ctx.md`, `json.md`, `settings.md`, `generated-files.md`, `build-output.md`, `route-modules.md`, `route-tree.md`, `data-protocol.md`, `page-requests.md`, `server-program.md`, `i18next.md`
 
 <!-- tifa:end -->
