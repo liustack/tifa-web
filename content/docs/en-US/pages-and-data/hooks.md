@@ -36,7 +36,7 @@ Tifa logs with `log/slog` and looks up `slog.Default()` for each message, so `sl
 
 ### Setting up in OnStart
 
-`OnStart` is where the app wires what the whole process shares: the log handler, plain `net/http` middleware, the [session store](/docs/pages-and-data/sessions#where-to-store-sessions) and the pages of the [sitemap](/docs/guides/seo) with `tifa.SetSitemap`.
+`OnStart` is where the app wires what the whole process shares: the log handler, plain `net/http` middleware, the [session store](/docs/pages-and-data/sessions#where-to-store-sessions) the pages of the [sitemap](/docs/guides/seo) with `tifa.SetSitemap`, and the stats of its libraries with [`tifa.AddStats`](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app).
 
 ```go
 import (

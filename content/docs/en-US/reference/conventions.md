@@ -118,6 +118,7 @@ Wiring is a call in `OnStart`, and each of these panics once the server listens:
 | `tifa.SetSessionStore(store)` | Where sessions are kept. See [Sessions](/docs/pages-and-data/sessions#where-to-store-sessions) |
 | `tifa.SetHTTPHandler(wrap)` | A `net/http` wrapper around the whole server. See [Setting up in OnStart](/docs/pages-and-data/hooks#setting-up-in-onstart) |
 | `tifa.SetSitemap(f)` | The pages of `/sitemap.xml`. See [Search engines and language models](/docs/guides/seo) |
+| `tifa.AddStats(name, f)` | A section of `tifa.Stats()`, such as the stats of a library. See [Watching a running app](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app) |
 | `slog.SetDefault(logger)` | The log handler. Tifa logs with `log/slog`. See [Logs](/docs/guides/logs) |
 
 Options are made with `tifa.String`, `Strings`, `Int`, `Bool`, `Duration`, `Size` and `Secret`, each as the value of a package-level `var` in `options.go` at the root, with a string literal as its key. Anywhere else the build fails. A key `a.b` is the flag `--a-b` and the variable `A_B`. See [Options of the app](/docs/build-and-deploy/config#options-of-the-app).

@@ -118,6 +118,7 @@ hook 是根包里的包级函数，签名必须完全一致：
 | `tifa.SetSessionStore(store)` | 会话存在哪里。见[会话](/docs/pages-and-data/sessions#where-to-store-sessions) |
 | `tifa.SetHTTPHandler(wrap)` | 包住整个服务器的 `net/http` 包装。见[在 OnStart 里设置](/docs/pages-and-data/hooks#setting-up-in-onstart) |
 | `tifa.SetSitemap(f)` | `/sitemap.xml` 里的页面。见[搜索引擎和语言模型](/docs/guides/seo) |
+| `tifa.AddStats(name, f)` | `tifa.Stats()` 里的一组统计，比如某个库的统计。见[观察运行中的应用](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app) |
 | `slog.SetDefault(logger)` | 日志 handler。Tifa 用 `log/slog` 写日志。见[日志](/docs/guides/logs) |
 
 选项用 `tifa.String`、`Strings`、`Int`、`Bool`、`Duration`、`Size` 和 `Secret` 做出来，每个都写成根目录 `options.go` 里一个包级 `var` 的值，键是字符串字面量。写在别处，构建会失败。键 `a.b` 对应参数 `--a-b` 和变量 `A_B`。见[应用自己的选项](/docs/build-and-deploy/config#options-of-the-app)。

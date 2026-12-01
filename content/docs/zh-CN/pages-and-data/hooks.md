@@ -36,7 +36,7 @@ Tifa 用 `log/slog` 记日志，每条消息都会去查 `slog.Default()`，所�
 
 ### 在 OnStart 里设置 {#setting-up-in-onstart}
 
-`OnStart` 是应用接上整个进程共享内容的地方：日志 handler、普通的 `net/http` 中间件、[会话存储](/docs/pages-and-data/sessions#where-to-store-sessions)，以及用 `tifa.SetSitemap` 设置的 [站点地图](/docs/guides/seo) 页面。
+`OnStart` 是应用接上整个进程共享内容的地方：日志 handler、普通的 `net/http` 中间件、[会话存储](/docs/pages-and-data/sessions#where-to-store-sessions)，用 `tifa.SetSitemap` 设置的 [站点地图](/docs/guides/seo) 页面，以及用 [`tifa.AddStats`](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app) 加上的各个库的统计。
 
 ```go
 import (
