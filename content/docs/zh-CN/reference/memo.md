@@ -92,6 +92,14 @@ memo 为一个输入保存输出。下一个请求来了，它比较输入。输
 - **同时请求同一个文件、同一份列表的请求共用一次生成**，`ssr.memo_size` 为 0 时也一样，只是那时每个请求都生成自己的文件。
 - **和页面一起统计。** 它们共用 `ssr.memo_size` 和丢弃的规则，`Entries`、`Hits`、`Misses` 和 `Shared` 也算上它们：一次未命中就是生成一次文件。它们没有 `X-Tifa-Render` 头。`/robots.txt` 不会变，所以不在 memo 里。
 
+## 磁盘上的文件夹 {#a-folder-on-disk}
+
+把 `ssr.memo_disk` 设成一个文件夹后，memo 从内存里丢掉的页面会写进那里的文件，再有请求要这个页面时，大约一毫秒就从文件读回来，不用重新渲染。程序启动后，内存丢掉的每个页面都写进这个文件夹，直到它装满 `ssr.memo_disk_size`（默认 1 GiB）。从那以后只写在内存里被命中过的页面，最旧的文件给新的腾地方。同一个构建重启后，文件夹里已有的页面直接可用。里面的东西都是渲染结果的副本，所以丢了这个文件夹或其中的文件，代价只是重新渲染。
+
+它省下的是程序的内存，不是整台机器的内存：系统会把最近读过的文件留在内存里，在容器里这部分内存也算进容器的上限。两个写缓冲区占 `ssr.memo_size` 里的 2 MiB，所以这时 `ssr.memo_size` 必须大于 2 MiB。程序以 `0700` 权限创建这个文件夹，别人能读它时程序不会启动。同一个构建的第二个程序（比如部署时启动的那个）在第一个退出之前不用这个文件夹，其他构建的、没有程序占着的文件夹会被删掉。磁盘出错会让这个文件夹停用到程序重启，并且只记一次日志。在 memo 里超过 1 MiB 的页面不会写进去。`tifa dev` 不用这个文件夹。见[设置](/docs/reference/settings)。
+
+不设 `ssr.memo_disk` 时它是关着的。[`tifa deploy setup`](/docs/build-and-deploy/deploy-setup#the-settings-setup-writes-into-env) 新建应用时会打开它：往应用的 `.env` 里写 `SSR_MEMO_DISK=/srv/tifa/<app>/memo`，这个文件夹和 `shared/` 并排，不在它里面，所以这些页面不算在你要备份的数据里。`tifa.yaml` 设了 `ssr.memo_disk`，或者把 `ssr.memo_size` 设成 2 MiB 或更小时，setup 不写这一行。要在服务器上关掉它，运行 `go tool tifa deploy env unset SSR_MEMO_DISK`。`tifa.yaml` 也设了它时，改用 `printf '' | go tool tifa deploy env set SSR_MEMO_DISK`。`tifa deploy remove` 会和应用一起删掉这个文件夹。在容器里，给这个文件夹挂一个卷并设 `SSR_MEMO_DISK`（见[容器](/docs/build-and-deploy/containers)）。
+
 ## 限制 {#limits}
 
 - **读取时间或随机数的组件**（`Date.now()`、`Math.random()`）会把一个不在输入里、因此也不在键里的值放进 HTML，memo 会把它给之后的访客。水合也要求这样。在 `tifa dev` 下，每个页面都会再渲染一次，时钟拨快 36 小时，两次结果不同时，终端和开发浮层会告诉你，指出第一处不同的位置，并列出你代码里读取时间或随机数的地方。在修好之前，这个页面不会被 memo 记住。构建好的应用不做这项检查。如果页面确实要显示这样的值，比如服务器的时间，就在它的 `route.go` 里写 `const Memo = false`：它对每个请求都渲染，并且没有 `ETag`。
@@ -141,8 +149,8 @@ memo 对每个页面只保存一种 gzip 形式，并以每个访客接受的编
 
 ## 看它怎么工作 {#seeing-it-work}
 
-- 页面上的 `X-Tifa-Render`：`vm` 是为这个请求做的一次渲染，`memo` 是一次命中，`shared` 是另一个请求同时发起的一次渲染，`none` 是 304 或没有经过 VM 的响应。
+- 页面上的 `X-Tifa-Render`：`vm` 是为这个请求做的一次渲染，`memo` 是一次命中，`disk` 是从 `ssr.memo_disk` 的文件夹读回来的一次命中，`shared` 是另一个请求同时发起的一次渲染，`none` 是 304 或没有经过 VM 的响应。
 - 带 `If-None-Match` 的请求，在键没变时得到 304，这发生在询问 memo 之前。
-- `tifa.Stats().Memo` 有 `Entries`、`Hits`、`Misses`、`Shared` 和 `Evictions`（为给别的页面腾地方而丢掉的页面，只命中过一次的先丢）、`SamePage`（数据变了而页面没变的渲染，见[每次请求都变的数据](#data-that-changes-on-every-request)），以及 `Routes`，即每个路由各自的这些计数。`MemoBytes` 对照 `MemoSize` 能看出 memo 有多满。从这些数里该看什么，以及把它们写给 Prometheus 的路由，见[观察运行中的应用](/docs/build-and-deploy/monitoring)。
+- `tifa.Stats().Memo` 有 `Entries`、`Hits`、`Misses`、`Shared` 和 `Evictions`（为给别的页面腾地方而丢掉的页面，只命中过一次的先丢）、`SamePage`（数据变了而页面没变的渲染，见[每次请求都变的数据](#data-that-changes-on-every-request)），以及 `Routes`，即每个路由各自的这些计数。`MemoBytes` 对照 `MemoSize` 能看出 memo 有多满。`Disk` 是 `ssr.memo_disk` 的文件夹：`Ready` 表示程序占着它并且读完了里面已有的内容，`Entries` 和 `Bytes` 是现在磁盘上有多少，`Hits` 是从它读回的页面（也算进 `Hits`），`Writes` 是写进去的页面，`Dropped` 是因为磁盘跟不上或超过每秒 16 MB 的写入速度而没写的页面，还有 `Errors`。从这些数里该看什么，以及把它们写给 Prometheus 的路由，见[观察运行中的应用](/docs/build-and-deploy/monitoring)。
 
 数字请见 [性能](/docs/reference/performance)。
