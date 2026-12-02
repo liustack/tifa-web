@@ -10,7 +10,7 @@ order: 2
 
 This page covers how a Tifa app is laid out: how folders under `app/` become URLs, which files Tifa reads, how static files are served, and what to write in place of habits from other frameworks.
 
-For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.11.1/examples/shop). For the build, the generated files and how to set up go.mod, see [Build the program](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
+For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.12.0/examples/shop). For the build, the generated files and how to set up go.mod, see [Build the program](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
 
 ## Folders
 
@@ -83,7 +83,7 @@ export default function Page() {
 - Files that other sites or crawlers ask for by name: an image that other sites link to (an `og:image`), a web manifest, verification files.
 - Downloads with a stable URL.
 
-Vite says the same: prefer importing assets, and use `public/` for files never referenced in source code or that must keep their name ([Vite: static asset handling](https://vite.dev/guide/assets.html)). `tifa build` and `tifa dev` warn when source refers to an image or a font of `public/` by its path, since an import would do. They do not warn for `favicon.ico`, `apple-touch-icon*.png`, or a file that a `manifest.webmanifest` or `site.webmanifest` lists.
+Vite says the same: prefer importing assets, and use `public/` for files never referenced in source code or that must keep their name ([Vite: static asset handling](https://vite.dev/guide/assets.html)). `tifa build` and `tifa dev` warn when source refers to an image or a font of `public/` by its path, since an import would do. They do not warn for `favicon.ico`, `apple-touch-icon*.png`, a file that a `manifest.webmanifest` or `site.webmanifest` lists, or the image of an `og:image` or `twitter:image` meta tag, named on its line or within two lines.
 
 ## Coming from another framework
 
@@ -123,7 +123,7 @@ Tifa has no `loading.tsx`. A page is rendered whole on the server, so a first vi
 
 ## A site in several languages
 
-Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.11.1/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
+Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.0/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
 
 ```yaml
 # tifa.yaml

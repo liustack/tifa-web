@@ -24,6 +24,18 @@ go tool tifa deploy env list                               # names only
 
 没有终端、管道或文件时，比如编码 agent 通常给的 `/dev/null`，`env set` 会在一个页面上询问（见下）。
 
+要关掉 [setup 写进 `.env`](/docs/build-and-deploy/deploy-setup#the-settings-setup-writes-into-env) 的某项设置，删掉那一行就行：`go tool tifa deploy env unset SSR_MEMO_DISK` 关掉渲染缓存的磁盘层，`env unset SERVER_DEBUG_SOCKET` 关掉调试 socket。`tifa.yaml` 也设了同一个键时，要么在那里也删掉，要么在 `.env` 里把它设成空值，`.env` 优先：`printf '' | go tool tifa deploy env set SSR_MEMO_DISK`。
+
+`env set` 会拒绝那台服务器上应用的单元已经设了的名字，因为单元里的变量会盖过 `.env`，写这一行什么也改变不了。它在问值之前先读单元，不做任何改动，并说出该改什么：
+
+- `SERVER_ADDR`：应用监听在哪里，由 `tifa.yaml` 里的 `deploy.front` 决定，`front: external` 时还有 `server.addr`。
+- 应用自己做 HTTPS 时（`front: none` 且 `site.url` 里有域名），`SERVER_HTTP_ADDR`，证书来自 Let's Encrypt 时还有 `SERVER_TLS_DOMAINS` 和 `SERVER_TLS_CACHE`，用你自己的证书时还有 `SERVER_TLS_CERT` 和 `SERVER_TLS_KEY`：HTTPS 来自 `site.url`，你自己的证书来自你机器上的 `TIFA_DEPLOY_TLS_CERT` 和 `TIFA_DEPLOY_TLS_KEY`（见[你自己的证书](/docs/build-and-deploy/deploy-setup#the-app-serves-visitors-itself)）。
+- `SERVER_DEBUG_SOCKET`，旧版 setup 写的服务单元还设着它时：先运行 `go tool tifa deploy setup`，它会把这项设置挪进 `.env`。
+
+改完之后运行 `go tool tifa deploy setup`。这些名字仍然可以 `env unset`，用来清掉以前留下的行。
+
+`tifa.yaml` 和服务器上的 `.env` 设了同一项设置时（比如 `ssr.memo_disk` 和 `SSR_MEMO_DISK`），每次 `tifa deploy` 都会给出警告：服务器上以 `.env` 里的那一行为准。想用 `tifa.yaml` 的值，就用 `env unset` 删掉那一行。部署只读 `.env` 里的名字，从不读值。
+
 ## 没有终端时的 secret {#secrets-without-a-terminal}
 
 编码 agent 在没有终端的情况下运行命令，而 secret 不该经过它：不经过它的聊天、它的输入和它的输出。所以 Tifa 在你浏览器里的一个页面上请你输入 secret：
@@ -126,7 +138,7 @@ Only the servers this machine has set up or deployed to, the ones in ~/.tifa/con
 
 ## 程序对自己的说法 {#what-the-program-says-about-itself}
 
-线上站点出问题时，`status` 和 `stats` 会说出是 Tifa 的哪一部分造成的，以及该改哪个设置。它们通过 ssh 以 `tifa` 身份，用应用程序自己的 `stats` 命令去问每台服务器上的程序，这个命令读的是程序的[调试 socket](/docs/build-and-deploy/monitoring#reading-a-running-program-on-its-machine)。访客永远碰不到这些数。
+线上站点出问题时，`status` 和 `stats` 会说出是 Tifa 的哪一部分造成的，以及该改哪个设置。它们通过 ssh 以 `tifa` 身份，在 `shared/` 里运行应用程序自己的 `stats` 命令去问每台服务器上的程序，和服务运行时一样。程序从 `.env` 的 `SERVER_DEBUG_SOCKET`（setup 写在那里）或者从 `tifa.yaml` 读到[调试 socket](/docs/build-and-deploy/monitoring#reading-a-running-program-on-its-machine) 的路径。访客永远碰不到这些数。
 
 ### status 的检查 {#the-checks-of-status}
 
@@ -159,9 +171,11 @@ Only the servers this machine has set up or deployed to, the ones in ~/.tifa/con
 
 读不到程序时，检查用一行说明原因，`status` 的退出方式不变：
 
-- `the service has no debug socket yet`：应用是由调试 socket 出现之前的 Tifa 设置的。`go tool tifa deploy setup` 会重新写它的服务单元并重启它。
-- `the release that runs opens no debug socket, it was built with an older Tifa`：重新部署一次。
-- `the service does not run`。
+- `server.debug_socket is empty`：`.env` 和 `tifa.yaml` 都没设它。用旧版 Tifa 配好的应用，运行一次 `go tool tifa deploy setup`，它会把这项设置挪进 `.env`。否则用 `go tool tifa deploy env set SERVER_DEBUG_SOCKET` 设上：这一行会写出该给的路径。
+- `the release that runs was built with a Tifa older than v0.10.3`：重新部署一次。运行 `stats` 之前，Tifa 先用 `version` 问程序它的 Tifa 版本（应用的命令不能叫这个名字），版本更旧就什么都不再运行：那时应用可以有一个自己的命令叫 `stats`。
+- `the program runs but nothing answers on its debug socket`：程序是在 `.env` 写上路径之前启动的，或者它是用旧版 Tifa 构建的。重新部署一次。
+- `the service does not run`，不管它的 `.env` 里写了什么。
+- `the app has no release yet`：运行 `go tool tifa deploy`。
 
 `status --json` 把它们放在 `checks` 里：`read` 表示有没有读到程序，`reason` 是没读到时的原因，`found` 在一切正常时为空，每一项有 `kind`、`route`（针对某个路由的检查才有）、`says` 和 `do`。`status --all` 不读程序。
 
@@ -183,6 +197,7 @@ shop on vps, up 3h0m, commit ccc333aaa111, Tifa v0.10.3, go1.27.2
 ```
 
 - `renders`、`vms` 和 `memo` 是 [`tifa.Stats()`](/docs/build-and-deploy/monitoring#what-it-returns) 的 `SSR` 和 `Memo`，`go` 和 `gc` 是它的 `Runtime`。`routes` 列出请求最多的十个路由。
+- 开了 [`ssr.memo_disk`](/docs/reference/memo#a-folder-on-disk) 时，`memo` 后面多一行 `disk`：`disk     ready, 120 pages in 4.0 MiB, 30 hits, 150 written, 2 dropped, 0 errors`。出错把磁盘关掉后，`ready` 的位置写 `off after an error`。
 - 应用用 [`tifa.AddStats`](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app) 加的一组统计占一行，字段按名字排列：名字是 `...Time` 或 `...Duration` 的字段显示成时间，名字是 `...Bytes` 的显示成 MB。
 - 有多台服务器时，每台服务器打印自己的各行，但不带 `routes`，然后在 `shop on 2 of 2 servers, summed` 下面打印回答了的那些服务器加起来的渲染、VM、memo 和路由。
 - `--json` 打印一个对象：`app`，`servers`（每台有和 `status --json` 一样的 `server`，以及 `stats`，即程序写出的 JSON（[它的键](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app)），或者 `error`），以及 `total`，即回答了的服务器之和：`servers` 是有几台，`ssr` 和 `memo` 用程序的键。没有服务器回答时 `total` 是 `null`。

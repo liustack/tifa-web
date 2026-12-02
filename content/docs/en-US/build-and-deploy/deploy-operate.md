@@ -24,6 +24,18 @@ These edit `/srv/tifa/<app>/shared/.env` over ssh as `tifa`, the file the app re
 
 Without a terminal, a pipe or a file, such as the `/dev/null` a coding agent usually gives, `env set` asks on a page (see below).
 
+To turn off a setting that [setup wrote into `.env`](/docs/build-and-deploy/deploy-setup#the-settings-setup-writes-into-env), remove its line: `go tool tifa deploy env unset SSR_MEMO_DISK` turns off the disk tier of the render memo, and `env unset SERVER_DEBUG_SOCKET` the debug socket. When `tifa.yaml` sets the same key, remove it there too, or set it empty in `.env`, which wins: `printf '' | go tool tifa deploy env set SSR_MEMO_DISK`.
+
+`env set` refuses the names the units of the app set on that server, since a variable of the unit wins over `.env` and the line would change nothing. It reads the units before it asks for the value, changes nothing and names what to change instead:
+
+- `SERVER_ADDR`: where the app listens comes from `deploy.front`, and `server.addr` with `front: external`, in `tifa.yaml`.
+- For an app that serves HTTPS itself (`front: none` with a domain in `site.url`), `SERVER_HTTP_ADDR`, and `SERVER_TLS_DOMAINS` and `SERVER_TLS_CACHE` with a certificate from Let's Encrypt, or `SERVER_TLS_CERT` and `SERVER_TLS_KEY` with your own: HTTPS comes from `site.url`, and your own certificate from `TIFA_DEPLOY_TLS_CERT` and `TIFA_DEPLOY_TLS_KEY` on your machine (see [Your own certificate](/docs/build-and-deploy/deploy-setup#the-app-serves-visitors-itself)).
+- `SERVER_DEBUG_SOCKET`, while the service unit of an older setup still sets it: `go tool tifa deploy setup` moves it into `.env` first.
+
+Then run `go tool tifa deploy setup`. `env unset` of these names works, to clean up a line that was there before.
+
+Each `tifa deploy` warns when `tifa.yaml` and the `.env` on the server set the same setting, such as `ssr.memo_disk` and `SSR_MEMO_DISK`: the line of `.env` wins there. Remove it with `env unset` to use the value of `tifa.yaml`. The deploy reads only the names of `.env`, never the values.
+
 ## Secrets without a terminal
 
 A coding agent runs commands without a terminal, and a secret must not pass through it: not its chat, its input or its output. So Tifa asks for the secret on a page in your browser:
@@ -126,7 +138,7 @@ Like setup, remove prints a plan first. On a terminal it then asks you to type t
 
 ## What the program says about itself
 
-When something goes wrong on the live site, `status` and `stats` say which part of Tifa is the cause and which setting to change. They ask the program of the app on each server, over ssh as `tifa`, with its own `stats` command, which reads its [debug socket](/docs/build-and-deploy/monitoring#reading-a-running-program-on-its-machine). Visitors never reach these numbers.
+When something goes wrong on the live site, `status` and `stats` say which part of Tifa is the cause and which setting to change. They ask the program of the app on each server, over ssh as `tifa`, with its own `stats` command run in `shared/`, as the service runs. It reads the path of its [debug socket](/docs/build-and-deploy/monitoring#reading-a-running-program-on-its-machine) from `SERVER_DEBUG_SOCKET` in `.env`, which setup writes there, or from `tifa.yaml`. Visitors never reach these numbers.
 
 ### The checks of status
 
@@ -159,9 +171,11 @@ A route whose memo seldom hits for no reason of these, such as product pages eac
 
 When the program cannot be read, the checks say why in one line, and `status` exits as it did:
 
-- `the service has no debug socket yet`: the app was set up by a Tifa from before the debug socket. `go tool tifa deploy setup` writes its service unit again and restarts it.
-- `the release that runs opens no debug socket, it was built with an older Tifa`: deploy again.
-- `the service does not run`.
+- `server.debug_socket is empty`: neither `.env` nor `tifa.yaml` sets it. For an app set up by an older Tifa, run `go tool tifa deploy setup` once, which moves it into `.env`. Otherwise set it with `go tool tifa deploy env set SERVER_DEBUG_SOCKET`: the line names the path to give it.
+- `the release that runs was built with a Tifa older than v0.10.3`: deploy again. Before it runs `stats`, Tifa asks the program for its Tifa version with `version`, which no command of the app can take, and runs nothing more in an older release: an app could name a command of its own `stats` then.
+- `the program runs but nothing answers on its debug socket`: it started before `.env` set the path, or it was built with an older Tifa. Deploy again.
+- `the service does not run`, whatever its `.env` sets.
+- `the app has no release yet`: run `go tool tifa deploy`.
 
 `status --json` has them as `checks`: `read`, whether the program was read, `reason`, why not when it was not, and `found`, empty when all is well, each with `kind`, `route` (for a check of one route), `says` and `do`. `status --all` does not read the programs.
 
@@ -183,6 +197,7 @@ shop on vps, up 3h0m, commit ccc333aaa111, Tifa v0.10.3, go1.27.2
 ```
 
 - `renders`, `vms` and `memo` are `SSR` and `Memo` of [`tifa.Stats()`](/docs/build-and-deploy/monitoring#what-it-returns), `go` and `gc` its `Runtime`. `routes` lists the ten routes asked for most.
+- With [`ssr.memo_disk`](/docs/reference/memo#a-folder-on-disk) on, a `disk` line follows `memo`: `disk     ready, 120 pages in 4.0 MiB, 30 hits, 150 written, 2 dropped, 0 errors`. After an error turned the disk off it says `off after an error` in place of `ready`.
 - A section the app added with [`tifa.AddStats`](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app) is one line, its fields by name: a field named `...Time` or `...Duration` as a time, one named `...Bytes` in MB.
 - With several servers, each server prints its lines without `routes`, and then the renders, VMs, memo and routes added up over the servers that answered, under `shop on 2 of 2 servers, summed`.
 - `--json` prints one object: `app`, `servers`, each with `server` as in `status --json` and `stats`, the JSON the program wrote ([its keys](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app)), or `error`, and `total`, the sum of the servers that answered: `servers`, how many, and `ssr` and `memo` with the keys of the program. `total` is `null` when none answered.

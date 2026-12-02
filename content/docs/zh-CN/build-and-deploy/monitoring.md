@@ -226,7 +226,7 @@ SERVER_DEBUG_SOCKET=/run/shop/debug.sock ./shop stats
 ```
 
 - 默认关闭：手动运行或在容器里运行的程序，不会打开没人要它打开的东西。
-- [`tifa deploy setup`](/docs/build-and-deploy/deploy-setup) 为应用的服务打开它，路径是 `/run/user/<tifa 的 uid>/tifa-<app>/debug.sock`，[`tifa deploy status` 和 `tifa deploy stats`](/docs/build-and-deploy/deploy-operate#what-the-program-says-about-itself) 通过 ssh 读它：`status` 的检查说该改什么，`stats` 显示每一个数。
+- [`tifa deploy setup`](/docs/build-and-deploy/deploy-setup#the-settings-setup-writes-into-env) 在应用的 `.env` 里打开它，写的是 `SERVER_DEBUG_SOCKET=/run/user/<tifa 的 uid>/tifa-<app>/debug.sock`。[`tifa deploy status` 和 `tifa deploy stats`](/docs/build-and-deploy/deploy-operate#what-the-program-says-about-itself) 通过 ssh 在服务的文件夹里运行 `stats`，所以它读的是同一个 `.env`：`status` 的检查说该改什么，`stats` 显示每一个数。要在服务器上关掉它，运行 `go tool tifa deploy env unset SERVER_DEBUG_SOCKET`。
 - 它只读，别的什么都不回答。它不在网站地址下面占路由，也不占端口，所以访客永远碰不到它。谁能以程序的用户登录，谁就能读它。
 - 启动时，会删掉一个程序死掉时留下的 socket 文件。如果路径上有另一个程序在回答，或者路径是一个不是 socket 的文件，程序就不启动，并说明原因。程序停止时文件会被删掉。
 - Windows 10 及以后的版本上也能用。
