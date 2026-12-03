@@ -15,7 +15,7 @@ description: 我想用 TanStack Start 上线一个小产品，常见的那一套
 | 运行时与进程管理 | Node.js + PM2 | 一个 Go 可执行文件 |
 | React SSR | TanStack Start | TanStack Router，由 Go 进程内的 [beastjs](https://github.com/liustack/beastjs) 渲染，它是渲染 React 最快的纯 Go JavaScript 引擎 |
 | 缓存 | Redis | 进程内的渲染记忆，想要的话前面放 CDN，以及你放在 Go 内存里的数据 |
-| 队列与定时任务 | BullMQ + cron | 在 `OnStart` 里启动的 goroutine |
+| 队列与定时任务 | BullMQ + cron | liustack/sqlite 自带的队列，就是同一个数据库文件里的一张表，定时任务是 `OnStart` 里的一个定时器 |
 | 数据库 | SQLite | SQLite，用[全网最快的纯 Go SQLite 驱动](https://github.com/liustack/sqlite)，CGO 保持关闭 |
 
 说真的，我都不知道怎么定义这个东西。叫它没有 Node.js 运行时的 React SSR 框架，还是用 Go 写后端的 React SSR 框架？听起来都挺神经的。底下是 Go、[beastjs](https://github.com/liustack/beastjs)（纯 Go 写的 JavaScript 引擎）和 TanStack Router。
