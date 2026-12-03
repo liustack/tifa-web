@@ -8,7 +8,7 @@ order: 4
 ---
 
 
-这一页说明应用里每个文件该放在哪里。为什么这样组织，见 [理念](/docs/start/philosophy)。Tifa 读取的每个文件名和文件夹名，都列在一页里：[约定](/docs/reference/conventions)。Tifa 自己内部是怎么工作的，见 [架构](https://github.com/liustack/tifa/blob/v0.12.1/docs/internals/architecture.md)。
+这一页说明应用里每个文件该放在哪里。为什么这样组织，见 [理念](/docs/start/philosophy)。Tifa 读取的每个文件名和文件夹名，都列在一页里：[约定](/docs/reference/conventions)。Tifa 自己内部是怎么工作的，见 [架构](https://github.com/liustack/tifa/blob/v0.12.2/docs/internals/architecture.md)。
 
 一个应用分三部分，导入只有一个方向，从上往下：
 
@@ -50,7 +50,7 @@ myapp/
 
 一个域住在 `app/` 下它自己的文件夹里，和显示它的页面放在一起。
 
-- **代码放哪里。** 一个域在它的文件夹里有一个以它命名的文件：`app/projects/project.go` 里是 `package projects`。当一个域有列表页和每项一个页面时，它的代码放在列表文件夹（`orders/`）里，不放在单个条目的文件夹（`order+/`）里。列表文件夹不需要有页面：在 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.1/examples/shop) 里，订单列在项目页面上，`orders/` 里有这个域，以及创建订单的 `POST`。
+- **代码放哪里。** 一个域在它的文件夹里有一个以它命名的文件：`app/projects/project.go` 里是 `package projects`。当一个域有列表页和每项一个页面时，它的代码放在列表文件夹（`orders/`）里，不放在单个条目的文件夹（`order+/`）里。列表文件夹不需要有页面：在 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.2/examples/shop) 里，订单列在项目页面上，`orders/` 里有这个域，以及创建订单的 `POST`。
 - **包名。** 字面的文件夹用它自己的名字（`projects`、`orders`）。参数文件夹用参数名（`project+` 里是 `package project`），和 [app.md](/docs/pages-and-data/routing#urls-come-from-folders) 里一样。`app/` 本身是 `package app`：里面放首页的路由和 `hooks.go`。
 - **页面使用域。** 同一个文件夹里的页面是同一个包，直接调用域。下面的页面则导入它：
 
@@ -157,7 +157,7 @@ func GetTodo(ctx context.Context, id int64) (Todo, error) {
 `app/hooks.go` 是唯一能看到整个应用的地方，所以接线的事都放在这里：
 
 - **打开和关闭。** `OnStart` 按顺序打开根包里的共享资源，`OnShutdown` 按相反的顺序关闭它们。
-- **接上各个域提供的东西。** 域提供的是普通函数，比如某一类后台任务的处理函数，由 `OnStart` 注册：`jobs.Handle("issue-digest", issues.Digest)`。见[需要某个域的代码的任务](/docs/guides/jobs#a-job-that-needs-code-of-a-domain)。
+- **接上各个域提供的东西。** 域提供的是普通函数，比如某个后台工作队列的处理函数，`OnStart` 调用 `startBackground()`，由它为每一个启动一个 worker。见[需要某个域的代码的任务](/docs/guides/jobs#a-job-that-needs-code-of-a-domain)。
 - **启动后台工作**，用它自己的 context，并且在 `OnShutdown` 里，在它用到的资源关闭之前把它停下。见[后台任务](/docs/guides/jobs)。
 - **设置服务器**：日志处理器、会话存储、用 `tifa.SetHTTPHandler` 加的 `net/http` 中间件，还有 sitemap。见[在 OnStart 里设置](/docs/pages-and-data/hooks#setting-up-in-onstart)。
 

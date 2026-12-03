@@ -8,11 +8,11 @@ order: 5
 ---
 
 
-Tifa has no mailer. The app sends mail through the SMTP server of a mail provider, from a background job, so the visitor never waits for it and a mail is not lost when the server is down.
+Tifa has no mailer. The app sends mail through the SMTP server of a mail provider, from a message in a queue, so the visitor never waits for it and a mail is not lost when the server is down.
 
-The flow: a handler queues a mail in the same transaction as its change. The worker of [Background work](/docs/guides/jobs) takes the job and sends it. If the mail server fails, the job is tried again later.
+The flow: a handler publishes a message with the mail in the same transaction as its change. The worker of the queue in [Background work](/docs/guides/jobs) takes the message and sends it. If the mail server fails, the message is tried again later.
 
-The code is from a scratch app made with `tifa new` (module `example.com/notes`), with the database of [Keeping data in SQLite](/docs/guides/database) and the `jobs` package of [Background work](/docs/guides/jobs).
+The code is from a scratch app made with `tifa new` (module `example.com/notes`), with the database of [Keeping data in SQLite](/docs/guides/database) and the `Mails` queue of [Background work](/docs/guides/jobs#start-the-queue-in-onstart).
 
 ## The library
 
@@ -70,15 +70,15 @@ package notes
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log/slog"
 	netmail "net/mail"
 	"time"
 
+	"github.com/liustack/sqlite/queue"
 	"github.com/wneessen/go-mail"
-
-	"example.com/notes/jobs"
 )
 
 // Mail is one plain text message.
@@ -91,23 +91,27 @@ type Mail struct {
 // SendMail delivers m. Tests replace it with a function that records the mail.
 var SendMail = sendSMTP
 
-// QueueMail adds a job that sends m. Pass the transaction of the change that causes the mail,
-// and the mail is queued if and only if the change is saved. The request does not wait for the
-// mail server.
-func QueueMail(ctx context.Context, db jobs.Execer, m Mail) error {
-	// A wrong address would fail five times and then sit in the table. Refuse it here, where the
-	// caller can still tell the visitor.
+// QueueMail publishes a message that sends m. Pass the transaction of the change that causes the
+// mail, and the mail is queued if and only if the change is saved. The request does not wait for
+// the mail server.
+func QueueMail(ctx context.Context, tx *sql.Tx, m Mail) error {
+	// A malformed address would fail 20 times and then sit among the dead messages. Refuse it
+	// here, where the caller can still tell the visitor. This checks the syntax only.
 	if _, err := netmail.ParseAddress(m.To); err != nil {
 		return fmt.Errorf("mail: recipient: %w", err)
 	}
-	return jobs.Enqueue(ctx, db, "mail", m)
+	body, err := json.Marshal(m)
+	if err != nil {
+		return err
+	}
+	return Mails.PublishTx(ctx, tx, body)
 }
 
-// MailJob is the handler of the "mail" job. An error makes the job try again later.
-func MailJob(ctx context.Context, payload []byte) error {
+// MailJob handles a message of the queue Mails. An error makes the message come again later.
+func MailJob(ctx context.Context, msg *queue.Message) error {
 	var m Mail
-	if err := json.Unmarshal(payload, &m); err != nil {
-		return err
+	if err := json.Unmarshal(msg.Body, &m); err != nil {
+		return queue.NoRetry(err) // it never parses, so it is dead now
 	}
 	return SendMail(ctx, m)
 }
@@ -166,18 +170,15 @@ if _, err := notes.ClientOptions(); err != nil {
 }
 ```
 
-```go
-// app/worker.go, in startBackground
-jobs.Handle("mail", notes.MailJob)
-```
+`Mails` is the queue `mail` that `OpenQueues` opens, and `startBackground` starts its worker with `consume(ctx, notes.Mails, notes.MailJob)` ([Background work](/docs/guides/jobs#start-the-queue-in-onstart)).
 
 Decisions in it:
 
 - **A new connection for each mail.** `DialAndSendWithContext` connects, sends and closes. A small app sends few mails, and nothing stays open between them to break. Keep one connection open only when you send in bursts.
-- **TLS is required** with `starttls` (`TLSMandatory`): if the server does not offer it, the send fails and the job is tried again, instead of the password going out in the clear. `none` is for a catcher on your own machine.
+- **TLS is required** with `starttls` (`TLSMandatory`): if the server does not offer it, the send fails and the message is tried again, instead of the password going out in the clear. `none` is for a catcher on your own machine.
 - **Plain text first.** The mail is `text/plain`. For an HTML part, go-mail has `msg.AddAlternativeString(mail.TypeTextHTML, html)` after `SetBodyString`. Build the HTML with `html/template`, so what a visitor typed is escaped.
-- **The retry covers a down server, not a wrong address.** Every error makes the job try again, up to five times (30 seconds, then longer). A wrong address is refused earlier, in `QueueMail`, with `net/mail`.
-- **The mail is at least once.** If the program stops after the server took the mail and before the job says `done`, the mail goes out twice. For mails where that matters, put an id in the text, or keep the sending state in your own table.
+- **The retry covers a down server, not a malformed address.** Every error makes the message come again, after longer and longer waits, up to 20 takes over about 6 days. Then the message is dead and the mail is never sent ([dead messages](/docs/guides/jobs#retries-and-dead-messages)). A malformed address is refused earlier, in `QueueMail`, with `net/mail`. That checks the syntax only: an address that is well formed but does not exist is queued, and the mail server turns it down at send time.
+- **The mail is at least once.** If the program dies after the server took the mail and before the queue wrote that down, the mail goes out twice. For mails where that matters, put an id in the text, or keep the sending state in your own table.
 - **Date, Message-ID and the encoding of a Chinese subject** are added by go-mail.
 
 ## Queue a mail from a handler
@@ -209,24 +210,25 @@ func AddTodo(ctx context.Context, title string) (Todo, error) {
 
 `MailNotify` is one more option (`tifa.String("mail.notify", "", ...)`): empty sends none. The handler answers as soon as the transaction commits. Either the todo and its mail are both saved or neither is.
 
-A mail to a visitor, such as a receipt, is queued the same way, with the visitor's address in `To`. A mail the visitor asked for (a password reset) is still a job: the page says "we sent it", and the mail arrives a second later.
+A mail to a visitor, such as a receipt, is queued the same way, with the visitor's address in `To`. A mail the visitor asked for (a password reset) is still a message: the page says "we are sending it", and the mail usually arrives within seconds. Nothing guarantees that it arrives at all, or when: a down mail server or a refused address delays it, and after 20 takes it is dropped.
 
 ## Test without sending
 
 Three levels, from cheap to thorough.
 
-**1. The code that queues a mail.** Count the job rows. No mail code runs:
+**1. The code that queues a mail.** Count the waiting messages. No mail code runs:
 
 ```go
 // app/todos/todo_test.go
 func TestAddTodoQueuesAMailOnlyWhenAskedTo(t *testing.T) {
 	testdb.Use(t)
 	ctx := context.Background()
-	count := func() (n int) {
-		if err := notes.DB.QueryRow(`SELECT count(*) FROM jobs WHERE kind = 'mail'`).Scan(&n); err != nil {
+	count := func() int {
+		stats, err := notes.Mails.Stats(ctx) // no worker runs, so every mail waits
+		if err != nil {
 			t.Fatal(err)
 		}
-		return n
+		return stats[0].Waiting
 	}
 	if _, err := AddTodo(ctx, "No mail"); err != nil || count() != 0 {
 		t.Fatalf("without mail.notify: %d mails queued, %v", count(), err)
@@ -240,22 +242,32 @@ func TestAddTodoQueuesAMailOnlyWhenAskedTo(t *testing.T) {
 }
 ```
 
-**2. The job.** Replace `SendMail`, queue a mail and run the worker, then check that the mail was sent. Put the replacement in the `testdb` package of the database guide so every test can use it:
+**2. The handler.** Replace `SendMail`, run a `Consume` on `notes.Mails` as the test in [Background work](/docs/guides/jobs#test-it) does, queue a mail, then check that the mail was sent. Put the replacement in the `testdb` package of the database guide so every test can use it:
 
 ```go
 // testdb/testdb.go
-// CaptureMail replaces notes.SendMail for the length of the test and returns the mail it was
-// asked to send, in order.
-func CaptureMail(t *testing.T) *[]notes.Mail {
+// CaptureMail replaces notes.SendMail for the length of the test and returns a function that
+// gives the mail it was asked to send so far. Handlers run at the same time, so the order is
+// not fixed.
+func CaptureMail(t *testing.T) func() []notes.Mail {
 	t.Helper()
-	var sent []notes.Mail
+	var (
+		mu   sync.Mutex
+		sent []notes.Mail
+	)
 	old := notes.SendMail
 	notes.SendMail = func(_ context.Context, m notes.Mail) error {
+		mu.Lock()
+		defer mu.Unlock()
 		sent = append(sent, m)
 		return nil
 	}
 	t.Cleanup(func() { notes.SendMail = old })
-	return &sent
+	return func() []notes.Mail {
+		mu.Lock()
+		defer mu.Unlock()
+		return slices.Clone(sent)
+	}
 }
 ```
 
@@ -341,4 +353,4 @@ This test does not cover the login or TLS, since the sink speaks neither. Check 
 
 ## Try it
 
-Run a sink like it as a small program on port 2525, one that keeps accepting messages, start the built app with `SMTP_HOST=127.0.0.1 SMTP_PORT=2525 SMTP_TLS=none MAIL_NOTIFY=me@example.com`, and add a todo. The sink prints the message, with the subject encoded as `=?UTF-8?q?...?=` and the body as quoted-printable. Stop the sink, add another todo, and the log says `jobs: will retry ... connection refused`. Stop and start the app, bring the sink back, and the mail arrives after its retry time.
+Run a sink like it as a small program on port 2525, one that keeps accepting messages, start the built app with `SMTP_HOST=127.0.0.1 SMTP_PORT=2525 SMTP_TLS=none MAIL_NOTIFY=me@example.com`, and add a todo. The sink prints the message, with the subject encoded as `=?UTF-8?q?...?=` and the body as quoted-printable. Stop the sink, add another todo, and the log says `queue: handler failed` with `connection refused` as the error and a `retry_in`. Stop and start the app, bring the sink back, and the mail arrives after its retry time.
