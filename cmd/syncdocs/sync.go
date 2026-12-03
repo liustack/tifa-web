@@ -202,9 +202,12 @@ func readSource(moduleDir string, sec *section, file string) (source, bool, erro
 		return source{}, false, fmt.Errorf("%s has no Chinese file: %w", enSrc, err)
 	}
 	zhSrc := relPath(moduleDir, zhFile)
-	for src, f := range map[string]frontMatter{enSrc: en, zhSrc: zh} {
-		if f.Description == "" {
-			return source{}, false, fmt.Errorf("%s has no description in its front matter: a doc for apps needs one for its page", src)
+	for _, d := range []struct {
+		src   string
+		front frontMatter
+	}{{enSrc, en}, {zhSrc, zh}} {
+		if d.front.Description == "" {
+			return source{}, false, fmt.Errorf("%s has no description in its front matter: a doc for apps needs one for its page", d.src)
 		}
 	}
 	return source{
