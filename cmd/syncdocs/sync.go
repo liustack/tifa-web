@@ -140,7 +140,7 @@ func Sync(dir, version, out string) (int, error) {
 			}
 			page := Page{
 				Title:       title,
-				Description: shorten(front.Summary),
+				Description: front.Description,
 				Source:      src,
 				Group:       group,
 				GroupOrder:  s.section.order,
@@ -201,9 +201,15 @@ func readSource(moduleDir string, sec *section, file string) (source, bool, erro
 	if err != nil {
 		return source{}, false, fmt.Errorf("%s has no Chinese file: %w", enSrc, err)
 	}
+	zhSrc := relPath(moduleDir, zhFile)
+	for src, f := range map[string]frontMatter{enSrc: en, zhSrc: zh} {
+		if f.Description == "" {
+			return source{}, false, fmt.Errorf("%s has no description in its front matter: a doc for apps needs one for its page", src)
+		}
+	}
 	return source{
 		section: sec, name: strings.TrimSuffix(filepath.Base(file), ".md"), order: en.Order,
-		enSrc: enSrc, zhSrc: relPath(moduleDir, zhFile), en: en, zh: zh, enBody: enBody, zhBody: zhBody,
+		enSrc: enSrc, zhSrc: zhSrc, en: en, zh: zh, enBody: enBody, zhBody: zhBody,
 	}, true, nil
 }
 
@@ -255,10 +261,11 @@ func SyncChangelog(dir, version, out string) error {
 
 // frontMatter is what the docs of the Tifa repository say about themselves.
 type frontMatter struct {
-	Title    string `yaml:"title"` // of a section index
-	Summary  string `yaml:"summary"`
-	Audience string `yaml:"audience"`
-	Order    int    `yaml:"order"`
+	Title       string `yaml:"title"` // of a section index
+	Summary     string `yaml:"summary"`
+	Description string `yaml:"description"`
+	Audience    string `yaml:"audience"`
+	Order       int    `yaml:"order"`
 }
 
 func splitFront(b []byte) (frontMatter, []byte, error) {
@@ -271,7 +278,7 @@ func splitFront(b []byte) (frontMatter, []byte, error) {
 	if !ok {
 		return f, nil, fmt.Errorf("front matter is not closed")
 	}
-	// Only title, summary, audience and order are read. read_when has items that are not valid YAML
+	// Only title, summary, description, audience and order are read. read_when has items that are not valid YAML
 	// (docs/dev.md has one that starts with a backtick), so it is cut off first.
 	head, _, _ = bytes.Cut(head, []byte("\nread_when:"))
 	if err := yaml.Unmarshal(head, &f); err != nil {
@@ -302,35 +309,6 @@ func takeTitle(body []byte) (title, id string, rest []byte, err error) {
 		}
 	}
 	return "", "", nil, fmt.Errorf("no # heading")
-}
-
-// shorten makes the summary of a doc fit a meta description: the part before the first colon
-// (": " in English, "：" in Chinese), the whole summary when it has none, cut near 160 characters
-// of English or 80 of Chinese.
-func shorten(summary string) string {
-	s := strings.Join(strings.Fields(summary), " ")
-	cjk := strings.IndexFunc(s, func(r rune) bool { return r >= 0x2E80 }) >= 0
-	minHead, limit := 20, 160
-	if cjk {
-		minHead, limit = 4, 80
-	}
-	cut := len(s)
-	for _, colon := range []string{": ", "："} {
-		if i := strings.Index(s, colon); i >= 0 && i < cut && len([]rune(s[:i])) >= minHead {
-			cut = i
-		}
-	}
-	s = strings.ReplaceAll(s[:cut], "`", "")
-	if r := []rune(s); len(r) > limit {
-		s = string(r[:limit])
-		if !cjk {
-			if i := strings.LastIndexByte(s, ' '); i >= 0 {
-				s = s[:i]
-			}
-		}
-		s = strings.TrimRight(s, " ,;:(，；：（") + "..."
-	}
-	return s
 }
 
 // Page is the front matter of a page of the site. It is the schema of the Doc type in content.go.
