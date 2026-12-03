@@ -1,6 +1,6 @@
 ---
 title: Ctx
-description: '*tifa.Ctx 的方法'
+description: 查到 *tifa.Ctx 每个方法的作用，从路径参数、查询参数到 cookie、响应头和 JSON 答复。
 source: docs/reference/ctx.zh-CN.md
 group: 参考
 groupOrder: 5

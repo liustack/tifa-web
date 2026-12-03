@@ -1,6 +1,6 @@
 ---
 title: 重置密码
-description: 在 Tifa 应用里重置忘记的密码
+description: 让忘记密码的人凭邮件里的链接设置新密码，同时让其他设备全部退出，也不让重置表单被用来轰炸收件箱。
 source: docs/guides/password-reset.zh-CN.md
 group: 做法
 groupOrder: 3

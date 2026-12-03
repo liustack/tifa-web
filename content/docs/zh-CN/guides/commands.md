@@ -1,6 +1,6 @@
 ---
 title: 应用的命令
-description: 用 app/hooks.go 里的 OnCommand 给应用的程序加命令，比如填入示例数据、把用户设为管理员，并在本机、在测试里用 tifatest.Comm...
+description: 把填示例数据、设管理员这类一次性的活写成程序自己的命令，在本机、测试里或服务器上运行。
 source: docs/guides/commands.zh-CN.md
 group: 做法
 groupOrder: 3

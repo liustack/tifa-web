@@ -1,6 +1,6 @@
 ---
 title: 上传文件
-description: 怎样让访客在 Tifa 应用里上传文件
+description: 让访客上传图片或附件，拒绝过大或类型不对的文件，把其余的存好并提供访问。
 source: docs/guides/uploads.zh-CN.md
 group: 做法
 groupOrder: 3

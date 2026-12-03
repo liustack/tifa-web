@@ -1,6 +1,6 @@
 ---
 title: 配置
-description: 应用的设置从哪里来
+description: 知道 tifa.yaml、命令行参数、环境变量和 .env 谁优先，加上应用自己的选项，并修好因配置错误起不来的程序。
 source: docs/build-and-deploy/config.zh-CN.md
 group: 构建与部署
 groupOrder: 4

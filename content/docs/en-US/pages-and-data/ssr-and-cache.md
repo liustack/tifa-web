@@ -1,6 +1,6 @@
 ---
 title: Render switches and caches
-description: How a page is rendered and kept
+description: Decide for each page whether it renders on the server and whether a CDN may keep it, without showing one visitor's private data to another.
 source: docs/pages-and-data/ssr-and-cache.md
 group: Pages and data
 groupOrder: 2

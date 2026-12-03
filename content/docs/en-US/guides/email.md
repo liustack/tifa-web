@@ -1,6 +1,6 @@
 ---
 title: Sending email
-description: Send email from a Tifa app over SMTP
+description: Send welcome mails, receipts and reset links over SMTP without making visitors wait, and without losing a mail when the mail server is down.
 source: docs/guides/email.md
 group: Guides
 groupOrder: 3

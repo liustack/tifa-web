@@ -1,6 +1,6 @@
 ---
 title: HTTPS
-description: 由程序自己提供 HTTPS
+description: 前面没有代理或 CDN 时，让程序自己提供 HTTPS，用自动申请的免费证书或你自己的证书。
 source: docs/build-and-deploy/https.zh-CN.md
 group: 构建与部署
 groupOrder: 4

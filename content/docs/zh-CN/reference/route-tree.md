@@ -1,6 +1,6 @@
 ---
 title: 路由树
-description: tifa build 从 app/ 生成的 TanStack 路由树
+description: 看清 app/ 下的文件夹怎样变成 TanStack Router 的路由，从而知道 404 显示在哪个 Layout 里、路由 ID 怎么命名。
 source: docs/reference/route-tree.zh-CN.md
 group: 参考
 groupOrder: 5

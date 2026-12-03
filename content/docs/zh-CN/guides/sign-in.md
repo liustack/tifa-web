@@ -1,6 +1,6 @@
 ---
 title: 登录和退出
-description: 怎样用 Tifa 会话让用户登录和登出
+description: 加上邮箱加密码登录，不让未登录的访客看到私密页面，登录后把人带回他原本要去的页面。
 source: docs/guides/sign-in.zh-CN.md
 group: 做法
 groupOrder: 3

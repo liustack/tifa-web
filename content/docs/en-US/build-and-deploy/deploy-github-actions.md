@@ -1,6 +1,6 @@
 ---
 title: Deploy from GitHub Actions
-description: Deploy from GitHub Actions after CI
+description: Have every push to your branch deploy once CI passes, with the runner reaching your server directly, through Cloudflare or through Tailscale.
 source: docs/build-and-deploy/deploy-github-actions.md
 group: Build and deploy
 groupOrder: 4

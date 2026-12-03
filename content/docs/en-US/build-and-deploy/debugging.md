@@ -1,6 +1,6 @@
 ---
 title: Debugging
-description: Debug an app under tifa dev
+description: Step through your Go code with Delve while tifa dev runs, debug React in the browser, and see what a component did in the server render.
 source: docs/build-and-deploy/debugging.md
 group: Build and deploy
 groupOrder: 4

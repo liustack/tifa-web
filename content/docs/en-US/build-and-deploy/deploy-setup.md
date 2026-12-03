@@ -1,6 +1,6 @@
 ---
 title: Set up the server
-description: Set up the server, Cloudflare and GitHub with tifa deploy setup
+description: See what tifa deploy setup will change on the server, in Cloudflare and on GitHub before you agree, and know which ports to open.
 source: docs/build-and-deploy/deploy-setup.md
 group: Build and deploy
 groupOrder: 4

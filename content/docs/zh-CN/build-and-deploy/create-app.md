@@ -1,6 +1,6 @@
 ---
 title: 创建应用
-description: 用 tifa new 创建应用
+description: 用 tifa new 建一个能跑的小应用，看懂它写出的每个文件，并直接敲 tifa dev，不必写 go tool tifa dev。
 source: docs/build-and-deploy/create-app.zh-CN.md
 group: 构建与部署
 groupOrder: 4

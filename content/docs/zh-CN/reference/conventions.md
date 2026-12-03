@@ -1,6 +1,6 @@
 ---
 title: 约定
-description: 一页看完 Tifa 应用的全部约定
+description: 在一页里查到 Tifa 认的每个文件、文件夹和名字，弄清构建为什么拒绝某个写法，或好像没理会你写的名字。
 source: docs/reference/conventions.zh-CN.md
 group: 参考
 groupOrder: 5

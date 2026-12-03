@@ -1,6 +1,6 @@
 ---
 title: 在几台服务器上运行应用
-description: 把一个应用放在你的负载均衡器后面的几台服务器上
+description: 把应用放到几台服务器上，一台宕机网站照样在线，部署一台接一台进行，并知道应用该把什么放到共享位置。
 source: docs/build-and-deploy/deploy-several-servers.zh-CN.md
 group: 构建与部署
 groupOrder: 4

@@ -1,6 +1,6 @@
 ---
 title: 在前面放负载均衡器、CDN 或 nginx
-description: 在 Tifa 应用前面放负载均衡器、CDN、你自己的 Cloudflare、反向代理或 Tifa 的可选 nginx
+description: 让应用跑在服务商的负载均衡器、CDN、你自己的 Cloudflare 或 nginx 后面，设置正确，也不会冒出意外的跨站 403。
 source: docs/build-and-deploy/deploy-proxy.zh-CN.md
 group: 构建与部署
 groupOrder: 4

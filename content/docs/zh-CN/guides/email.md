@@ -1,6 +1,6 @@
 ---
 title: 发送邮件
-description: 怎样在 Tifa 应用里通过 SMTP 发邮件
+description: 通过 SMTP 发送欢迎邮件、收据和重置链接，访客不用等待，邮件服务器宕机时邮件也不会丢。
 source: docs/guides/email.zh-CN.md
 group: 做法
 groupOrder: 3

@@ -1,6 +1,6 @@
 ---
 title: 来自另一个网站的调用（CORS）
-description: 让另一个网站上的页面调用 Tifa 应用的 API
+description: 让另一个源上的前端或合作网站在浏览器里调用你的 API，并分清 CORS 报错和 Tifa 的跨站 403。
 source: docs/guides/cors.zh-CN.md
 group: 做法
 groupOrder: 3

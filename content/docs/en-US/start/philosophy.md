@@ -1,6 +1,6 @@
 ---
 title: Philosophy
-description: Why Tifa is this way
+description: Understand the few ideas behind every Tifa app, so you can tell where code belongs and why route groups and server functions are left out.
 source: docs/start/philosophy.md
 group: Start
 groupOrder: 1

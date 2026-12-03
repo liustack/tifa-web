@@ -1,6 +1,6 @@
 ---
 title: 表单
-description: 怎样在 Tifa 应用里做一个表单
+description: 做一个表单：每个填错的字段下显示 Go 返回的错误，不会重复提交，服务器还在保存时新内容就先显示出来。
 source: docs/guides/forms.zh-CN.md
 group: 做法
 groupOrder: 3

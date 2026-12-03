@@ -1,6 +1,6 @@
 ---
 title: 在容器平台上运行
-description: 在 Fly.io、Railway、Render、Kubernetes 等平台上把 Tifa 应用当容器运行
+description: 把应用做成容器部署到 Fly.io、Railway、Render 等平台，端口、健康检查、迁移和数据存放都配对。
 source: docs/build-and-deploy/containers.zh-CN.md
 group: 构建与部署
 groupOrder: 4

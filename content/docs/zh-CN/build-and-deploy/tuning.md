@@ -1,6 +1,6 @@
 ---
 title: 调整渲染和长请求
-description: 调整渲染队列、长请求和虚拟机栈
+description: 不让上传和流在 10 秒后被切断，决定渲染排队太多时访客看到什么，并让嵌套很深的页面也能渲染。
 source: docs/build-and-deploy/tuning.zh-CN.md
 group: 构建与部署
 groupOrder: 4

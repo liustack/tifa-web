@@ -1,6 +1,6 @@
 ---
 title: Calls from another site (CORS)
-description: Let a page on another site call the API of a Tifa app
+description: Let a front end or partner site on another origin call your API from the browser, and tell a CORS error apart from Tifa's cross-site 403.
 source: docs/guides/cors.md
 group: Guides
 groupOrder: 3

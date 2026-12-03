@@ -1,6 +1,6 @@
 ---
 title: Build the program
-description: Build the program with tifa build
+description: Turn your app into one executable for your own system or a server's, with debug info when you need it and the notices to ship with it.
 source: docs/build-and-deploy/build.md
 group: Build and deploy
 groupOrder: 4

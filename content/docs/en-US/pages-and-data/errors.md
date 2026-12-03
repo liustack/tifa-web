@@ -1,6 +1,6 @@
 ---
 title: Errors and 404
-description: What an error you return becomes, who sees its text, 404 and ErrorBoundary
+description: Return any error without leaking its details to visitors, give them a clear sentence when you choose to, and show 404s and errors where they belong.
 source: docs/pages-and-data/errors.md
 group: Pages and data
 groupOrder: 2

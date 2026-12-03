@@ -1,6 +1,6 @@
 ---
 title: tifa dev
-description: 运行 tifa dev
+description: 用 tifa dev 在本机运行应用，知道它启动了什么、写出哪些文件，在 Windows 和大型应用里也照样好用。
 source: docs/build-and-deploy/dev.zh-CN.md
 group: 构建与部署
 groupOrder: 4

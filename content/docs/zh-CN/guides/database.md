@@ -1,6 +1,6 @@
 ---
 title: 在 SQLite 里保存数据
-description: 怎样用 SQLite 保存数据
+description: 把数据放进 SQLite，迁移能回滚，处理 database is locked，备份到 R2 或 S3，需要时也能换成 Postgres。
 source: docs/guides/database.zh-CN.md
 group: 做法
 groupOrder: 3

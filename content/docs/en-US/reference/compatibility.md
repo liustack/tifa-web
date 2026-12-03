@@ -1,6 +1,6 @@
 ---
 title: Compatibility
-description: What Tifa v0.1 keeps stable for apps and what may change
+description: Before you upgrade, see which parts of Tifa change only in a minor release with upgrade notes, and which names may change in any release.
 source: docs/reference/compatibility.md
 group: Reference
 groupOrder: 5

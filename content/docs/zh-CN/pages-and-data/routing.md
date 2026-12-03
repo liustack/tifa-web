@@ -1,6 +1,6 @@
 ---
 title: 路由
-description: 文件夹怎样变成 URL
+description: 把想要的 URL 变成对应的文件夹，在 Go 和 TypeScript 里读出它的参数，并修好因文件夹名或路由重叠而失败的构建。
 source: docs/pages-and-data/routing.zh-CN.md
 group: 页面与数据
 groupOrder: 2

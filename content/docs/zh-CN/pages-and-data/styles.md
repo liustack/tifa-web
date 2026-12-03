@@ -1,6 +1,6 @@
 ---
 title: 样式
-description: 给应用加 CSS、Tailwind、shadcn/ui 或别的 UI 库
+description: 用 CSS、Tailwind、shadcn/ui 或别的 UI 库给应用加样式，让页面从服务端出来就带好样式，字体和图片也能正常加载。
 source: docs/pages-and-data/styles.zh-CN.md
 group: 页面与数据
 groupOrder: 2

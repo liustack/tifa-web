@@ -1,6 +1,6 @@
 ---
 title: 渲染开关与缓存
-description: 页面怎样渲染和保存
+description: 逐页决定是否在服务端渲染、是否允许 CDN 保存，同时不把一个访客的私人数据给另一个人看到。
 source: docs/pages-and-data/ssr-and-cache.zh-CN.md
 group: 页面与数据
 groupOrder: 2

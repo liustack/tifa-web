@@ -1,6 +1,6 @@
 ---
 title: 会话
-description: Tifa 应用里的会话怎样工作
+description: 在每个请求里知道谁已登录，把会话存进 SQL 或 Redis 让重启不掉登录，并让页头从第一次绘制起就显示用户名。
 source: docs/pages-and-data/sessions.zh-CN.md
 group: 页面与数据
 groupOrder: 2
@@ -124,7 +124,7 @@ func TestRedisStoreIsAValidStore(t *testing.T) {
     Delete with a canceled context deleted the record
 ```
 
-基于接受 `ctx` 的数据库客户端的存储，会自己返回这些错误。测试应用 [test/apps/session](https://github.com/liustack/tifa/blob/v0.12.2/test/apps/session/sessions_test.go) 对一个把记录放在文件里的存储运行了这个测试。
+基于接受 `ctx` 的数据库客户端的存储，会自己返回这些错误。测试应用 [test/apps/session](https://github.com/liustack/tifa/blob/v0.12.3/test/apps/session/sessions_test.go) 对一个把记录放在文件里的存储运行了这个测试。
 
 ## 在哪里调用什么 {#where-to-call-what}
 

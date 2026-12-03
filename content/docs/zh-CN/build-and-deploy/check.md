@@ -1,6 +1,6 @@
 ---
 title: 检查应用
-description: 检查应用，读出 Tifa 对它的了解
+description: 用一条命令确认改动是否可以收尾，列出应用的所有路由，并拿到写 bug 报告要贴的版本信息。
 source: docs/build-and-deploy/check.zh-CN.md
 group: 构建与部署
 groupOrder: 4

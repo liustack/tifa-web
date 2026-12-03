@@ -1,6 +1,6 @@
 ---
 title: 从 GitHub Actions 部署
-description: 在 CI 通过之后从 GitHub Actions 部署
+description: 让推到指定分支的提交在 CI 通过后自动部署，runner 可以直连服务器，也可以经 Cloudflare 或 Tailscale。
 source: docs/build-and-deploy/deploy-github-actions.zh-CN.md
 group: 构建与部署
 groupOrder: 4

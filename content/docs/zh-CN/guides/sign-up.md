@@ -1,6 +1,6 @@
 ---
 title: 注册并确认邮箱地址
-description: 给 Tifa 应用加上注册和邮箱确认
+description: 让人注册并确认邮箱，不向陌生人透露谁已有账号，确认链接也不会被邮件扫描器提前用掉。
 source: docs/guides/sign-up.zh-CN.md
 group: 做法
 groupOrder: 3

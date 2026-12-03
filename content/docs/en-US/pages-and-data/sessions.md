@@ -1,6 +1,6 @@
 ---
 title: Sessions
-description: How sessions work in a Tifa app
+description: Know who is signed in on every request, keep sessions through restarts in SQL or Redis, and show the user's name in the header from the first paint.
 source: docs/pages-and-data/sessions.md
 group: Pages and data
 groupOrder: 2
@@ -124,7 +124,7 @@ Each failure message names the rule. A store that has no `ctx.Err()` check at th
     Delete with a canceled context deleted the record
 ```
 
-A store on a database client that takes a `ctx` returns these errors by itself. The test app [test/apps/session](https://github.com/liustack/tifa/blob/v0.12.2/test/apps/session/sessions_test.go) runs this test on a store that keeps its records in a file.
+A store on a database client that takes a `ctx` returns these errors by itself. The test app [test/apps/session](https://github.com/liustack/tifa/blob/v0.12.3/test/apps/session/sessions_test.go) runs this test on a store that keeps its records in a file.
 
 ## Where to call what
 

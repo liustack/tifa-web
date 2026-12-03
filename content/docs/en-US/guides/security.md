@@ -1,6 +1,6 @@
 ---
 title: Security
-description: What Tifa guards by default (cross-site writes, session cookie, limits, headers) and what you must do
+description: Before going live, see which attacks Tifa already blocks, and work through the short list of what is still yours to do.
 source: docs/guides/security.md
 group: Guides
 groupOrder: 3

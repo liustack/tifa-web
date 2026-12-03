@@ -1,6 +1,6 @@
 ---
 title: Page requests
-description: How the built program answers a page request
+description: Follow a page request through the built program step by step, so you can explain a 304, a rendered page, an error or a session cookie.
 source: docs/reference/page-requests.md
 group: Reference
 groupOrder: 5

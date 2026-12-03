@@ -1,6 +1,6 @@
 ---
 title: 和编程 agent 一起用 Tifa
-description: 和编程 agent 一起开发 Tifa 应用
+description: 让 Claude Code、Cursor、Codex 等编程 agent 掌握你的应用所用 Tifa 版本的约定和文档，并让它们一直保持最新。
 source: docs/start/agents.zh-CN.md
 group: 开始
 groupOrder: 1

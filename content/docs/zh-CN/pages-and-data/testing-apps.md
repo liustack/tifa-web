@@ -1,6 +1,6 @@
 ---
 title: 测试
-description: 怎样用 go test 测试应用
+description: 用普通的 go test 测试 Load、处理函数，或者整个登录加跳转的流程，不用手动启动服务器。
 source: docs/pages-and-data/testing-apps.zh-CN.md
 group: 页面与数据
 groupOrder: 2

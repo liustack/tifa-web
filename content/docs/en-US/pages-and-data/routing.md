@@ -1,6 +1,6 @@
 ---
 title: Routing
-description: How folders under app/ become URLs
+description: Turn the URL you want into the right folder, read its parameters in Go and TypeScript, and fix a build that rejects a folder name or overlapping routes.
 source: docs/pages-and-data/routing.md
 group: Pages and data
 groupOrder: 2

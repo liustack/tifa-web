@@ -1,6 +1,6 @@
 ---
 title: 构建程序
-description: 用 tifa build 构建程序
+description: 把应用构建成一个可执行文件，可为本机或服务器的系统构建，需要时带上调试信息，并附上该随程序分发的声明。
 source: docs/build-and-deploy/build.zh-CN.md
 group: 构建与部署
 groupOrder: 4

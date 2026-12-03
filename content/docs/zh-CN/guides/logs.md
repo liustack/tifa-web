@@ -1,6 +1,6 @@
 ---
 title: 日志
-description: Tifa 应用的日志在哪里，以及怎样写日志
+description: 在 tifa dev、服务器或容器里找到应用的日志，用 log/slog 写自己的日志，并选好格式和级别。
 source: docs/guides/logs.zh-CN.md
 group: 做法
 groupOrder: 3

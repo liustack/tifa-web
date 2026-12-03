@@ -1,6 +1,6 @@
 ---
 title: Use Tifa with a coding agent
-description: Working on a Tifa app with a coding agent
+description: Give Claude Code, Cursor, Codex or another coding agent the conventions and docs of the Tifa version your app uses, and keep them current.
 source: docs/start/agents.md
 group: Start
 groupOrder: 1

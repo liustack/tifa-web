@@ -1,6 +1,6 @@
 ---
 title: Route tree
-description: The TanStack route tree tifa build generates from app/
+description: See how the folders under app/ become TanStack Router routes, so you can tell which Layout shows a 404 and how route IDs are named.
 source: docs/reference/route-tree.md
 group: Reference
 groupOrder: 5

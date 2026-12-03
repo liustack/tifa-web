@@ -1,6 +1,6 @@
 ---
 title: Check the app
-description: Check an app and read what Tifa knows about it
+description: Run one command that tells you whether a change is ready, list every route of the app, and get the versions to paste into a bug report.
 source: docs/build-and-deploy/check.md
 group: Build and deploy
 groupOrder: 4

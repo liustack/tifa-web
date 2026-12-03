@@ -1,6 +1,6 @@
 ---
 title: Content
-description: Keep writing as Markdown under content/
+description: Run a blog, docs or release notes from Markdown files whose front matter the build checks against a Go struct, and read them in Load like any data.
 source: docs/pages-and-data/content.md
 group: Pages and data
 groupOrder: 2
@@ -19,7 +19,7 @@ Four steps put an entry on a page:
 3. Read them in a `Load` with the methods of the collection.
 4. Show the body with `<HTML>`.
 
-The code in this page is from [test/apps/content](https://github.com/liustack/tifa/blob/v0.12.2/test/apps/content), an app with a blog and docs in two languages.
+The code in this page is from [test/apps/content](https://github.com/liustack/tifa/blob/v0.12.3/test/apps/content), an app with a blog and docs in two languages.
 
 ## Declaring a collection
 

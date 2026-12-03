@@ -73,27 +73,6 @@ func TestRewriteLinksSkipsCode(t *testing.T) {
 	}
 }
 
-func TestShortenChinese(t *testing.T) {
-	if got := shorten("怎样把 Tifa 应用放到服务器上：服务器在哪里指定、怎样回滚"); got != "怎样把 Tifa 应用放到服务器上" {
-		t.Errorf("got %q", got)
-	}
-	if got := shorten(strings.Repeat("字", 200)); len([]rune(got)) > 85 || !strings.HasSuffix(got, "...") {
-		t.Errorf("got %q", got)
-	}
-}
-
-func TestShorten(t *testing.T) {
-	if got := shorten("How to add CSS, Tailwind CSS and shadcn/ui to an app"); got != "How to add CSS, Tailwind CSS and shadcn/ui to an app" {
-		t.Errorf("got %q", got)
-	}
-	if got := shorten("How to start a Tifa app: folder layout, how folders become URLs"); got != "How to start a Tifa app" {
-		t.Errorf("got %q", got)
-	}
-	if got := shorten(strings.Repeat("word ", 60)); len(got) > 165 || !strings.HasSuffix(got, "...") {
-		t.Errorf("got %q", got)
-	}
-}
-
 // Every link to a page of the site, in the pages of the Tifa version the app depends on,
 // in both languages, leads to a page that exists, and a fragment to a heading of that page.
 func TestLinksBetweenDocsAreNotBroken(t *testing.T) {
@@ -288,7 +267,7 @@ func writeTree(t *testing.T, dir string, files map[string]string) {
 }
 
 func doc(summary string, order int, body string) string {
-	return "---\nsummary: '" + summary + "'\naudience: app\norder: " + strconv.Itoa(order) + "\n---\n\n" + body
+	return "---\nsummary: '" + summary + "'\ndescription: 'Read: " + summary + "'\naudience: app\norder: " + strconv.Itoa(order) + "\n---\n\n" + body
 }
 
 func indexPage(title string, order int, audience, body string) string {
@@ -328,11 +307,11 @@ func TestSyncMakesTheSidebarFromTheFolders(t *testing.T) {
 		t.Errorf("Sync wrote %d docs, want 3", n)
 	}
 	for file, want := range map[string][]string{
-		"en-US/zeta/first.md":  {"title: First\n", "description: First doc\n", "group: Zeta\n", "groupOrder: 1\n", "order: 1\n", "source: docs/zeta/first.md\n"},
-		"en-US/zeta/second.md": {"description: Second doc about things\n", "group: Zeta\n", "order: 2\n"},
+		"en-US/zeta/first.md":  {"title: First\n", "description: 'Read: First doc'\n", "group: Zeta\n", "groupOrder: 1\n", "order: 1\n", "source: docs/zeta/first.md\n"},
+		"en-US/zeta/second.md": {"description: 'Read: Second doc about things: it is second'\n", "group: Zeta\n", "order: 2\n"},
 		"en-US/alpha/x.md":     {"group: Alpha\n", "groupOrder: 2\n", "order: 1\n"},
-		"zh-CN/zeta/first.md":  {"title: 第一篇\n", "description: 第一篇\n", "group: 泽塔\n", "groupOrder: 1\n", "order: 1\n", "source: docs/zeta/first.zh-CN.md\n"},
-		"zh-CN/zeta/second.md": {"description: 第二篇的内容\n", "group: 泽塔\n", "order: 2\n"},
+		"zh-CN/zeta/first.md":  {"title: 第一篇\n", "description: 'Read: 第一篇'\n", "group: 泽塔\n", "groupOrder: 1\n", "order: 1\n", "source: docs/zeta/first.zh-CN.md\n"},
+		"zh-CN/zeta/second.md": {"description: 'Read: 第二篇的内容：它排第二'\n", "group: 泽塔\n", "order: 2\n"},
 		"zh-CN/alpha/x.md":     {"group: 阿尔法\n", "groupOrder: 2\n"},
 	} {
 		b, err := os.ReadFile(filepath.Join(out, filepath.FromSlash(file)))
@@ -454,5 +433,13 @@ func TestFirstDocIsTheTutorial(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestSyncFailsWithoutADescription(t *testing.T) {
+	dir := fakeModule(t)
+	writeTree(t, dir, map[string]string{"docs/zeta/first.zh-CN.md": "---\nsummary: 第一篇\naudience: app\norder: 1\n---\n\n# 第一篇 {#first}\n"})
+	if _, err := Sync(dir, "v0.1.12", t.TempDir()); err == nil || !strings.Contains(err.Error(), "first.zh-CN.md") || !strings.Contains(err.Error(), "description") {
+		t.Errorf("err = %v, want one that says first.zh-CN.md has no description", err)
 	}
 }

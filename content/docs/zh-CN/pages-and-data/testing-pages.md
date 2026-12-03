@@ -1,6 +1,6 @@
 ---
 title: 测试页面
-description: 测试应用的页面
+description: 在 Node 里用 Load 会返回的数据测试页面组件，再用 Playwright 在真实浏览器里对着你的应用测整个页面。
 source: docs/pages-and-data/testing-pages.zh-CN.md
 group: 页面与数据
 groupOrder: 2

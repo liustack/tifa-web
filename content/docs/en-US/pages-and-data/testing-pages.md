@@ -1,6 +1,6 @@
 ---
 title: Testing pages
-description: Test the pages of an app
+description: Test a page component in Node with the data a Load would return, and a whole page in a real browser with Playwright against your app.
 source: docs/pages-and-data/testing-pages.md
 group: Pages and data
 groupOrder: 2

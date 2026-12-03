@@ -1,6 +1,6 @@
 ---
 title: The render memo
-description: The render memo and how it differs from Cache
+description: See how Tifa skips rendering a page whose data has not changed, what makes it render again, and when to turn the memo off.
 source: docs/reference/memo.md
 group: Reference
 groupOrder: 5

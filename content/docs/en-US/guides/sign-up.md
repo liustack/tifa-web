@@ -1,6 +1,6 @@
 ---
 title: Sign up and confirm an e-mail address
-description: Add sign-up and e-mail confirmation to a Tifa app
+description: Let people register and confirm their e-mail address without telling strangers who has an account, with links mail scanners cannot use up.
 source: docs/guides/sign-up.md
 group: Guides
 groupOrder: 3

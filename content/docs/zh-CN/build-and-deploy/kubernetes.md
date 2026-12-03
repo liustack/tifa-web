@@ -1,6 +1,6 @@
 ---
 title: 部署到 Kubernetes
-description: 在 Kubernetes 上运行 Tifa 应用
+description: 在 Kubernetes 上运行应用，配好适合 Tifa 的探针、停止时间、迁移和存储，也先判断你是否真的需要集群。
 source: docs/build-and-deploy/kubernetes.zh-CN.md
 group: 构建与部署
 groupOrder: 4

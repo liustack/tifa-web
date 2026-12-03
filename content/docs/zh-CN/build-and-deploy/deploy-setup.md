@@ -1,6 +1,6 @@
 ---
 title: 配好服务器
-description: 用 tifa deploy setup 配好服务器、Cloudflare 和 GitHub
+description: 在同意之前看清 tifa deploy setup 会在服务器、Cloudflare 和 GitHub 上改什么，并知道该开放哪些端口。
 source: docs/build-and-deploy/deploy-setup.zh-CN.md
 group: 构建与部署
 groupOrder: 4

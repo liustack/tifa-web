@@ -1,6 +1,6 @@
 ---
 title: JSON 规则
-description: Load 和处理函数可以接收和返回的 Go 类型，以及对应的 TypeScript 类型
+description: 选出 Load 和处理函数能接收和返回的 Go 类型，看到每种类型对应的 TypeScript 类型，并修好拒绝它的构建。
 source: docs/reference/json.zh-CN.md
 group: 参考
 groupOrder: 5

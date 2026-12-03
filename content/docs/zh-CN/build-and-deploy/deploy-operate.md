@@ -1,6 +1,6 @@
 ---
 title: 管理已部署的应用
-description: 管理已部署的应用
+description: 设置密钥、看日志、确认在跑哪个版本、是否健康，线上出问题时找到该改的那项设置。
 source: docs/build-and-deploy/deploy-operate.zh-CN.md
 group: 构建与部署
 groupOrder: 4
