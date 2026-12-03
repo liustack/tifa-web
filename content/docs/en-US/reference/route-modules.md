@@ -1,6 +1,6 @@
 ---
 title: Route modules in the browser
-description: How the browser loads the code of each page
+description: See in which order the browser loads a page's code, when the top-level code of a route module runs, and what INEFFECTIVE_DYNAMIC_IMPORT means.
 source: docs/reference/route-modules.md
 group: Reference
 groupOrder: 5

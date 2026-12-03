@@ -1,6 +1,6 @@
 ---
 title: 流式响应
-description: 怎样边生成边发送答复
+description: 向打开的页面推送实时更新，或把语言模型的回复逐字显示出来，并弄清应用重启时还开着的流会怎样。
 source: docs/guides/streaming.zh-CN.md
 group: 做法
 groupOrder: 3

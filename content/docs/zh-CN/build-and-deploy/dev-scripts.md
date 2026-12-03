@@ -1,6 +1,6 @@
 ---
 title: 在脚本或编程 agent 里运行 tifa dev
-description: 在脚本或编程 agent 里运行 tifa dev
+description: 让脚本或编程 agent 在后台运行 tifa dev，并查出一次改动有没有弄坏构建、请求或页面。
 source: docs/build-and-deploy/dev-scripts.zh-CN.md
 group: 构建与部署
 groupOrder: 4

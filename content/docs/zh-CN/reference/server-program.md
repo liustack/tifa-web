@@ -1,6 +1,6 @@
 ---
 title: 生成的程序
-description: 生成的程序
+description: 知道构建出的程序有哪些命令（serve、config、stats 等），从哪里读设置，以及怎样压缩答复。
 source: docs/reference/server-program.zh-CN.md
 group: 参考
 groupOrder: 5

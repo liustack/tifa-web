@@ -1,6 +1,6 @@
 ---
 title: Background work
-description: Do work outside a request in a Tifa app
+description: Move slow work out of the request, keep it through restarts with retries, run tasks on a schedule, and stop cleanly on deploy, with no queue service.
 source: docs/guides/jobs.md
 group: Guides
 groupOrder: 3

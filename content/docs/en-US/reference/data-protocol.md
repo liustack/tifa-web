@@ -1,6 +1,6 @@
 ---
 title: Data protocol
-description: The data protocol between the Go server, the render VM and the browser
+description: Read what Go, the render VM and the browser send each other, so navigation requests and Load results make sense while you debug.
 source: docs/reference/data-protocol.md
 group: Reference
 groupOrder: 5

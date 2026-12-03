@@ -1,6 +1,6 @@
 ---
 title: 方法处理函数
-description: POST 等方法处理函数
+description: 用带类型的输入接收 POST 等写入，包括文件和请求体上限，从页面调用它，并让页面显示写入后的变化。
 source: docs/pages-and-data/handlers.zh-CN.md
 group: 页面与数据
 groupOrder: 2

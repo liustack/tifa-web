@@ -1,6 +1,6 @@
 ---
 title: 生成的文件和应用的配置
-description: tifa build 写到 .tifa/ 里的文件，以及应用需要的 tsconfig.json 和 vite.config.ts
+description: 弄清 .tifa/ 下每个文件的来历、哪些可以依赖，并配好应用需要的 vite.config.ts 和 tsconfig.json。
 source: docs/reference/generated-files.zh-CN.md
 group: 参考
 groupOrder: 5

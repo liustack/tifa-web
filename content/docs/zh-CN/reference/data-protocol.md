@@ -1,6 +1,6 @@
 ---
 title: 数据协议
-description: Go 服务器、渲染虚拟机和浏览器之间的数据协议
+description: 看懂 Go、渲染虚拟机和浏览器之间互相传什么，调试时能读懂导航请求和 Load 的结果。
 source: docs/reference/data-protocol.zh-CN.md
 group: 参考
 groupOrder: 5

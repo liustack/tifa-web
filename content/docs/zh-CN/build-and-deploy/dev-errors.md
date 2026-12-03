@@ -1,6 +1,6 @@
 ---
 title: 找出 tifa dev 报错的原因
-description: 找出 tifa dev 报错的原因
+description: 知道 tifa dev 报错时去哪里找原因：日志、失败的构建、浏览器，还是渲染失败的页面。
 source: docs/build-and-deploy/dev-errors.zh-CN.md
 group: 构建与部署
 groupOrder: 4

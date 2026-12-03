@@ -1,6 +1,6 @@
 ---
 title: 通过 Cloudflare 部署
-description: 用 connect
+description: 通过 Cloudflare Tunnel 部署，服务器不用开放 ssh 端口，并在每次部署后清掉站点的 CDN 缓存。
 source: docs/build-and-deploy/deploy-cloudflare.zh-CN.md
 group: 构建与部署
 groupOrder: 4

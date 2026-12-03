@@ -1,6 +1,6 @@
 ---
 title: Run on a container platform
-description: Run a Tifa app as a container on Fly.io, Railway, Render, Kubernetes or a similar platform
+description: Ship your app as a container on Fly.io, Railway, Render or a similar platform, with the right port, health check, migrations and place for data.
 source: docs/build-and-deploy/containers.md
 group: Build and deploy
 groupOrder: 4

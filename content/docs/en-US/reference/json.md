@@ -1,6 +1,6 @@
 ---
 title: JSON rules
-description: Go types Load and handlers may take and return, and their TypeScript types
+description: Pick Go types that Load and handlers may take and return, see the TypeScript type each one becomes, and fix a build that rejects one.
 source: docs/reference/json.md
 group: Reference
 groupOrder: 5

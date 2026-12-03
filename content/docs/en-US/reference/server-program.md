@@ -1,6 +1,6 @@
 ---
 title: The generated program
-description: The generated program
+description: Know which commands your built program has, such as serve, config and stats, where it reads its settings and how it compresses answers.
 source: docs/reference/server-program.md
 group: Reference
 groupOrder: 5

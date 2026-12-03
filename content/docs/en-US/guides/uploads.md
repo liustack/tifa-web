@@ -1,6 +1,6 @@
 ---
 title: Uploads
-description: Let visitors upload a file
+description: Let visitors upload pictures or attachments, turn away files that are too large or of the wrong kind, and store and serve the rest.
 source: docs/guides/uploads.md
 group: Guides
 groupOrder: 3

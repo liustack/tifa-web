@@ -1,6 +1,6 @@
 ---
 title: Loading data
-description: Load in route.go, page.tsx data, route.gen, tifa.HTML, how Load may use Ctx and what c.Request() holds there
+description: Get data from Go into a page with its types intact, from Load in route.go to page.tsx, and fix a build error about how Load uses Ctx.
 source: docs/pages-and-data/loading-data.md
 group: Pages and data
 groupOrder: 2

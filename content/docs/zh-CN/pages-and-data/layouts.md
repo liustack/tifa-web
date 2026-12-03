@@ -1,6 +1,6 @@
 ---
 title: 布局
-description: layout.tsx 和 Layout、嵌套、tifa.Use、检查访问权限、面包屑和当前位置、layout_.tsx、代替路由分组的写法
+description: 用共享的框架和数据包住一组页面，挡住未登录的访客，显示面包屑，并让网站的某一部分有自己的框架。
 source: docs/pages-and-data/layouts.zh-CN.md
 group: 页面与数据
 groupOrder: 2
@@ -98,7 +98,7 @@ export default function Layout() {
 
 ## 不带上层布局的布局 {#a-layout-without-the-layouts-above}
 
-把组件文件命名为 `layout_.tsx` 而不是 `layout.tsx`，这个文件夹的布局就会显示它的页面，而不带它上面的任何布局，根布局也包括在内。只有框架写出的文档外壳留在它们周围。[examples/shop](https://github.com/liustack/tifa/blob/v0.12.2/examples/shop) 的店面就是这样工作的：它自己画页眉和页脚，根布局给其他页面画的工作台，它一点也没有。
+把组件文件命名为 `layout_.tsx` 而不是 `layout.tsx`，这个文件夹的布局就会显示它的页面，而不带它上面的任何布局，根布局也包括在内。只有框架写出的文档外壳留在它们周围。[examples/shop](https://github.com/liustack/tifa/blob/v0.12.3/examples/shop) 的店面就是这样工作的：它自己画页眉和页脚，根布局给其他页面画的工作台，它一点也没有。
 
 ```text
 app/

@@ -1,6 +1,6 @@
 ---
 title: 标题和 meta 标签
-description: 页面的标题、meta 标签、documentHead 和 htmlAttributes
+description: 让每个页面（包括 404 和错误页）在服务端 HTML 里有自己的标题和 meta 标签，搜索引擎和分享卡片才读得到。
 source: docs/pages-and-data/head.zh-CN.md
 group: 页面与数据
 groupOrder: 2

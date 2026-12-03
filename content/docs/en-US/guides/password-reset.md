@@ -1,6 +1,6 @@
 ---
 title: Reset a password
-description: Reset a forgotten password in a Tifa app
+description: Let people who forgot their password set a new one from a mailed link, sign them out everywhere else, and keep the form from flooding inboxes.
 source: docs/guides/password-reset.md
 group: Guides
 groupOrder: 3

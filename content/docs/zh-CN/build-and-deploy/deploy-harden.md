@@ -1,6 +1,6 @@
 ---
 title: 加固服务器
-description: 用 tifa deploy harden 加固服务器
+description: 给新 VPS 关掉 ssh 密码登录、开启防火墙、自动装安全更新，不会把自己锁在门外，随时可以撤销。
 source: docs/build-and-deploy/deploy-harden.zh-CN.md
 group: 构建与部署
 groupOrder: 4

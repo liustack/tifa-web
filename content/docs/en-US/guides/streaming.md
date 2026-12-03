@@ -1,6 +1,6 @@
 ---
 title: Streaming
-description: Send an answer while it is being made
+description: Push live updates to open pages or show a language model's reply word by word, and know what happens to open streams when the app restarts.
 source: docs/guides/streaming.md
 group: Guides
 groupOrder: 3

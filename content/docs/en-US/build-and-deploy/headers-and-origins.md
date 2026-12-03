@@ -1,6 +1,6 @@
 ---
 title: Headers and cross-site writes
-description: Set security headers, a Content-Security-Policy and allow cross-site writes
+description: Fix a 403 cross-origin request detected, let another site frame a page, or turn on a Content-Security-Policy without blocking your own scripts.
 source: docs/build-and-deploy/headers-and-origins.md
 group: Build and deploy
 groupOrder: 4

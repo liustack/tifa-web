@@ -1,6 +1,6 @@
 ---
 title: Values from the environment
-description: How an environment value reaches a page
+description: Get a value that differs per environment, such as an API URL or a public key, into a page on purpose, while secrets stay on the server.
 source: docs/guides/environment.md
 group: Guides
 groupOrder: 3

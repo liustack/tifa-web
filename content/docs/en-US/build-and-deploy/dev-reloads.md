@@ -1,6 +1,6 @@
 ---
 title: What each change triggers
-description: What tifa dev does after each kind of file change
+description: Changed code but the page did not update? See what each kind of file change rebuilds in tifa dev and what happens to the pages you have open.
 source: docs/build-and-deploy/dev-reloads.md
 group: Build and deploy
 groupOrder: 4

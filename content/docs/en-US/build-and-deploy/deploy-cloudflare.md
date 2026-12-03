@@ -1,6 +1,6 @@
 ---
 title: Deploy through Cloudflare
-description: Deploy through a Cloudflare Tunnel with connect
+description: Deploy through a Cloudflare Tunnel so your server needs no open ssh port, and clear the CDN cache of your site after each deploy.
 source: docs/build-and-deploy/deploy-cloudflare.md
 group: Build and deploy
 groupOrder: 4

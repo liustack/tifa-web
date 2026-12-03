@@ -1,6 +1,6 @@
 ---
 title: 观察运行中的应用
-description: 用 tifa.Stats() 观察运行中的应用
+description: 从运行数字判断机器是否需要更多 CPU、内存或更大的渲染记忆，并把它们连同你自己的统计交给 Prometheus。
 source: docs/build-and-deploy/monitoring.zh-CN.md
 group: 构建与部署
 groupOrder: 4

@@ -1,6 +1,6 @@
 ---
 title: Run a deployed app
-description: 'Run a deployed app: tifa deploy env, secrets without a terminal, logs, status and its checks, stats, run, remove, and where an app keeps its files on the server'
+description: Set secrets, read logs, check which release runs and whether it is healthy, and find the setting to change when the live site misbehaves.
 source: docs/build-and-deploy/deploy-operate.md
 group: Build and deploy
 groupOrder: 4

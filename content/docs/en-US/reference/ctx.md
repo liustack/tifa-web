@@ -1,6 +1,6 @@
 ---
 title: Ctx
-description: The methods of *tifa.Ctx
+description: Look up what each method of *tifa.Ctx does, from path parameters and query values to cookies, headers and JSON answers.
 source: docs/reference/ctx.md
 group: Reference
 groupOrder: 5

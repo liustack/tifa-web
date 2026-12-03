@@ -1,6 +1,6 @@
 ---
 title: Run tifa dev from a script or a coding agent
-description: Run tifa dev from a script or a coding agent
+description: Let a script or coding agent run tifa dev in the background and find out whether a change broke the build, a request or a page.
 source: docs/build-and-deploy/dev-scripts.md
 group: Build and deploy
 groupOrder: 4

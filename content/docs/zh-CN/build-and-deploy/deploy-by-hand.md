@@ -1,6 +1,6 @@
 ---
 title: 手动部署
-description: 不用 tifa deploy 部署
+description: 用你自己的 systemd 服务或容器运行程序，部署时不拒绝连接、不让访客掉登录，页面也不会缺脚本。
 source: docs/build-and-deploy/deploy-by-hand.zh-CN.md
 group: 构建与部署
 groupOrder: 4

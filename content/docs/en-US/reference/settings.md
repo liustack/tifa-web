@@ -1,6 +1,6 @@
 ---
 title: Settings
-description: Every setting of a Tifa app
+description: Find any setting of a Tifa app in one table, with its default, flag and environment variable, and what changing it does.
 source: docs/reference/settings.md
 group: Reference
 groupOrder: 5

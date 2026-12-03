@@ -1,6 +1,6 @@
 ---
 title: HTTPS
-description: Serve HTTPS from the program itself
+description: Serve HTTPS straight from the program, with free automatic certificates or your own, when no proxy or CDN sits in front of it.
 source: docs/build-and-deploy/https.md
 group: Build and deploy
 groupOrder: 4

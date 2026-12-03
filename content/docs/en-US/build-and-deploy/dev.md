@@ -1,6 +1,6 @@
 ---
 title: tifa dev
-description: 'Run tifa dev: what it starts, how Vite fits in, the port, the files it writes, big apps and Windows'
+description: Run your app locally with tifa dev, know what it starts and which files it writes, and keep it working on Windows and in large apps.
 source: docs/build-and-deploy/dev.md
 group: Build and deploy
 groupOrder: 4

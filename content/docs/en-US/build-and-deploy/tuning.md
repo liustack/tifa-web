@@ -1,6 +1,6 @@
 ---
 title: Tune rendering and long requests
-description: Tune the render queue, long requests and the VM stack
+description: Keep uploads and streams from being cut off after 10 seconds, decide what visitors see when renders pile up, and render pages that nest very deep.
 source: docs/build-and-deploy/tuning.md
 group: Build and deploy
 groupOrder: 4

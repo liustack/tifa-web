@@ -1,6 +1,6 @@
 ---
 title: 后台任务
-description: 在 Tifa 应用里做请求之外的工作
+description: 把慢活挪出请求，重启后接着做、失败自动重试，按时间表运行任务，部署时干净停下，不用另跑队列服务。
 source: docs/guides/jobs.zh-CN.md
 group: 做法
 groupOrder: 3

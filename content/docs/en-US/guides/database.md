@@ -1,6 +1,6 @@
 ---
 title: Keeping data in SQLite
-description: Keep data with SQLite
+description: Keep your data in SQLite with migrations you can roll back, handle database is locked, and back it up to R2 or S3, or use Postgres.
 source: docs/guides/database.md
 group: Guides
 groupOrder: 3

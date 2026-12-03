@@ -1,6 +1,6 @@
 ---
 title: Find out why tifa dev shows an error
-description: Find out why tifa dev shows an error
+description: 'Know where to look when tifa dev shows an error: its log, the failed build, the browser, or a page that will not render.'
 source: docs/build-and-deploy/dev-errors.md
 group: Build and deploy
 groupOrder: 4

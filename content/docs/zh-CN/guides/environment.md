@@ -1,6 +1,6 @@
 ---
 title: 来自环境的值
-description: 环境里的值怎样到达页面
+description: 把每个环境不同的值（比如 API 地址或公钥）有意识地送进页面，同时让密钥留在服务器上。
 source: docs/guides/environment.zh-CN.md
 group: 做法
 groupOrder: 3

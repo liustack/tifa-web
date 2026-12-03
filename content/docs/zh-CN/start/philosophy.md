@@ -1,6 +1,6 @@
 ---
 title: 设计理念
-description: Tifa 为什么是这样
+description: 弄懂每个 Tifa 应用背后的几条想法，自己就能判断代码该放哪里，也明白为什么没有路由分组和 server functions。
 source: docs/start/philosophy.zh-CN.md
 group: 开始
 groupOrder: 1

@@ -1,6 +1,6 @@
 ---
 title: Deploy by hand
-description: Deploy without tifa deploy
+description: Run the program under your own systemd unit or container, and deploy without refused connections, signed-out visitors or pages missing scripts.
 source: docs/build-and-deploy/deploy-by-hand.md
 group: Build and deploy
 groupOrder: 4

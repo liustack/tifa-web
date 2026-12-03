@@ -1,6 +1,6 @@
 ---
 title: Commands of the app
-description: Add commands to the program of an app with OnCommand in app/hooks.go, such as seeding sample data or making a user an admin, and run them on your machine, in...
+description: Turn one-off jobs such as seeding sample data or making a user an admin into commands of your program, and run them locally, in tests or on the server.
 source: docs/guides/commands.md
 group: Guides
 groupOrder: 3

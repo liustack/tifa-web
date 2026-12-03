@@ -1,6 +1,6 @@
 ---
 title: Harden the server
-description: Make a server harder to get into with tifa deploy harden
+description: Turn off ssh passwords, add a firewall and get security updates on a new VPS without locking yourself out, and undo it any time.
 source: docs/build-and-deploy/deploy-harden.md
 group: Build and deploy
 groupOrder: 4

@@ -1,6 +1,6 @@
 ---
 title: Put a load balancer, a CDN or nginx in front
-description: Put a load balancer, a CDN, your own Cloudflare, a reverse proxy or the optional nginx of Tifa in front of a Tifa app
+description: Run your app behind your provider's load balancer, a CDN, your own Cloudflare or nginx, with the right settings and no surprise cross-site 403s.
 source: docs/build-and-deploy/deploy-proxy.md
 group: Build and deploy
 groupOrder: 4

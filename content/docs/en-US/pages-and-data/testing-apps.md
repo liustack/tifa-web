@@ -1,6 +1,6 @@
 ---
 title: Testing
-description: Test an app with go test
+description: Test a Load, a handler or a whole sign-in with its redirect using plain go test, with no server to start by hand.
 source: docs/pages-and-data/testing-apps.md
 group: Pages and data
 groupOrder: 2

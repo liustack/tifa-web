@@ -1,6 +1,6 @@
 ---
 title: Deploy to Kubernetes
-description: Run a Tifa app on Kubernetes
+description: Run your app on Kubernetes with probes, a stop time, migrations and storage that suit Tifa, and decide whether you need a cluster at all.
 source: docs/build-and-deploy/kubernetes.md
 group: Build and deploy
 groupOrder: 4

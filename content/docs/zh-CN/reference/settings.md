@@ -1,6 +1,6 @@
 ---
 title: 设置项
-description: Tifa 应用的每一项设置
+description: 在一张表里查到 Tifa 应用的任何设置，包括默认值、参数、环境变量，以及改了它会怎样。
 source: docs/reference/settings.zh-CN.md
 group: 参考
 groupOrder: 5

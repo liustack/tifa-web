@@ -1,6 +1,6 @@
 ---
 title: Create an app
-description: Create an app with tifa new
+description: Start from a small working app with tifa new, know what each file it wrote is for, and type tifa dev instead of go tool tifa dev.
 source: docs/build-and-deploy/create-app.md
 group: Build and deploy
 groupOrder: 4

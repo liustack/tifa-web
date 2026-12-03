@@ -1,6 +1,6 @@
 ---
 title: Hooks
-description: 怎样在 app/hooks.go 和 app/setup.ts 里设置整个应用
+description: 在程序启动时打开数据库、停止时干净地关闭，并给整个应用一个统一的地方做请求检查、错误上报和中间件。
 source: docs/pages-and-data/hooks.zh-CN.md
 group: 页面与数据
 groupOrder: 2

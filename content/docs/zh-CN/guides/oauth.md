@@ -1,6 +1,6 @@
 ---
 title: 用 Google 或 GitHub 登录
-description: 在 Tifa 应用里用 golang.org/x/oauth2 做 Google 或 GitHub 登录
+description: 加上用 Google 或 GitHub 登录，决定什么时候可以关联已有账号，并在不连服务商的情况下测试回调。
 source: docs/guides/oauth.zh-CN.md
 group: 做法
 groupOrder: 3

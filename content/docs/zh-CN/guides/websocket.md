@@ -1,6 +1,6 @@
 ---
 title: WebSocket
-description: 用 github.com/coder/websocket 给 Tifa 应用加一个 WebSocket 端点
+description: 为聊天或实时页面加一个 WebSocket，弄清前面的 nginx 和 Cloudflare 会怎样影响它，部署时也能按时停下。
 source: docs/guides/websocket.zh-CN.md
 group: 做法
 groupOrder: 3

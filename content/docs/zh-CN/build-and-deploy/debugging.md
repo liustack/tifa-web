@@ -1,6 +1,6 @@
 ---
 title: 调试
-description: 在 tifa dev 下调试应用
+description: 在 tifa dev 运行时用 Delve 单步调试 Go 代码，在浏览器里调试 React，并看到组件在服务端渲染时做了什么。
 source: docs/build-and-deploy/debugging.zh-CN.md
 group: 构建与部署
 groupOrder: 4

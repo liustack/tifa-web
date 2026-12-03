@@ -1,6 +1,6 @@
 ---
 title: 安全
-description: Tifa 默认替你防住了什么（跨站写入、会话 cookie、上限、响应头），以及你必须自己做的事
+description: 上线之前，看清 Tifa 已经替你挡住了哪些攻击，再逐项做完剩下要你自己负责的事。
 source: docs/guides/security.zh-CN.md
 group: 做法
 groupOrder: 3

@@ -1,6 +1,6 @@
 ---
 title: 渲染记忆 memo
-description: 渲染记忆是什么，以及它和 Cache 有什么不同
+description: 了解 Tifa 怎样在数据没变时跳过渲染、什么情况会重新渲染，以及什么时候该关掉渲染记忆。
 source: docs/reference/memo.zh-CN.md
 group: 参考
 groupOrder: 5

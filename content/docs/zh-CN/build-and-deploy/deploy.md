@@ -1,6 +1,6 @@
 ---
 title: 用 tifa deploy 部署
-description: 把 Tifa 应用放到服务器上
+description: 用 tifa deploy 把应用放到自己的 Linux 服务器上，重启不拒绝请求，新版本没通过检查时自动退回上一版。
 source: docs/build-and-deploy/deploy.zh-CN.md
 group: 构建与部署
 groupOrder: 4

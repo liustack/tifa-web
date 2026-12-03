@@ -1,6 +1,6 @@
 ---
 title: Method handlers
-description: POST and other method handlers
+description: Take a POST or another write with typed input, files and a body limit, call it from a page, and have the page show what the write changed.
 source: docs/pages-and-data/handlers.md
 group: Pages and data
 groupOrder: 2

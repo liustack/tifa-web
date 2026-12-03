@@ -1,6 +1,6 @@
 ---
 title: Links and navigation
-description: Link, navigate, useSearch and typed query parameters
+description: Let Link, navigate and useSearch type-check the query parameters a page reads, and see why going back shows cached data first.
 source: docs/pages-and-data/navigation.md
 group: Pages and data
 groupOrder: 2

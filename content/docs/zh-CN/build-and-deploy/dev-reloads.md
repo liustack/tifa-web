@@ -1,6 +1,6 @@
 ---
 title: 每种改动会触发什么
-description: tifa dev 在每一种文件改动之后做什么
+description: 改了代码页面却没变？看 tifa dev 对每种文件改动会重建什么，已经打开的页面又会怎样。
 source: docs/build-and-deploy/dev-reloads.zh-CN.md
 group: 构建与部署
 groupOrder: 4

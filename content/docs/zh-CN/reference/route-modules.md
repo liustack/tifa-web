@@ -1,6 +1,6 @@
 ---
 title: 浏览器里的路由模块
-description: 浏览器怎样加载每个页面的代码
+description: 看清浏览器按什么顺序加载页面代码，路由模块顶层的代码何时运行，以及 INEFFECTIVE_DYNAMIC_IMPORT 是什么意思。
 source: docs/reference/route-modules.zh-CN.md
 group: 参考
 groupOrder: 5

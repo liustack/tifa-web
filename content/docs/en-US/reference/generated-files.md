@@ -1,6 +1,6 @@
 ---
 title: Generated files and app setup
-description: The files tifa build writes to .tifa/, and the tsconfig.json and vite.config.ts an app needs
+description: Tell where each file under .tifa/ comes from and which ones you may rely on, and set up the vite.config.ts and tsconfig.json an app needs.
 source: docs/reference/generated-files.md
 group: Reference
 groupOrder: 5

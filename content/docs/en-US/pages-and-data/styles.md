@@ -1,6 +1,6 @@
 ---
 title: Styles
-description: Add CSS, Tailwind, shadcn/ui or another UI library
+description: Style the app with plain CSS, Tailwind, shadcn/ui or another UI library, so pages arrive styled from the server and their fonts and images load.
 source: docs/pages-and-data/styles.md
 group: Pages and data
 groupOrder: 2

@@ -1,6 +1,6 @@
 ---
 title: Run an app on several servers
-description: Run one app on several servers behind your load balancer
+description: Keep your site up when one server goes down by running the app on several, deploy one server at a time, and know what the app must share.
 source: docs/build-and-deploy/deploy-several-servers.md
 group: Build and deploy
 groupOrder: 4

@@ -1,6 +1,6 @@
 ---
 title: A message after a redirect
-description: Show a message once after a redirect ("Item saved") in a Tifa app
+description: Show a message such as "Item saved" exactly once after a redirect, also on pages a CDN keeps and after a client-side navigation.
 source: docs/guides/flash-messages.md
 group: Guides
 groupOrder: 3

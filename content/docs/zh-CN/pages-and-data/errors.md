@@ -1,6 +1,6 @@
 ---
 title: 错误和 404
-description: 你返回的错误会变成什么，谁能看到它的文字，404 和 ErrorBoundary
+description: 放心返回任何错误而不把细节漏给访客，需要时给他们一句看得懂的话，并让 404 和错误显示在该出现的位置。
 source: docs/pages-and-data/errors.zh-CN.md
 group: 页面与数据
 groupOrder: 2

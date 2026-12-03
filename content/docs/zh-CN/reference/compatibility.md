@@ -1,6 +1,6 @@
 ---
 title: 兼容性
-description: Tifa v0.1 对应用保持稳定的东西，以及哪些可能变
+description: 升级前先看清 Tifa 哪些部分只在 minor 版本里改变并附升级说明，哪些名字在任何版本里都可能变。
 source: docs/reference/compatibility.zh-CN.md
 group: 参考
 groupOrder: 5

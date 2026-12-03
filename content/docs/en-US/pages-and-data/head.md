@@ -1,6 +1,6 @@
 ---
 title: Title and meta tags
-description: Title, meta tags, documentHead and htmlAttributes of a page
+description: Give every page, 404 and error pages included, its own title and meta tags in the server HTML, where search engines and share cards read them.
 source: docs/pages-and-data/head.md
 group: Pages and data
 groupOrder: 2

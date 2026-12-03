@@ -1,6 +1,6 @@
 ---
 title: Sign in and sign out
-description: Sign users in and out with Tifa sessions
+description: Add e-mail and password sign-in, keep private pages from signed-out visitors, and send people back to the page they asked for once signed in.
 source: docs/guides/sign-in.md
 group: Guides
 groupOrder: 3

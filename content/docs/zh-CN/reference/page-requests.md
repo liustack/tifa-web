@@ -1,6 +1,6 @@
 ---
 title: 页面请求
-description: 构建出的程序怎样回答页面请求
+description: 一步步跟着页面请求走过构建出的程序，从而解释得了 304、渲染结果、错误和会话 cookie。
 source: docs/reference/page-requests.zh-CN.md
 group: 参考
 groupOrder: 5

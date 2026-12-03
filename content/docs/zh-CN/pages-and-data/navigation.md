@@ -1,6 +1,6 @@
 ---
 title: 链接和导航
-description: Link、navigate、useSearch 和带类型的查询参数
+description: 让 Link、navigate 和 useSearch 检查页面所读查询参数的类型，也明白为什么返回上一页会先显示缓存的数据。
 source: docs/pages-and-data/navigation.zh-CN.md
 group: 页面与数据
 groupOrder: 2

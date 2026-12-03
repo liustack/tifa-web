@@ -1,6 +1,6 @@
 ---
 title: 加载数据
-description: route.go 里的 Load、page.tsx 里的数据、route.gen、tifa.HTML、Load 怎样使用 Ctx，以及那里的 c.Request...
+description: 把数据从 route.go 的 Load 带着类型送进 page.tsx，并修好关于 Load 怎样使用 Ctx 的构建错误。
 source: docs/pages-and-data/loading-data.zh-CN.md
 group: 页面与数据
 groupOrder: 2

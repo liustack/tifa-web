@@ -1,6 +1,6 @@
 ---
 title: 重定向之后的一条消息
-description: 在 Tifa 应用里重定向之后只显示一次的消息（「已保存」）
+description: 重定向之后把「已保存」这类消息只显示一次，CDN 保存的页面和客户端导航之后也一样。
 source: docs/guides/flash-messages.zh-CN.md
 group: 做法
 groupOrder: 3

@@ -1,6 +1,6 @@
 ---
 title: Deploy with tifa deploy
-description: Put a Tifa app on a server
+description: Put your app on your own Linux server with tifa deploy, restart it without refusing requests, and roll back on its own when a release fails its check.
 source: docs/build-and-deploy/deploy.md
 group: Build and deploy
 groupOrder: 4

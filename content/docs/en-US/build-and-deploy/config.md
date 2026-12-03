@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Where the settings of an app come from
+description: Know which of tifa.yaml, flags, the environment and .env wins, add options of your own, and fix a program that will not start over a config error.
 source: docs/build-and-deploy/config.md
 group: Build and deploy
 groupOrder: 4

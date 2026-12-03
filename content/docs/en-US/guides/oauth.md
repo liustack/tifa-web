@@ -1,6 +1,6 @@
 ---
 title: Sign in with Google or GitHub
-description: Sign in with Google or GitHub in a Tifa app with golang.org/x/oauth2
+description: Add sign-in with Google or GitHub, decide when it may join an account that already exists, and test the callback without the provider.
 source: docs/guides/oauth.md
 group: Guides
 groupOrder: 3

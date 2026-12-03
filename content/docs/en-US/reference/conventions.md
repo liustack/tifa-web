@@ -1,6 +1,6 @@
 ---
 title: Conventions
-description: Every convention of a Tifa app on one page
+description: Look up any file, folder or name Tifa reads on one page, and find out why the build refuses one or seems to ignore a name you wrote.
 source: docs/reference/conventions.md
 group: Reference
 groupOrder: 5

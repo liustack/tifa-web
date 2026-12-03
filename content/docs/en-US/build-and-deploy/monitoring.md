@@ -1,6 +1,6 @@
 ---
 title: Watching a running app
-description: Watch a running app with tifa.Stats()
+description: Tell from the numbers whether your machine needs more CPU, more memory or a larger render memo, and feed them to Prometheus with stats of your own.
 source: docs/build-and-deploy/monitoring.md
 group: Build and deploy
 groupOrder: 4

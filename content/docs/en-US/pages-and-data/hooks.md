@@ -1,6 +1,6 @@
 ---
 title: Hooks
-description: Set up the whole app in app/hooks.go and app/setup.ts
+description: Open the database at start and close it cleanly on stop, and give the whole app one place for request checks, error reports and middleware.
 source: docs/pages-and-data/hooks.md
 group: Pages and data
 groupOrder: 2

@@ -1,6 +1,6 @@
 ---
 title: 响应头和跨站写入
-description: 设置安全头和 Content-Security-Policy，并允许跨站写入
+description: 修好报 cross-origin request detected 的 403，允许别的网站嵌入页面，开启 CSP 又不挡住自己的脚本。
 source: docs/build-and-deploy/headers-and-origins.zh-CN.md
 group: 构建与部署
 groupOrder: 4

@@ -1,6 +1,6 @@
 ---
 title: WebSocket
-description: Add a WebSocket endpoint to a Tifa app with github.com/coder/websocket
+description: Add a WebSocket for chat or live pages, know what nginx and Cloudflare in front of it do to it, and let a deploy stop it on time.
 source: docs/guides/websocket.md
 group: Guides
 groupOrder: 3
