@@ -9,8 +9,8 @@ github.com/klauspost/compress v1.20.3 h1:zWNoFqq/lSuYQRim3dUXlXeA0IqwuZGicdG5ZTf
 github.com/klauspost/compress v1.20.3/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/liustack/beastjs v0.35.0 h1:uoD0hXQsN0abhwCVXiLN42ZHwlx3KZHUZnFudzKXNi8=
 github.com/liustack/beastjs v0.35.0/go.mod h1:UUPBm0f2zGsVKeE7lEatpolCMckHyVGtIQcgbLoNE+8=
-github.com/liustack/tifa v0.12.5 h1:cL7w6oyq/e1gqH9zKsouO+PS11nFW/pwYQDXFsr/FkM=
-github.com/liustack/tifa v0.12.5/go.mod h1:isvlPmHhzgSAXG9i1AbOpEzh4kyDxTtO4bCsVyyS3BA=
+github.com/liustack/tifa v0.12.6 h1:jhYHIB/7cHpg3hX75wglwkijXFXy4k1YRsc5FZpZI7A=
+github.com/liustack/tifa v0.12.6/go.mod h1:isvlPmHhzgSAXG9i1AbOpEzh4kyDxTtO4bCsVyyS3BA=
 github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=
 github.com/spf13/cobra v1.10.2 h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=
 github.com/spf13/cobra v1.10.2/go.mod h1:7C1pvHqHw5A4vrJfjNwvOdzYu0Gml16OCs2GRiTUUS4=
