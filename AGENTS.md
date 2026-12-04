@@ -1,7 +1,7 @@
 # Notes for coding agents
 
 <!-- tifa:begin -->
-<!-- Written by Tifa v0.12.6 with go tool tifa agents. After an upgrade run it again: it refreshes the text between these markers and leaves the rest of this file alone. Put your own notes outside it. -->
+<!-- Written by Tifa v0.12.7 with go tool tifa agents. After an upgrade run it again: it refreshes the text between these markers and leaves the rest of this file alone. Put your own notes outside it. -->
 
 This is a [Tifa](https://github.com/liustack/tifa) app. Go routes requests, loads data and runs the hooks. React pages render to HTML inside the Go process (beastjs, no Node at run time), and TanStack Router takes over in the browser. The build bundles the front end with Vite on Node into one executable that needs no Node.
 
@@ -58,17 +58,15 @@ Never edit `.tifa/`. It is generated.
 
 ## Tests
 
-- Domain code: plain Go tests next to it. `useTestDB(t)` gives a test a fresh database by replacing `tifaweb.DB`, so these tests do not run in parallel.
+- Domain code: plain Go tests next to it.
 - Route code: `tifatest.NewCtx(t, httptest.NewRequest(...))` gives a `*tifa.Ctx`. Set path parameters with `r.SetPathValue`, run `Load` through `tifa.Use(c, Load)`, call handlers directly and test `Validate` on its own.
-- Whole requests: `tifatest.Start(t, tifaapp.App)`, from a test in a package of its own (`package app_test`) that imports `github.com/liustack/tifa-web/.tifa/tifaapp`. The app runs in an empty `t.TempDir()`, so `app.db` is new. Do not call `t.Parallel`. Pages answer their data as JSON there. `tifatest.StartPages` renders them, after `go tool tifa build`.
+- Whole requests: `tifatest.Start(t, tifaapp.App)`, from a test in a package of its own (`package app_test`) that imports `github.com/liustack/tifa-web/.tifa/tifaapp`. The app runs in an empty `t.TempDir()`. Do not call `t.Parallel`. Pages answer their data as JSON there. `tifatest.StartPages` renders them, after `go tool tifa build`.
 - See `docs/pages-and-data/testing-apps.md`.
 
 ## Settings and data
 
-- `tifa.yaml` lists every setting at its default, and `options.go` holds the options of the app. See `docs/build-and-deploy/config.md`.
+- `tifa.yaml` lists every setting at its default. See `docs/build-and-deploy/config.md`.
 - `deploy.front` is `cloudflare` in `tifa.yaml` (needs a `site.url` domain). Others: `deploy.md`.
-- `db.go` opens SQLite with `sqlite.Open`: WAL and `BEGIN IMMEDIATE` come from the driver, so a transaction never fails with `database is locked`. Start one that only reads with `sql.TxOptions{ReadOnly: true}`. See `docs/guides/database.md`.
-- The option `db.backup` (`DB_BACKUP`) copies every commit to S3 or R2 and restores a missing database at start. See "Back it up" in `docs/guides/database.md`.
 - Under `tifa dev`, a page that fails answers with the whole error: `curl -i` the page, or run `go tool tifa errors`.
 
 ## Docs

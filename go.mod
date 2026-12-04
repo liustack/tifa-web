@@ -3,7 +3,7 @@ module github.com/liustack/tifa-web
 go 1.27.0
 
 require (
-	github.com/liustack/tifa v0.12.6
+	github.com/liustack/tifa v0.12.7
 	go.yaml.in/yaml/v3 v3.0.4
 )
 

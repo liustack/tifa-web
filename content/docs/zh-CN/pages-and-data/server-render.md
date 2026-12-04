@@ -90,7 +90,7 @@ export default function StatsPage() {
 - `.client.tsx` 文件 import 的任何东西，都不会进入 SSR 包。在浏览器里，它是一个单独的 chunk，在组件第一次渲染时才获取（获取从那次渲染开始，不等水合结束），即使页面本身属于入口脚本（根布局就是）也一样。
 - 第一次时，组件会比页面的其余部分晚一会儿才出现，因为它的代码要先到。模块会被保留，所以之后再挂载（离开这个页面再回来）会立刻显示组件，没有占位元素，也不会再获取一次。如果获取失败，组件会抛出错误，最近的 `ErrorBoundary` 会显示出来。之后再挂载会重新获取。
 
-这样把只在浏览器里用的库挡在 SSR 包之外，让示例商店的 SSR 包小了三分之一，统计页的渲染快了 21%。完整的数字见 [优化](https://github.com/liustack/tifa/blob/v0.12.6/docs/studies/optimizations.md#build)。
+这样把只在浏览器里用的库挡在 SSR 包之外，让示例商店的 SSR 包小了三分之一，统计页的渲染快了 21%。完整的数字见 [优化](https://github.com/liustack/tifa/blob/v0.12.7/docs/studies/optimizations.md#build)。
 
 ## 服务端渲染里的 Intl {#intl-in-server-rendering}
 
