@@ -1,4 +1,4 @@
-<!-- Written by Tifa v0.12.7 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.12.8 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Build, configure and deploy
 
 Contents: `tifa dev`, `tifa build`, go.mod and package setup, settings, search engines and language models, `tifa deploy`, building for Linux, running the program, a Dockerfile and Kubernetes manifests, HTTPS, running behind a CDN or proxy, sizing, license notices.
