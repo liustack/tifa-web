@@ -10,7 +10,7 @@ order: 8
 
 你希望别人能在搜索结果里，以及在 ChatGPT、Claude 这类工具的回答里找到你的站点。做完之后，搜索引擎会拿到一份 sitemap，里面有每个公开页面、它的日期和它其他语言的版本，语言模型会拿到一份简短的站点索引，以及你的文章的 Markdown 文本。
 
-这一切来自一个设置和一个函数。下面的代码来自 [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.12.8/test/apps/i18n) 和 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.8/examples/shop/app/sitemap.go)。
+这一切来自一个设置和一个函数。下面的代码来自 [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.12.9/test/apps/i18n) 和 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.9/examples/shop/app/sitemap.go)。
 
 ## 打开它 {#turn-it-on}
 
@@ -39,6 +39,15 @@ site:
 带 canonical URL 的页面还会得到 `<meta property="og:url">`，URL 相同，这样被分享的链接指向的是去掉了跟踪参数的页面。路由的 `head` 或根布局的 `documentHead` 里的 `og:url` 优先，页面上只留那一个。页面自己写了 canonical 时，`og:url` 重复那个 URL。
 
 没有 `site.url`，这一切都不会发生：没有 canonical 链接，没有 sitemap，也没有 `robots.txt`。`public/` 里的文件，或应用在这些路径上的路由，优先于 Tifa 的，所以已经有自己 sitemap 的应用会保留它。
+
+Go 写出完整链接时，比如 RSS 订阅的 `<link>`，要用同一个地址。`tifa.SiteURL()` 返回不带末尾斜杠的 `site.url`，没设置时返回 `""`，所以应用里不用再留第二份：
+
+```go
+// app/feed.go
+var blogLink = tifa.SiteURL() + "/blog" // https://shop.example.com/blog
+```
+
+包级的 `var` 也可以调用它。在 `tifa build`、`tifa dev`、`go test` 和 `go run` 下它给出同样的值。两个 Tifa 命令把它构建进程序，另外两个则读取模块的 `tifa.yaml`。`site.url` 只从 `tifa.yaml` 读取，所以程序在运行时没有别的值。
 
 所有页面路径都固定的站点，比如 `/`、`/about` 和 `/pricing`，不需要再做别的。它的 sitemap 是完整的。
 
@@ -275,7 +284,7 @@ sitemap、`llms` 文件和 Markdown 版本和其他请求一样：`OnRequest` �
 
 ## 测试它 {#test-it}
 
-`tifatest.Start` 运行整个应用，包括 `OnStart`，所以测试可以像搜索引擎那样读 sitemap（取自 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.8/examples/shop/app/sitemap_test.go)）：
+`tifatest.Start` 运行整个应用，包括 `OnStart`，所以测试可以像搜索引擎那样读 sitemap（取自 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.9/examples/shop/app/sitemap_test.go)）：
 
 ```go
 func TestSitemapListsTheStorefront(t *testing.T) {

@@ -8,7 +8,7 @@ order: 4
 ---
 
 
-这一页说明应用里每个文件该放在哪里。为什么这样组织，见 [理念](/docs/start/philosophy)。Tifa 读取的每个文件名和文件夹名，都列在一页里：[约定](/docs/reference/conventions)。Tifa 自己内部是怎么工作的，见 [架构](https://github.com/liustack/tifa/blob/v0.12.8/docs/internals/architecture.md)。
+这一页说明应用里每个文件该放在哪里。为什么这样组织，见 [理念](/docs/start/philosophy)。Tifa 读取的每个文件名和文件夹名，都列在一页里：[约定](/docs/reference/conventions)。Tifa 自己内部是怎么工作的，见 [架构](https://github.com/liustack/tifa/blob/v0.12.9/docs/internals/architecture.md)。
 
 一个应用分三部分，导入只有一个方向，从上往下：
 
@@ -50,7 +50,7 @@ myapp/
 
 一个域住在 `app/` 下它自己的文件夹里，和显示它的页面放在一起。
 
-- **代码放哪里。** 一个域在它的文件夹里有一个以它命名的文件：`app/projects/project.go` 里是 `package projects`。当一个域有列表页和每项一个页面时，它的代码放在列表文件夹（`orders/`）里，不放在单个条目的文件夹（`order+/`）里。列表文件夹不需要有页面：在 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.8/examples/shop) 里，订单列在项目页面上，`orders/` 里有这个域，以及创建订单的 `POST`。
+- **代码放哪里。** 一个域在它的文件夹里有一个以它命名的文件：`app/projects/project.go` 里是 `package projects`。当一个域有列表页和每项一个页面时，它的代码放在列表文件夹（`orders/`）里，不放在单个条目的文件夹（`order+/`）里。列表文件夹不需要有页面：在 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.9/examples/shop) 里，订单列在项目页面上，`orders/` 里有这个域，以及创建订单的 `POST`。
 - **包名。** 字面的文件夹用它自己的名字（`projects`、`orders`）。参数文件夹用参数名（`project+` 里是 `package project`），和 [app.md](/docs/pages-and-data/routing#urls-come-from-folders) 里一样。`app/` 本身是 `package app`：里面放首页的路由和 `hooks.go`。
 - **页面使用域。** 同一个文件夹里的页面是同一个包，直接调用域。下面的页面则导入它：
 

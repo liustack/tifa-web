@@ -10,7 +10,7 @@ order: 8
 
 You want people to find your site in search results and in the answers of ChatGPT, Claude and the like. By the end, search engines get a sitemap of every public page with its date and its versions in other languages, and language models get a short index of the site and the text of your posts as Markdown.
 
-It all comes from one setting and one function. The code below is from [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.12.8/test/apps/i18n) and [examples/shop](https://github.com/liustack/tifa/blob/v0.12.8/examples/shop/app/sitemap.go).
+It all comes from one setting and one function. The code below is from [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.12.9/test/apps/i18n) and [examples/shop](https://github.com/liustack/tifa/blob/v0.12.9/examples/shop/app/sitemap.go).
 
 ## Turn it on
 
@@ -39,6 +39,15 @@ Every page also gets `<link rel="canonical">` with its full URL: the path and th
 A page with a canonical URL also gets `<meta property="og:url">` with the same URL, so a shared link points at the page without its tracking parameters. An `og:url` in the `head` of a route, or in the `documentHead` of the root Layout, wins, and the page has only that one. When the page writes its own canonical, `og:url` repeats that URL.
 
 Without `site.url` none of this happens: no canonical link, no sitemap and no `robots.txt`. A file in `public/` or a route of the app at one of these paths wins over Tifa's, so an app that has its own sitemap keeps it.
+
+A link that Go writes in full, such as the `<link>` of an RSS feed, needs the same address. `tifa.SiteURL()` returns `site.url` without a trailing slash, and `""` when it is not set, so the app keeps no second copy of it:
+
+```go
+// app/feed.go
+var blogLink = tifa.SiteURL() + "/blog" // https://shop.example.com/blog
+```
+
+A package-level `var` may call it. It gives the same value under `tifa build`, `tifa dev`, `go test` and `go run`. The two Tifa commands build it into the program, and the other two read `tifa.yaml` of the module. `site.url` is read from `tifa.yaml` only, so the program has no other value at run time.
 
 A site whose pages all have fixed paths, such as `/`, `/about` and `/pricing`, needs nothing more. Its sitemap is complete.
 
@@ -275,7 +284,7 @@ An error the function itself returns, such as a failed query, is an unexpected e
 
 ## Test it
 
-`tifatest.Start` runs the whole app, `OnStart` included, so a test can read the sitemap the way a search engine does (from [examples/shop](https://github.com/liustack/tifa/blob/v0.12.8/examples/shop/app/sitemap_test.go)):
+`tifatest.Start` runs the whole app, `OnStart` included, so a test can read the sitemap the way a search engine does (from [examples/shop](https://github.com/liustack/tifa/blob/v0.12.9/examples/shop/app/sitemap_test.go)):
 
 ```go
 func TestSitemapListsTheStorefront(t *testing.T) {
