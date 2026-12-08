@@ -52,4 +52,19 @@ export const head = ({ loaderData }: { loaderData?: LayoutData }) => ({
 
 ## 404 页面和错误页面的 head {#the-head-of-a-404-or-an-error-page}
 
-显示错误的页面得到的是 `Load` 失败的页面的 head。被错误替换的那个路由在没有数据的情况下运行它的 `head`，它下面的路由不加标签，它上面每个路由的 `head` 会在现在的匹配结果上再运行一次，所以 `status` 会告诉它有某个路由失败了（见[多语言网站](/docs/start/app#a-site-in-several-languages)）。某个路由为没渲染成功的那个页面给出的标签和 `htmlAttributes`，不会出现在错误页面上。浏览器在 hydrate 时算出同样的 head。
+显示错误的页面得到的是 `Load` 失败的页面的 head。被错误替换的那个路由在没有数据的情况下运行它的 `head`，它下面的路由不加标签，它上面每个路由的 `head` 会在现在的匹配结果上再运行一次，所以 `status` 会告诉它有某个路由失败了（见下面的例子）。某个路由为没渲染成功的那个页面给出的标签和 `htmlAttributes`，不会出现在错误页面上。浏览器在 hydrate 时算出同样的 head。
+
+404 是 `status: 'error'` 的路由，它的 `error` 是 `status` 为 404 的 `TifaError`。给错误页面起标题的根布局：
+
+```tsx
+import { TifaError } from 'tifa/client'
+
+type HeadContext = { matches: ReadonlyArray<{ status: string; error?: unknown }> }
+
+export const head = ({ matches }: HeadContext) => {
+  const error = matches.find((m) => m.status === 'error')?.error
+  if (error === undefined) return {}
+  const notFound = error instanceof TifaError && error.status === 404
+  return { meta: [{ title: notFound ? 'Page not found' : 'Something went wrong' }] }
+}
+```

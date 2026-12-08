@@ -144,5 +144,5 @@ hook 是根包里的包级函数，签名必须完全一致：
 | 导入 | 它给你什么 |
 | --- | --- |
 | `./route.gen` | 这个文件夹的类型和路由，由 `route.go` 生成 |
-| `tifa/client` | `clientOnly`、`HTML`、`TifaError`、`useLanguage`、`useAlternates`、`useSession`、`SignedIn` 和 `SignedOut` |
+| `tifa/client` | `clientOnly`、`HTML`、`TifaError`、`useLanguage`、`useLanguages`、`useAlternates`、`useSession`、`SignedIn` 和 `SignedOut` |
 | `@tanstack/react-router` | `Link`、`Outlet`、`useNavigate`、`useRouter`、`useSearch` 和路由库的其余部分。见[链接和导航](/docs/pages-and-data/navigation) |
