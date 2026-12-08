@@ -1,6 +1,6 @@
 ---
-title: 加固服务器
-description: 给新 VPS 关掉 ssh 密码登录、开启防火墙、自动装安全更新，不会把自己锁在门外，随时可以撤销。
+title: 加固 VPS
+description: 加固一台新 VPS：关掉 ssh 密码登录，加防火墙，自动安装安全更新，不把你锁在外面，随时可以撤销。
 source: docs/build-and-deploy/deploy-harden.zh-CN.md
 group: 构建与部署
 groupOrder: 4
@@ -8,7 +8,7 @@ order: 22
 ---
 
 
-`tifa deploy harden` 关上新 VPS 上大多数攻击走的几扇门：关掉 ssh 密码登录，在没有别的东西把守服务器时打开防火墙，并让安全更新自己安装。它管的是服务器，不是某个应用，所以每台服务器运行一次就够。
+`tifa deploy harden` 给新 VPS 加固。它关上大多数攻击走的几扇门：关掉 ssh 密码登录（只允许 ssh 密钥），在没有别的东西把守服务器时打开防火墙，并让安全更新自己安装。它管的是服务器，不是某个应用，所以每台服务器运行一次就够。
 
 ```sh
 go tool tifa deploy harden --host vps

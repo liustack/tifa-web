@@ -1,6 +1,6 @@
 ---
-title: Keeping data in SQLite
-description: Keep your data in SQLite with migrations you can roll back, handle database is locked, and back it up to R2 or S3, or use Postgres.
+title: SQLite in production
+description: 'Run SQLite in production with Go: migrations you can roll back, a fix for database is locked, and backups to R2 or S3, or move to Postgres.'
 source: docs/guides/database.md
 group: Guides
 groupOrder: 3
@@ -8,9 +8,11 @@ order: 2
 ---
 
 
+SQLite is enough for many apps in production, and this guide sets it up that way: migrations you can roll back, a fix for `database is locked`, and a backup to R2 or S3.
+
 Tifa has no database layer. Your app opens a database in `OnStart` and uses it with `database/sql`, like any Go program. This guide takes the SQLite setup that [`tifa new`](/docs/build-and-deploy/create-app#tifa-new) writes and adds what a real app needs next: a setting for the file, migrations, a transaction, a backup and tests.
 
-The code is from a scratch app made with `tifa new`, module `example.com/notes`. Where the files go is in [Structuring an app](/docs/start/structure#2-shared-resources-and-other-dependencies).
+The code is from a scratch app made with `tifa new`, module `example.com/notes`. Where the files go is in [Project structure](/docs/start/structure#2-shared-resources-and-other-dependencies).
 
 ## The driver
 
@@ -627,7 +629,7 @@ The file is a complete database, safe to move off the machine. `VACUUM INTO` fai
 
 ## Test on a temporary database
 
-Tests replace the variable ([Structuring an app](/docs/start/structure#2-shared-resources-and-other-dependencies)). Settings keep their defaults in `go test`, so a test opens its own database in a temporary folder. Put the helper in a small package so every domain can use it, and import it from test files only:
+Tests replace the variable ([Project structure](/docs/start/structure#2-shared-resources-and-other-dependencies)). Settings keep their defaults in `go test`, so a test opens its own database in a temporary folder. Put the helper in a small package so every domain can use it, and import it from test files only:
 
 ```go
 // testdb/testdb.go
@@ -668,7 +670,7 @@ func TestGetAndSetDone(t *testing.T) {
 
 The test database runs the real migrations, so a broken migration fails the whole suite. `migrate_test.go` from `tifa new` has two more tests: `TestSchema` checks `schema.sql`, and `TestDropsSayWhy` checks the first line of the files that drop or rename.
 
-The root package cannot import `testdb` in its own tests (the import would loop back), so its tests keep a three-line helper of their own. Route code is tested with `tifatest.NewCtx`, see [Testing](/docs/pages-and-data/testing-apps).
+The root package cannot import `testdb` in its own tests (the import would loop back), so its tests keep a three-line helper of their own. Route code is tested with `tifatest.NewCtx`, see [Testing Go handlers](/docs/pages-and-data/testing-apps).
 
 ## When to use Postgres
 

@@ -1,12 +1,14 @@
 ---
-title: Styles
-description: Style the app with plain CSS, Tailwind, shadcn/ui or another UI library, so pages arrive styled from the server and their fonts and images load.
+title: CSS, Tailwind and shadcn/ui
+description: Style a server-rendered React app with CSS, Tailwind, shadcn/ui or another UI library, so pages arrive styled from the server and fonts and images load.
 source: docs/pages-and-data/styles.md
 group: Pages and data
 groupOrder: 2
 order: 8
 ---
 
+
+Plain CSS, Tailwind and shadcn/ui work in a Tifa app as they do in any Vite project, and every page arrives styled from the server.
 
 Import CSS from a Layout or a page, such as `import './site.css'` in `app/layout.tsx`. Vite builds it: every page links one stylesheet with all the CSS of the app, and fonts and images that CSS references get a content hash in their names under `/assets/` (small ones go inline). A URL that starts with `/`, such as `/logo.svg`, is left as it is and names a file of the public folder. Use a relative URL such as `url(./font.woff2)` for what the page uses, and keep the public folder for files with a fixed name (see [Static files](/docs/start/app#static-files)). Under `tifa dev` the CSS goes through Vite's dev server and updates in place, see [dev.md](/docs/build-and-deploy/dev).
 

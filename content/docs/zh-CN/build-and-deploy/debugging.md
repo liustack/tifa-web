@@ -8,7 +8,7 @@ order: 6
 ---
 
 
-在 [`tifa dev`](/docs/build-and-deploy/dev) 下，有三个地方会运行你的代码，每个地方各有各的入口：Go 应用、浏览器里的 React 组件，以及服务端渲染里的 React 组件。
+在 [开发服务器和热重载](/docs/build-and-deploy/dev) 下，有三个地方会运行你的代码，每个地方各有各的入口：Go 应用、浏览器里的 React 组件，以及服务端渲染里的 React 组件。
 
 ## Go：Delve {#go-delve}
 

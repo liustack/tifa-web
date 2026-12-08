@@ -1,6 +1,6 @@
 ---
-title: Writing an app
-description: Know which folder a page, Layout or API route goes in, where images and fonts belong, and what to write in place of your Next.js or Remix habits.
+title: Folders, routes and static files
+description: Know which folder a page, Layout or API route goes in, where static files, images and fonts belong, and what to write in place of your Next.js or Remix habits.
 source: docs/start/app.md
 group: Start
 groupOrder: 1
@@ -8,9 +8,9 @@ order: 2
 ---
 
 
-This page covers how a Tifa app is laid out: how folders under `app/` become URLs, which files Tifa reads, how static files are served, and what to write in place of habits from other frameworks.
+A Tifa app is a Go program with React pages, and this page shows its folder structure: how folders under `app/` become URLs and routes, which files Tifa reads, where static files, images and fonts live, and what to write in place of habits from Next.js and other frameworks. Where Go code, queries and the database go is in [Project structure](/docs/start/structure).
 
-For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop). For the build, the generated files and how to set up go.mod, see [Build the program](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
+For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop). For the build, the generated files and how to set up go.mod, see [Building and cross-compiling](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
 
 ## Folders
 
@@ -46,11 +46,11 @@ myapp/
 
 ## URLs come from folders
 
-Every folder below `app/` is one segment of the URL: `orders` is the literal `orders`, `order+` is a parameter and `path++` is the rest of the path. [Routing](/docs/pages-and-data/routing) has the rules for folder names and for routes that overlap, and the spelling of a parameter in Go and in TypeScript.
+Every folder below `app/` is one segment of the URL: `orders` is the literal `orders`, `order+` is a parameter and `path++` is the rest of the path. [File-based routing](/docs/pages-and-data/routing) has the rules for folder names and for routes that overlap, and the spelling of a parameter in Go and in TypeScript.
 
 ## The files of a folder
 
-A folder has at most three convention files: `route.go`, `page.tsx`, and `layout.tsx` or `layout_.tsx`. [Routing](/docs/pages-and-data/routing#the-files-of-a-folder) says what each holds and when a folder with only `route.go` is an API route.
+A folder has at most three convention files: `route.go`, `page.tsx`, and `layout.tsx` or `layout_.tsx`. [File-based routing](/docs/pages-and-data/routing#the-files-of-a-folder) says what each holds and when a folder with only `route.go` is an API route.
 
 ## Static files
 
@@ -117,13 +117,33 @@ Tifa has no static generation, prerender or export: nothing renders at build tim
 
 Tifa has nothing like `next/image` or `next/font`: no resizing, no format conversion, no automatic lazy loading and no font download at build time. Write a plain `<img>` with `width`, `height` and `loading="lazy"`, and size the files before you add them. Import the images and fonts your pages use, so that they are hashed and cached for a year, and keep `public/` for files that need a fixed name (see [Static files](#static-files)). For fonts, write `@font-face` in your CSS with the font file in the app, and `font-display: swap`. If you need resizing on the fly, put an image service or CDN in front.
 
+To resize or convert an image of a page at build time, add a Vite plugin: Tifa runs the Vite of your app, so [vite-imagetools](https://github.com/JonasKruckenberg/imagetools) works as in any Vite app. Install it with `pnpm add -D vite-imagetools`, add `imagetools()` to the plugins of `vite.config.ts`, and tell TypeScript what such an import is:
+
+```ts
+// images.d.ts
+declare module '*&imagetools' {
+  const src: string
+  export default src
+}
+```
+
+```tsx
+import photo from './photo.png?w=480&format=webp&imagetools'
+
+export default function Page() {
+  return <img src={photo} alt="Our studio" width={480} height={252} loading="lazy" />
+}
+```
+
+The build makes the WebP once and puts it under `/assets/` like any import. This is for images in pages. The image of a share card keeps a fixed name in `public/`, see [Share cards](/docs/guides/seo#share-cards).
+
 ### Loading states
 
 Tifa has no `loading.tsx`. A page is rendered whole on the server, so a first visit has no loading state to show. After that the router fetches the data of the next page and shows it when it arrives. A component that waits uses `Suspense` (see [Components that wait](/docs/pages-and-data/server-render#components-that-wait)). For data that is slow or private, return the page without it and fetch it from the browser with the `GET` function of an API route (see [User-independent pages and private data](/docs/pages-and-data/ssr-and-cache#user-independent-pages-and-private-data)), and show your own placeholder until it comes.
 
 ## A site in several languages
 
-Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
+Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
 
 ```yaml
 # tifa.yaml
@@ -135,7 +155,7 @@ site:
 
 - The default language has no prefix, any other is the first segment of the URL: `/store/cart` is in `zh-CN` and `/en-US/store/cart` in `en-US`. `/zh-CN/store/cart` answers 308 to `/store/cart`. A route outside every folder with `_locales`, such as `/projects`, has one URL, and a language in front of it is a 404. `i18n.prefix: always` puts the default language in the URL too.
 - A route does not name its language in its folder: no `lang+` folder, no list of languages and no Layout that checks one. `c.Language()` gives the language in Go, in a `Load`, a `Layout` or a handler, and `useLanguage()` from `tifa/client` gives it in React.
-- `<html lang>`, the `hreflang` links, `x-default` and a canonical link are written by Tifa. A site with several languages needs `site.url` for them. With `site.url`, a site of one language gets a canonical link on every page too, and every site gets a sitemap, a `robots.txt` and an `llms.txt` (see [Search engines and language models](/docs/guides/seo)).
+- `<html lang>`, the `hreflang` links, `x-default` and a canonical link are written by Tifa. A site with several languages needs `site.url` for them. With `site.url`, a site of one language gets a canonical link on every page too, and every site gets a sitemap, a `robots.txt` and an `llms.txt` (see [SEO, sitemaps and llms.txt](/docs/guides/seo)).
 - Links stay as you write them: `<Link to="/store/cart">` becomes `/en-US/store/cart` in an `en-US` page. A link to another language, or to a route outside the folder, loads a new page, since one page holds one language.
 - Translate with the i18next adapter `tifa/i18n`, or any library that takes its language from `useLanguage()`. Load the translations synchronously: bundle them with the app and set the library up without waiting. The server render waits for nothing and reads no files, so messages that arrive later are missing from the HTML, and the browser would hydrate with other text. Format numbers and dates with the language too (see [Formatting so hydration matches](/docs/pages-and-data/server-render#formatting-so-hydration-matches)).
 - A shared cache in front of a page with `Cache` keeps each language under its own URL.
@@ -146,18 +166,18 @@ The [guide](/docs/guides/i18n) goes through all of it: translating, the language
 
 ## Where to read next
 
-- [Routing](/docs/pages-and-data/routing): how folders become URLs, and the files of a folder.
+- [File-based routing](/docs/pages-and-data/routing): how folders become URLs, and the files of a folder.
 - [Layouts](/docs/pages-and-data/layouts): `layout.tsx` and `Layout`, `layout_.tsx`, and what to write instead of route groups.
 - [Loading data](/docs/pages-and-data/loading-data): `Load` in `route.go`, `page.tsx`, `route.gen`, and how `Load` may use `Ctx`.
-- [Method handlers](/docs/pages-and-data/handlers): `POST` and the other methods, typed input, files, and calling them from the browser.
+- [POST handlers](/docs/pages-and-data/handlers): `POST` and the other methods, typed input, files, and calling them from the browser.
 - [Links and navigation](/docs/pages-and-data/navigation): `Link`, `navigate`, `useSearch` and the types of query parameters.
 - [Title and meta tags](/docs/pages-and-data/head): the head of a page.
 - [Errors and 404](/docs/pages-and-data/errors): what Go returns, `ErrorBoundary` and which one shows.
-- [Ctx](/docs/reference/ctx) and [JSON rules](/docs/reference/json): the methods of `*tifa.Ctx`, and which Go types `Load` and handlers may take and return.
-- [Render switches and caches](/docs/pages-and-data/ssr-and-cache): `SSR`, `Memo`, `Cache`, and query parameters in the server render.
-- [The server render](/docs/pages-and-data/server-render): what the server has, components to load only in the browser, Intl and Temporal.
-- [Styles](/docs/pages-and-data/styles): CSS, Tailwind CSS and shadcn/ui.
-- [Hooks](/docs/pages-and-data/hooks): `app/hooks.go` and `app/setup.ts`.
-- [Testing](/docs/pages-and-data/testing-apps): tests with `go test` and `tifatest`.
-- [Testing pages](/docs/pages-and-data/testing-pages): page components with Vitest, and pages in a browser with Playwright.
-- [Deploy by hand](/docs/build-and-deploy/deploy-by-hand#pages-open-while-you-deploy): what pages open in a browser do when you deploy a new version.
+- [Ctx](/docs/reference/ctx) and [Go to TypeScript types](/docs/reference/json): the methods of `*tifa.Ctx`, and which Go types `Load` and handlers may take and return.
+- [SSR and page caching](/docs/pages-and-data/ssr-and-cache): `SSR`, `Memo`, `Cache`, and query parameters in the server render.
+- [Server rendering and hydration errors](/docs/pages-and-data/server-render): what the server has, components to load only in the browser, Intl and Temporal.
+- [CSS, Tailwind and shadcn/ui](/docs/pages-and-data/styles): CSS, Tailwind CSS and shadcn/ui.
+- [Middleware, startup and graceful shutdown](/docs/pages-and-data/hooks): `app/hooks.go` and `app/setup.ts`.
+- [Testing Go handlers](/docs/pages-and-data/testing-apps): tests with `go test` and `tifatest`.
+- [Testing React pages](/docs/pages-and-data/testing-pages): page components with Vitest, and pages in a browser with Playwright.
+- [Deploy manually with systemd](/docs/build-and-deploy/deploy-by-hand#pages-open-while-you-deploy): what pages open in a browser do when you deploy a new version.

@@ -1,6 +1,6 @@
 ---
-title: JSON rules
-description: Pick Go types that Load and handlers may take and return, see the TypeScript type each one becomes, and fix a build that rejects one.
+title: Go to TypeScript types
+description: Pick the Go types that Load and handlers may take and return, see the TypeScript type each Go struct field becomes, and fix a build that rejects one.
 source: docs/reference/json.md
 group: Reference
 groupOrder: 5
@@ -8,7 +8,7 @@ order: 6
 ---
 
 
-The value `Load` or a `Layout` function returns, and the input and result of a method handler, travel as JSON, and Tifa generates TypeScript types from them. Tifa writes and reads this JSON with `encoding/json/v2` and its defaults, so the build accepts only the types below, which json v2 writes without an error and in a form the TypeScript type describes. `c.JSON`, `c.Bind` and the session use the same rules.
+Tifa generates TypeScript types from Go types. The value `Load` or a `Layout` function returns, and the input and result of a method handler, travel as JSON, and the types of the pages follow from them. Tifa writes and reads this JSON with `encoding/json/v2` and its defaults, so the build accepts only the types below, which json v2 writes without an error and in a form the TypeScript type describes. `c.JSON`, `c.Bind` and the session use the same rules.
 
 | Go | TypeScript |
 | --- | --- |

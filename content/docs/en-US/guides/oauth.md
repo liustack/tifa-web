@@ -1,6 +1,6 @@
 ---
 title: Sign in with Google or GitHub
-description: Add sign-in with Google or GitHub, decide when it may join an account that already exists, and test the callback without the provider.
+description: Add sign-in with Google or GitHub over OAuth 2.0, decide when it may join an account that already exists, and test the callback without the provider.
 source: docs/guides/oauth.md
 group: Guides
 groupOrder: 3
@@ -8,7 +8,7 @@ order: 15
 ---
 
 
-A visitor presses a button, agrees at the provider, and comes back signed in. Tifa keeps the session ([Sessions](/docs/pages-and-data/sessions)) and the provider says who the visitor is. Your code sends the visitor out, checks the way back, and calls `tifa.SetSession`, as [Sign in and sign out](/docs/guides/sign-in) does after a password. Tifa has no OAuth of its own. The library is `golang.org/x/oauth2`.
+Sign in with Google or GitHub works through OAuth 2.0: a visitor presses a button, agrees at the provider, and comes back signed in. Tifa keeps the session ([Sessions](/docs/pages-and-data/sessions)) and the provider says who the visitor is. Your code sends the visitor out, checks the way back, and calls `tifa.SetSession`, as [Sign in and sign out](/docs/guides/sign-in) does after a password. Tifa has no OAuth of its own. The library is `golang.org/x/oauth2`.
 
 The endpoints come from the `google` and `github` packages of `oauth2`. Try each provider once with a real account.
 

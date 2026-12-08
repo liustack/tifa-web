@@ -1,4 +1,4 @@
-<!-- Written by Tifa v0.12.10 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.12.11 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Build, configure and deploy
 
 Contents: `tifa dev`, `tifa build`, go.mod and package setup, settings, search engines and language models, `tifa deploy`, building for Linux, running the program, a Dockerfile and Kubernetes manifests, HTTPS, running behind a CDN or proxy, sizing, license notices.
@@ -160,7 +160,7 @@ go tool tifa deploy harden --host vps   # per server, not per app: ssh keys only
 - The log of the app: `go tool tifa deploy logs`, which reads it over ssh as `tifa`. Never tell the user to log in to the server for it. Records: `/srv/tifa/<app>/deploys.log`, which `go tool tifa deploy status` reads. The last 5 releases stay.
 - `go tool tifa deploy remove` deletes `/srv/tifa/<app>` with `shared/.env` and the data in `shared/`, so ask the user before you run it with `--yes`. It removes only what Tifa made, the tunnel and cloudflared only with the last app of the server, and keeps `.github/workflows/tifa-deploy.yml`, which fails each push until the user deletes it. Without cf or gh logged in it removes the rest, lists what is left and exits non-zero: run it again after the login. See `docs/build-and-deploy/deploy-operate.md#logs-status-and-remove`.
 
-See `docs/build-and-deploy/deploy.md#deploy-with-tifa-deploy`.
+See `docs/build-and-deploy/deploy.md#deploy-to-a-vps`.
 
 ## Building for Linux and running it
 

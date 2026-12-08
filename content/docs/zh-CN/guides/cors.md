@@ -1,12 +1,14 @@
 ---
 title: 来自另一个网站的调用（CORS）
-description: 让另一个源上的前端或合作网站在浏览器里调用你的 API，并分清 CORS 报错和 Tifa 的跨站 403。
+description: 让另一个源上的前端或合作方站点在浏览器里调用你的 API，修好 CORS 错误和 OPTIONS 预检，并和 Tifa 的跨站 403 区分开。
 source: docs/guides/cors.zh-CN.md
 group: 做法
 groupOrder: 3
 order: 17
 ---
 
+
+浏览器因 CORS 错误挡住了另一个站点的调用，或者预检的 `OPTIONS` 请求失败时，API 要来回答它。这一篇讲怎么做，以及 CORS 和 Tifa 自己发出的跨站 403 有什么不同。
 
 你自己的页面调用你自己的路由，是同源的，这里的内容都用不上。这篇讲的是**另一个源**上的页面，比如 `https://app.example.com` 在浏览器里调用 `https://api.example.com/api/items`。来自服务器、curl 或 App 的调用不受 CORS 限制。
 

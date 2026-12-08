@@ -10,7 +10,7 @@ order: 3
 
 A Tifa app is a Go program, and its folder tree is its map: a folder under `app/` is a part of the business, a segment of the URL and a Go package, all three at once. The ideas on this page keep it that way: simple, organized by the business, and with nothing hidden. Each one says what Tifa does, why, and what you get from it. The last section lists what Tifa leaves out because of them, why, and what to write instead.
 
-When two ideas pull apart, Tifa takes them in this order: safety and stability, then simplicity (one way to write a thing, and the way Go does it), then speed, then convenience. A lower one never buys out a higher one. Folders as routes, and a folder for each write, cost more small packages, and that is the price. Where each file goes and how to set things up is in [Structuring an app](/docs/start/structure).
+When two ideas pull apart, Tifa takes them in this order: safety and stability, then simplicity (one way to write a thing, and the way Go does it), then speed, then convenience. A lower one never buys out a higher one. Folders as routes, and a folder for each write, cost more small packages, and that is the price. Where each file goes and how to set things up is in [Project structure](/docs/start/structure).
 
 ## The path is the URL
 
@@ -55,7 +55,7 @@ Tifa does what the code says and nothing on a guess. What it needs to know it re
 
 - **A write never loads the data of the page again by itself.** Tifa does not know what a write changed, so the page calls `router.invalidate()` when it should show it: [Calling method handlers from the browser](/docs/pages-and-data/handlers#calling-method-handlers-from-the-browser).
 - **Nothing can be called that is not a route.** Code is reached from outside by being the `Load`, the `Layout` or a method handler of a `route.go`, never by being exported or imported somewhere.
-- **`OnRequest` is one function that every request to a route passes**, pages, navigation data requests and API routes alike: [Hooks](/docs/pages-and-data/hooks).
+- **`OnRequest` is one function that every request to a route passes**, pages, navigation data requests and API routes alike: [Middleware, startup and graceful shutdown](/docs/pages-and-data/hooks).
 - **A command does the same whoever runs it**, a person, a script or a coding agent. What differs is a flag you pass.
 - **The build reads your code and never runs it**, see [Do things the Go way](#do-things-the-go-way).
 
@@ -82,7 +82,7 @@ What you get:
 
 ## Start small
 
-A domain starts as one file. It gets more files, or more packages, when there is code to put in them, and an abstraction such as an interface when there is a second implementation to hide behind it. [Structuring an app](/docs/start/structure#when-a-domain-grows) says how.
+A domain starts as one file. It gets more files, or more packages, when there is code to put in them, and an abstraction such as an interface when there is a second implementation to hide behind it. [Project structure](/docs/start/structure#when-a-domain-grows) says how.
 
 **Why.** An empty layer is a guess about code that does not exist yet. A wrong guess costs more to undo than a split made when the code is there.
 
@@ -122,4 +122,4 @@ Each of these was weighed and left out, so that there stays one way to write a t
 | Built-in sign-in, user accounts, a Redis or SQL session store | A session has one job, keeping the page and the person apart. Where it is kept and who a user is belong to the app | A store you write with three methods, and a guide for sign-in: [Sessions](/docs/pages-and-data/sessions#where-to-store-sessions) and [Sign in](/docs/guides/sign-in) |
 | A CSRF token in every form | Every write already passes Go's `http.CrossOriginProtection`, and the session cookie is `SameSite=Lax`. A token would be a second mechanism that can go wrong | The check that is always on: [Cross-site writes](/docs/build-and-deploy/headers-and-origins#cross-site-writes) |
 | A dependency injection container | Package-level variables already do the job, with no lookup at run time | Package-level variables set up in `OnStart`: [Wire dependencies by hand](#wire-dependencies-by-hand) |
-| An API for scheduled jobs | Go has goroutines and `time.Ticker`, and a job needs nothing that only the framework knows | A goroutine started in `OnStart`: [Background work](/docs/guides/jobs) |
+| An API for scheduled jobs | Go has goroutines and `time.Ticker`, and a job needs nothing that only the framework knows | A goroutine started in `OnStart`: [Background jobs and cron](/docs/guides/jobs) |

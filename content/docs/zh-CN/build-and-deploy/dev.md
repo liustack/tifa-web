@@ -1,12 +1,14 @@
 ---
-title: tifa dev
-description: 用 tifa dev 在本机运行应用，知道它启动了什么、写出哪些文件，在 Windows 和大型应用里也照样好用。
+title: 开发服务器和热重载
+description: 用开发服务器在本机运行应用：React 组件热重载，Go 代码一改就重启，大型应用和 Windows 上也能用。
 source: docs/build-and-deploy/dev.zh-CN.md
 group: 构建与部署
 groupOrder: 4
 order: 2
 ---
 
+
+`tifa dev` 是 Tifa 应用的开发服务器，带热重载：改一个 React 组件，改动经 Vite 到达已打开的页面，状态不会丢，改 Go 代码则会重新构建并重启程序。
 
 ```sh
 tifa dev [--dir app-root] [--addr 127.0.0.1:9527] [--background] [--debug-info] [--ssr runner|bundle]

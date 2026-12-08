@@ -1,6 +1,6 @@
 ---
-title: Uploads
-description: Let visitors upload pictures or attachments, turn away files that are too large or of the wrong kind, and store and serve the rest.
+title: File uploads
+description: 'Let visitors upload files in a Go app: set a size limit, check the file type, store the file and serve it back.'
 source: docs/guides/uploads.md
 group: Guides
 groupOrder: 3
@@ -8,13 +8,13 @@ order: 4
 ---
 
 
-A page where visitors upload pictures with a title, and see them listed. The handler checks the title, the size and the kind of file, keeps the file in a folder and serves it back.
+File upload in Go, from the form to the folder: visitors upload pictures with a title and see them listed. The handler checks the title, the size limit and the file type, keeps the file in a folder and serves it back.
 
 The code was run as written: it is the app `test/apps/upload` of the Tifa repository, which its end-to-end tests build and drive in a browser. The reference docs for the calls used here: [files in the input](/docs/pages-and-data/handlers#files-in-the-input), [body limit and read time of a route](/docs/pages-and-data/handlers#body-limit-and-read-time-of-a-route), [options of the app](/docs/build-and-deploy/config#options-of-the-app).
 
 ## How a file gets to the handler
 
-A field of type `*multipart.FileHeader` in the input of a POST, PUT or PATCH handler holds the file (`[]*multipart.FileHeader` holds several). The rest works as in [Forms](/docs/guides/forms):
+A field of type `*multipart.FileHeader` in the input of a POST, PUT or PATCH handler holds the file (`[]*multipart.FileHeader` holds several). The rest works as in [Forms and validation](/docs/guides/forms):
 
 - The generated function takes the file as a `Blob`, a `File` from a file input included, and sends the input as a multipart form. The page calls it like any other handler function, and a refusal throws a `TifaError` with the message of each field.
 - The text fields fill the input by their `json` names, the file fills its field, and then `Validate` runs. So a missing file is a message under its input, like a missing title.
@@ -434,7 +434,7 @@ func TestPOSTRefusesText(t *testing.T) {
 }
 ```
 
-The test calls the handler directly: `Validate`, the body limit and the read time are the server's part, see [Testing](/docs/pages-and-data/testing-apps).
+The test calls the handler directly: `Validate`, the body limit and the read time are the server's part, see [Testing Go handlers](/docs/pages-and-data/testing-apps).
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 ---
-title: 日志
-description: 在 tifa dev、服务器或容器里找到应用的日志，用 log/slog 写自己的日志，并选好格式和级别。
+title: 用 log/slog 记日志
+description: 在 tifa dev、服务器或容器里找到应用的日志，用 log/slog 加上自己的日志行，并选好日志格式和级别。
 source: docs/guides/logs.zh-CN.md
 group: 做法
 groupOrder: 3
@@ -8,7 +8,7 @@ order: 11
 ---
 
 
-Tifa 用 `log/slog` 写自己的消息，你的代码用同一个 logger。在 `OnStart` 里调用一次 `slog.SetDefault`，就能改变所有日志的去向、格式和起始级别。构建出的程序给每个请求记一行，见[请求行](#the-request-line)，Tifa 自己没有日志级别的设置。在 `tifa dev` 下，应用会给每个请求写它自己的一行，见[日志](/docs/build-and-deploy/dev-errors#log)。
+Tifa 应用里的日志用 `log/slog`：Tifa 用它写自己的消息，你的代码用同一个 logger。在 `OnStart` 里调用一次 `slog.SetDefault`，就能改变所有日志的去向、格式和起始级别。构建出的程序给每个请求记一行，见[请求行](#the-request-line)，Tifa 自己没有日志级别的设置。在 `tifa dev` 下，应用会给每个请求写它自己的一行，见[日志](/docs/build-and-deploy/dev-errors#log)。
 
 ## Tifa 记了什么 {#what-tifa-logs}
 

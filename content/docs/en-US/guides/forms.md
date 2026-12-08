@@ -1,6 +1,6 @@
 ---
-title: Forms
-description: Build a form that shows the Go error under each wrong field, cannot be sent twice, and shows the new entry at once while the server saves it.
+title: Forms and validation
+description: Build a form with validation that shows the Go error under each invalid field, cannot be sent twice, and shows the new entry at once while the server saves it.
 source: docs/guides/forms.md
 group: Guides
 groupOrder: 3
@@ -8,9 +8,9 @@ order: 1
 ---
 
 
-A guestbook. The visitor types a name and a message, the Go side checks them and keeps the message, and the page shows it. By the end the form shows an error under each wrong input, disables its button while it sends, shows the new message at once and loads the real list when the server has answered.
+A guestbook form with validation. The visitor types a name and a message, the Go side checks them and keeps the message, and the page shows it. By the end the form keeps its state with `useActionState`, shows an error under each invalid field, disables its button while it sends, shows the new message at once with `useOptimistic` and loads the real list when the server has answered.
 
-The code was run as written. It is two files. The reference docs say what each call does: [method handlers](/docs/pages-and-data/handlers#method-handlers-with-input-and-result), [calling them from the browser](/docs/pages-and-data/handlers#calling-method-handlers-from-the-browser).
+The code was run as written. It is two files. The reference docs say what each call does: [POST handlers](/docs/pages-and-data/handlers#method-handlers-with-input-and-result), [calling them from the browser](/docs/pages-and-data/handlers#calling-method-handlers-from-the-browser).
 
 ## The Go side
 

@@ -1,6 +1,6 @@
 ---
-title: 写一个应用
-description: 知道页面、Layout 和 API 路由该放进哪个文件夹，图片和字体放哪里，以及 Next.js 或 Remix 的老写法在 Tifa 里怎么写。
+title: 文件夹、路由和静态文件
+description: 知道页面、Layout 和 API 路由该放进哪个文件夹，静态文件、图片和字体放哪里，以及 Next.js 或 Remix 的老写法在 Tifa 里怎么写。
 source: docs/start/app.zh-CN.md
 group: 开始
 groupOrder: 1
@@ -8,9 +8,9 @@ order: 2
 ---
 
 
-这一篇讲 Tifa 应用怎么组织：`app/` 下的文件夹怎样变成 URL，Tifa 读哪些文件，静态文件怎么提供，以及其他框架的习惯在 Tifa 里该怎么写。
+Tifa 应用是一个带 React 页面的 Go 程序，这一篇讲它的文件夹结构：`app/` 下的文件夹怎样变成 URL 和路由，Tifa 读哪些文件，静态文件、图片和字体放哪里，以及 Next.js 等框架的习惯在 Tifa 里该怎么写。Go 代码、查询和数据库放哪里，见[项目结构](/docs/start/structure)。
 
-完整的例子见 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop)。构建、生成的文件和怎么设置 go.mod，见[构建程序](/docs/build-and-deploy/build)和[生成的文件和应用的配置](/docs/reference/generated-files)。
+完整的例子见 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop)。构建、生成的文件和怎么设置 go.mod，见[构建和交叉编译](/docs/build-and-deploy/build)和[生成的文件和应用的配置](/docs/reference/generated-files)。
 
 ## 文件夹 {#folders}
 
@@ -46,11 +46,11 @@ myapp/
 
 ## URL 来自文件夹 {#urls-come-from-folders}
 
-`app/` 下的每个文件夹是 URL 的一段：`orders` 是字面的 `orders`，`order+` 是参数，`path++` 是路径的其余部分。文件夹名的规则、重叠路由的规则，以及参数在 Go 和 TypeScript 里的写法，见[路由](/docs/pages-and-data/routing)。
+`app/` 下的每个文件夹是 URL 的一段：`orders` 是字面的 `orders`，`order+` 是参数，`path++` 是路径的其余部分。文件夹名的规则、重叠路由的规则，以及参数在 Go 和 TypeScript 里的写法，见[基于文件的路由](/docs/pages-and-data/routing)。
 
 ## 一个文件夹里的文件 {#the-files-of-a-folder}
 
-一个文件夹最多有三个约定文件：`route.go`、`page.tsx`，以及 `layout.tsx` 或 `layout_.tsx`。每个文件放什么，以及只有 `route.go` 的文件夹什么时候是 API 路由，见[路由](/docs/pages-and-data/routing#the-files-of-a-folder)。
+一个文件夹最多有三个约定文件：`route.go`、`page.tsx`，以及 `layout.tsx` 或 `layout_.tsx`。每个文件放什么，以及只有 `route.go` 的文件夹什么时候是 API 路由，见[基于文件的路由](/docs/pages-and-data/routing#the-files-of-a-folder)。
 
 ## 静态文件 {#static-files}
 
@@ -111,11 +111,31 @@ Tifa 允许的写法不会被报告。`@tanstack/react-router` 和 `@tanstack/re
 
 ### 没有静态生成 {#no-static-generation}
 
-Tifa 没有静态生成、预渲染或导出：构建时什么都不渲染，也没有要构建的页面列表。每个请求都运行它的 `Load`，所以页面永远不会旧，而且数据和上次一样时，[渲染记忆 memo](/docs/reference/memo) 会跳过渲染。对所有人都一样的页面，`const Cache = 10 * time.Minute` 让 CDN 保存它（见 [给 CDN 用的缓存](/docs/pages-and-data/ssr-and-cache#cache-for-cdns)）。这样 CDN 不经过程序就能响应大多数请求，也没有要加的构建步骤。完全不需要服务端渲染的页面写 `const SSR = false`。
+Tifa 没有静态生成、预渲染或导出：构建时什么都不渲染，也没有要构建的页面列表。每个请求都运行它的 `Load`，所以页面永远不会旧，而且数据和上次一样时，[复用渲染好的页面（渲染记忆 memo）](/docs/reference/memo) 会跳过渲染。对所有人都一样的页面，`const Cache = 10 * time.Minute` 让 CDN 保存它（见 [给 CDN 用的缓存](/docs/pages-and-data/ssr-and-cache#cache-for-cdns)）。这样 CDN 不经过程序就能响应大多数请求，也没有要加的构建步骤。完全不需要服务端渲染的页面写 `const SSR = false`。
 
 ### 图片和字体 {#images-and-fonts}
 
 Tifa 没有类似 `next/image` 或 `next/font` 的东西：没有缩放，没有格式转换，没有自动懒加载，构建时也不下载字体。写一个普通的 `<img>`，带 `width`、`height` 和 `loading="lazy"`，在加入文件之前先把它们缩到合适的大小。页面用到的图片和字体要导入，这样它们有哈希并缓存一年，`public/` 留给需要固定名字的文件（见 [静态文件](#static-files)）。字体的话，在你的 CSS 里写 `@font-face`，字体文件放在应用里，并加 `font-display: swap`。如果需要即时缩放，就在前面放一个图片服务或 CDN。
+
+要在构建时缩放或转换页面里的图片，加一个 Vite 插件：Tifa 跑的是你应用的 Vite，所以 [vite-imagetools](https://github.com/JonasKruckenberg/imagetools) 和在任何 Vite 应用里一样能用。用 `pnpm add -D vite-imagetools` 装上，把 `imagetools()` 加进 `vite.config.ts` 的 plugins，再告诉 TypeScript 这种导入是什么：
+
+```ts
+// images.d.ts
+declare module '*&imagetools' {
+  const src: string
+  export default src
+}
+```
+
+```tsx
+import photo from './photo.png?w=480&format=webp&imagetools'
+
+export default function Page() {
+  return <img src={photo} alt="Our studio" width={480} height={252} loading="lazy" />
+}
+```
+
+构建时只做一次 WebP，和别的导入一样放在 `/assets/` 下。这是给页面里的图片用的。分享卡片的图在 `public/` 里保持固定名字，见 [分享卡片](/docs/guides/seo#share-cards)。
 
 ### 加载状态 {#loading-states}
 
@@ -123,7 +143,7 @@ Tifa 没有 `loading.tsx`。页面在服务器上整个渲染，所以第一次�
 
 ## 多语言站点 {#a-site-in-several-languages}
 
-在 `app/` 的某个文件夹里放一个 `_locales` 文件夹，每种语言一个 `<language>.json` 文件，这个文件夹和它下面的页面与 API 路由就会以这些语言提供。[examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop) 的店面是 `app/store/`，带 `_locales/zh-CN.json` 和 `_locales/en-US.json`。
+在 `app/` 的某个文件夹里放一个 `_locales` 文件夹，每种语言一个 `<language>.json` 文件，这个文件夹和它下面的页面与 API 路由就会以这些语言提供。[examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop) 的店面是 `app/store/`，带 `_locales/zh-CN.json` 和 `_locales/en-US.json`。
 
 ```yaml
 # tifa.yaml
@@ -135,7 +155,7 @@ site:
 
 - 默认语言没有前缀，其他语言是 URL 的第一段：`/store/cart` 是 `zh-CN`，`/en-US/store/cart` 是 `en-US`。`/zh-CN/store/cart` 会以 308 响应并跳到 `/store/cart`。在所有带 `_locales` 的文件夹之外的路由，比如 `/projects`，只有一个 URL，前面加语言就是 404。`i18n.prefix: always` 会让默认语言也出现在 URL 里。
 - 路由不在它的文件夹里写出自己的语言：没有 `lang+` 文件夹，没有语言列表，也没有检查语言的布局。在 Go 里，`Load`、`Layout` 或处理函数中用 `c.Language()` 得到语言，在 React 里用 `tifa/client` 的 `useLanguage()` 得到。
-- `<html lang>`、`hreflang` 链接、`x-default` 和 canonical 链接由 Tifa 写出。多语言站点要有 `site.url` 才能生成它们。有了 `site.url`，单语言站点的每个页面也会得到 canonical 链接，每个站点还会得到 sitemap、`robots.txt` 和 `llms.txt`（见 [搜索引擎和语言模型](/docs/guides/seo)）。
+- `<html lang>`、`hreflang` 链接、`x-default` 和 canonical 链接由 Tifa 写出。多语言站点要有 `site.url` 才能生成它们。有了 `site.url`，单语言站点的每个页面也会得到 canonical 链接，每个站点还会得到 sitemap、`robots.txt` 和 `llms.txt`（见 [SEO、站点地图和 llms.txt](/docs/guides/seo)）。
 - 链接保持你写的样子：`<Link to="/store/cart">` 在 `en-US` 页面里会变成 `/en-US/store/cart`。链到另一种语言，或链到文件夹之外的路由，会加载一个新页面，因为一个页面只含一种语言。
 - 翻译用 i18next 适配器 `tifa/i18n`，或任何从 `useLanguage()` 取语言的库。要同步加载翻译：把它们和应用一起打包，设置库时不要等待。服务端渲染不等任何东西，也不读文件，所以之后才到的消息不会出现在 HTML 里，浏览器水合时的文字也会不一样。数字和日期也要按语言来格式化（见 [格式化要让水合一致](/docs/pages-and-data/server-render#formatting-so-hydration-matches)）。
 - 带 `Cache` 的页面前面的共享缓存，会把每种语言保存在它自己的 URL 下。
@@ -146,18 +166,18 @@ site:
 
 ## 接下来读什么 {#where-to-read-next}
 
-- [路由](/docs/pages-and-data/routing)：文件夹怎样变成 URL，以及一个文件夹里的文件。
+- [基于文件的路由](/docs/pages-and-data/routing)：文件夹怎样变成 URL，以及一个文件夹里的文件。
 - [布局](/docs/pages-and-data/layouts)：`layout.tsx` 和 `Layout`、`layout_.tsx`，以及代替路由分组的写法。
 - [加载数据](/docs/pages-and-data/loading-data)：`route.go` 里的 `Load`、`page.tsx`、`route.gen`，以及 `Load` 怎样使用 `Ctx`。
-- [方法处理函数](/docs/pages-and-data/handlers)：`POST` 等方法、带类型的输入、文件，以及从浏览器调用它们。
+- [POST 处理函数](/docs/pages-and-data/handlers)：`POST` 等方法、带类型的输入、文件，以及从浏览器调用它们。
 - [链接和导航](/docs/pages-and-data/navigation)：`Link`、`navigate`、`useSearch` 和查询参数的类型。
 - [标题和 meta 标签](/docs/pages-and-data/head)：页面的 head。
 - [错误和 404](/docs/pages-and-data/errors)：Go 返回什么、`ErrorBoundary` 和哪一个会显示。
-- [Ctx](/docs/reference/ctx) 和 [JSON 规则](/docs/reference/json)：`*tifa.Ctx` 的方法，以及 `Load` 和处理函数可以接收和返回哪些 Go 类型。
-- [渲染开关与缓存](/docs/pages-and-data/ssr-and-cache)：`SSR`、`Memo`、`Cache`，以及服务端渲染里的查询参数。
-- [服务端渲染](/docs/pages-and-data/server-render)：服务器上有什么，只在浏览器里加载的组件，Intl 和 Temporal。
-- [样式](/docs/pages-and-data/styles)：CSS、Tailwind CSS 和 shadcn/ui。
-- [Hooks](/docs/pages-and-data/hooks)：`app/hooks.go` 和 `app/setup.ts`。
-- [测试](/docs/pages-and-data/testing-apps)：用 `go test` 和 `tifatest` 写测试。
-- [测试页面](/docs/pages-and-data/testing-pages)：用 Vitest 测页面组件，用 Playwright 在浏览器里测页面。
-- [手动部署](/docs/build-and-deploy/deploy-by-hand#pages-open-while-you-deploy)：你部署新版本时，在浏览器里打开的页面会怎么做。
+- [Ctx](/docs/reference/ctx) 和 [Go 到 TypeScript 的类型](/docs/reference/json)：`*tifa.Ctx` 的方法，以及 `Load` 和处理函数可以接收和返回哪些 Go 类型。
+- [SSR 和页面缓存](/docs/pages-and-data/ssr-and-cache)：`SSR`、`Memo`、`Cache`，以及服务端渲染里的查询参数。
+- [服务端渲染和水合错误](/docs/pages-and-data/server-render)：服务器上有什么，只在浏览器里加载的组件，Intl 和 Temporal。
+- [CSS、Tailwind 和 shadcn/ui](/docs/pages-and-data/styles)：CSS、Tailwind CSS 和 shadcn/ui。
+- [中间件、启动和优雅关闭](/docs/pages-and-data/hooks)：`app/hooks.go` 和 `app/setup.ts`。
+- [测试 Go 处理函数](/docs/pages-and-data/testing-apps)：用 `go test` 和 `tifatest` 写测试。
+- [测试 React 页面](/docs/pages-and-data/testing-pages)：用 Vitest 测页面组件，用 Playwright 在浏览器里测页面。
+- [用 systemd 手动部署](/docs/build-and-deploy/deploy-by-hand#pages-open-while-you-deploy)：你部署新版本时，在浏览器里打开的页面会怎么做。

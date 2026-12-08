@@ -1,12 +1,14 @@
 ---
 title: Layouts
-description: Wrap pages in a shared frame and its data, keep signed-out visitors out, show breadcrumbs, and give one part of the site a frame of its own.
+description: Wrap pages in a shared layout and its data, keep signed-out visitors out, show breadcrumbs, and give one part of the site its own layout without route groups.
 source: docs/pages-and-data/layouts.md
 group: Pages and data
 groupOrder: 2
 order: 2
 ---
 
+
+A Layout is the shared frame of a folder: a header, a sidebar and the data they show, much like a `layout.tsx` in Next.js. It wraps every page below it, and it is where you keep signed-out visitors out. Tifa has no route groups, and [Instead of route groups](#instead-of-route-groups) says what to write in their place.
 
 ## The Layout of a folder
 
@@ -98,7 +100,7 @@ export default function Layout() {
 
 ## A Layout without the Layouts above
 
-Name the component file `layout_.tsx` instead of `layout.tsx`, and the Layout of the folder shows its pages without any Layout above it, the root Layout included. Only the document shell the framework writes stays around them. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop) works this way: it draws its own header and footer, and none of the workbench the root Layout draws around the other pages.
+Name the component file `layout_.tsx` instead of `layout.tsx`, and the Layout of the folder shows its pages without any Layout above it, the root Layout included. Only the document shell the framework writes stays around them. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop) works this way: it draws its own header and footer, and none of the workbench the root Layout draws around the other pages.
 
 ```text
 app/

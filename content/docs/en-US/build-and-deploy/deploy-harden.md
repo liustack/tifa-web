@@ -1,6 +1,6 @@
 ---
-title: Harden the server
-description: Turn off ssh passwords, add a firewall and get security updates on a new VPS without locking yourself out, and undo it any time.
+title: Harden a VPS
+description: 'Harden a new VPS: turn off ssh passwords, add a firewall and get automatic security updates without locking yourself out, and undo it any time.'
 source: docs/build-and-deploy/deploy-harden.md
 group: Build and deploy
 groupOrder: 4
@@ -8,7 +8,7 @@ order: 22
 ---
 
 
-`tifa deploy harden` closes the doors most attacks on a new VPS come through: it turns off ssh passwords, turns on a firewall when nothing else guards the server, and makes security updates install by themselves. It works on the server, not on an app, so run it once per server.
+`tifa deploy harden` hardens a new VPS. It closes the doors most attacks come through: it turns off ssh passwords (ssh keys only), turns on a firewall when nothing else guards the server, and makes security updates install by themselves. It works on the server, not on an app, so run it once per server.
 
 ```sh
 go tool tifa deploy harden --host vps

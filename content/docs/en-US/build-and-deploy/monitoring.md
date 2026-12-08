@@ -1,5 +1,5 @@
 ---
-title: Watching a running app
+title: Monitoring and Prometheus metrics
 description: Tell from the numbers whether your machine needs more CPU, more memory or a larger render memo, and feed them to Prometheus with stats of your own.
 source: docs/build-and-deploy/monitoring.md
 group: Build and deploy
@@ -8,7 +8,7 @@ order: 25
 ---
 
 
-`tifa.Stats()` says how busy the program is, how much render work the [render memo](/docs/reference/memo) saves and how much memory and CPU the Go runtime uses, with the stats your app adds for its libraries and its own code. Read it from a route of your own, write it in the format your monitoring system takes, and look at it when the app feels slow or the machine looks too small or too large. Tifa has no metrics route of its own, and the health check at `/healthz` is in [Deploy by hand](/docs/build-and-deploy/deploy-by-hand#health-check).
+`tifa.Stats()` is how you monitor a Tifa app: it says how busy the program is, how much render work the [render memo](/docs/reference/memo) saves and how much memory and CPU the Go runtime uses, with the stats your app adds for its libraries and its own code. Read it from a route of your own, write it in the format your monitoring system takes (Prometheus metrics, for one), and look at it when the app feels slow or the machine looks too small or too large. Tifa has no metrics route of its own, and the health check at `/healthz` is in [Deploy manually with systemd](/docs/build-and-deploy/deploy-by-hand#health-check).
 
 ## What it returns
 

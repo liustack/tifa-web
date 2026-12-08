@@ -1,12 +1,14 @@
 ---
-title: Deploy with tifa deploy
-description: Put your app on your own Linux server with tifa deploy, restart it without refusing requests, and roll back on its own when a release fails its check.
+title: Deploy to a VPS
+description: Deploy a Go app to your own Linux VPS with tifa deploy, restart it without refusing requests, and roll back on its own when a release fails its check.
 source: docs/build-and-deploy/deploy.md
 group: Build and deploy
 groupOrder: 4
 order: 10
 ---
 
+
+To deploy a Go web app to a VPS, run `tifa deploy`: it puts the app on your own Linux server over ssh, restarts it without refusing a request, and rolls back by itself when the new release fails its health check.
 
 A Tifa app is one executable. The server needs that file, the settings in its environment, and a folder it may write data to. It needs no Node, no process manager and no Redis. Tifa keeps sessions in memory unless the app sets a store, and an app made by `tifa new` keeps them in its SQLite database, so a restart signs nobody out. Several copies of the program on one machine can share that database file. Copies on more than one machine need a [store they share](/docs/pages-and-data/sessions#where-to-store-sessions), such as Redis or a database server.
 
@@ -157,7 +159,7 @@ On your machine, `tifa deploy` that finds the server not ready for the app does 
 
 It prints the same plan as `tifa deploy setup`, with a line that says what was missing, and asks the same way: `Apply this plan? [y/N]` on a terminal. Without a terminal it prints the plan and stops until you run `tifa deploy --yes`, which applies it. Nothing changes before you agree.
 
-Only the server part runs: the user, the folder, port and units of the app, ufw for the ports of an app that serves visitors itself, and the nginx and certificate of `front: nginx`. Cloudflare, GitHub Actions and the ssh host name of `connect: cloudflare` are left to `go tool tifa deploy setup`, which needs cf, gh or a token. When `tifa.yaml` has them, the deploy says so after the server is ready. `tifa deploy harden` never runs by itself: the server may serve other things, so you run it when you choose to (see [Harden the server](/docs/build-and-deploy/deploy-harden)).
+Only the server part runs: the user, the folder, port and units of the app, ufw for the ports of an app that serves visitors itself, and the nginx and certificate of `front: nginx`. Cloudflare, GitHub Actions and the ssh host name of `connect: cloudflare` are left to `go tool tifa deploy setup`, which needs cf, gh or a token. When `tifa.yaml` has them, the deploy says so after the server is ready. `tifa deploy harden` never runs by itself: the server may serve other things, so you run it when you choose to (see [Harden a VPS](/docs/build-and-deploy/deploy-harden)).
 
 In CI, `tifa deploy` changes no server: it stops and says to run `go tool tifa deploy setup`, as before.
 

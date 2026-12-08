@@ -1,6 +1,6 @@
 ---
-title: Testing pages
-description: Test a page component in Node with the data a Load would return, and a whole page in a real browser with Playwright against your app.
+title: Testing React pages
+description: Test a React page component in Node with Vitest and Testing Library, using the data a Load would return, and a whole page in a real browser with Playwright.
 source: docs/pages-and-data/testing-pages.md
 group: Pages and data
 groupOrder: 2
@@ -8,7 +8,7 @@ order: 15
 ---
 
 
-[Testing](/docs/pages-and-data/testing-apps) is about Go tests. This page is about the TSX side: a component alone in Node, and a page in a browser.
+[Testing Go handlers](/docs/pages-and-data/testing-apps) is about Go tests. This page is about testing React pages: a component alone in Node with Vitest and Testing Library, and a page in a browser with Playwright.
 
 ## A page component
 

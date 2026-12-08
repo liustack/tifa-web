@@ -1,12 +1,14 @@
 ---
 title: 布局
-description: 用共享的框架和数据包住一组页面，挡住未登录的访客，显示面包屑，并让网站的某一部分有自己的框架。
+description: 用共用的布局和它的数据包住页面，不让未登录的访客进入，显示面包屑，并在没有路由分组的情况下给站点的一部分单独的布局。
 source: docs/pages-and-data/layouts.zh-CN.md
 group: 页面与数据
 groupOrder: 2
 order: 2
 ---
 
+
+Layout 是一个文件夹共用的外框：页眉、侧栏和它们显示的数据，和 Next.js 里的 `layout.tsx` 很像。它包住下面的每个页面，也是你把未登录的访客挡在外面的地方。Tifa 没有路由分组，[代替路由分组](#instead-of-route-groups)说明了该怎么写。
 
 ## 文件夹的布局 {#the-layout-of-a-folder}
 
@@ -98,7 +100,7 @@ export default function Layout() {
 
 ## 不带上层布局的布局 {#a-layout-without-the-layouts-above}
 
-把组件文件命名为 `layout_.tsx` 而不是 `layout.tsx`，这个文件夹的布局就会显示它的页面，而不带它上面的任何布局，根布局也包括在内。只有框架写出的文档外壳留在它们周围。[examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop) 的店面就是这样工作的：它自己画页眉和页脚，根布局给其他页面画的工作台，它一点也没有。
+把组件文件命名为 `layout_.tsx` 而不是 `layout.tsx`，这个文件夹的布局就会显示它的页面，而不带它上面的任何布局，根布局也包括在内。只有框架写出的文档外壳留在它们周围。[examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop) 的店面就是这样工作的：它自己画页眉和页脚，根布局给其他页面画的工作台，它一点也没有。
 
 ```text
 app/

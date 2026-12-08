@@ -1,6 +1,6 @@
 ---
-title: Values from the environment
-description: Get a value that differs per environment, such as an API URL or a public key, into a page on purpose, while secrets stay on the server.
+title: Environment variables
+description: Get an environment variable such as an API URL or a public key into a page on purpose, while secrets stay on the server.
 source: docs/guides/environment.md
 group: Guides
 groupOrder: 3
@@ -8,7 +8,7 @@ order: 10
 ---
 
 
-In Tifa the environment and the secrets stay in the Go process. The program reads its settings when it starts: flags, environment variables, `.env` and the file of `-c`, and for the settings of Tifa itself `tifa.yaml` (see [Configuration](/docs/build-and-deploy/config)). The front-end build never sees them. Vite does not read `.env` (`envDir: false`), and the build of one app runs in every environment.
+In Tifa the environment variables and the secrets stay in the Go process, so a page does not read them from `process.env` or `import.meta.env.VITE_*`. The program reads its settings when it starts: flags, environment variables, `.env` and the file of `-c`, and for the settings of Tifa itself `tifa.yaml` (see [Configuration](/docs/build-and-deploy/config)). The front-end build never sees them. Vite does not read `.env` (`envDir: false`), and the build of one app runs in every environment.
 
 To give a value to the browser, return it from `Load`, or from a `Layout` for every page below it. That line of Go is the only way a value reaches a page, so it is always written on purpose and easy to find.
 

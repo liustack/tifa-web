@@ -1,12 +1,22 @@
 ---
-title: 服务端渲染
-description: 知道页面在 Go 里渲染时有哪些浏览器和 Node 的 API，并修好渲染失败或日期水合对不上的页面。
+title: 服务端渲染和水合错误
+description: 修好服务端渲染页面里的 window is not defined 和 Hydration failed，并知道 Go 的服务端渲染有哪些 API。
 source: docs/pages-and-data/server-render.zh-CN.md
 group: 页面与数据
 groupOrder: 2
 order: 12
 ---
 
+
+页面在服务器上渲染时用了 `window` 或 `document`，会失败并报 `window is not defined` 或 `document is not defined`（在 Tifa 里，引擎写成 `ReferenceError: 'window' is not defined`）。页面在浏览器里的第一次渲染和服务器写出的 HTML 不一样时，React 会报 "Hydration failed because the initial UI does not match what was rendered on the server"（React 19 的写法是 "Hydration failed because the server rendered HTML didn't match the client"）。下面说明服务端渲染有什么、缺什么，以及怎样修好这两个错误。
+
+## 修好 `window is not defined` 和 `document is not defined` {#fix-window-is-not-defined-and-document-is-not-defined}
+
+服务端渲染在没有浏览器的 VM 里运行，所以 `window`、`document`、`navigator` 和 `localStorage` 在那里都不存在。组件在渲染时读了其中一个，渲染就会失败。在 `tifa dev` 下，500 页面会显示这个错误和你源码里的那一行，构建出的程序则只答一个简单的 500 页面，不带错误文字。把它们放到 `useEffect` 或事件处理函数里用，或者用 `clientOnly` 或 `.client.tsx` 文件加载这个组件（见[只在浏览器里绘制的组件](#components-that-draw-only-in-the-browser)）。VM 有什么、缺什么的完整清单见[服务端渲染有什么](#what-the-server-render-has)。
+
+## Hydration failed because the initial UI does not match {#hydration-failed-because-the-initial-ui-does-not-match}
+
+浏览器里的第一次渲染给出的 HTML 和服务器写出的不一样时，React 会在浏览器里报这个错。Tifa 页面里常见的原因有：文字取决于浏览器的时区或语言，当前时间，随机值，以及在浏览器里画出别的东西的组件。[让水合一致的格式化方式](#formatting-so-hydration-matches)讲怎样让日期和数字一致，[只在浏览器里绘制的组件](#components-that-draw-only-in-the-browser)讲怎样让只在浏览器里用的组件不进服务端渲染。`tifa dev` 也会对会造成不一致的调用发出警告（见[`tifa dev` 里的警告](#warnings-in-tifa-dev)）。浏览器扩展在 React 加载前改了 HTML，也会得到同样的信息。
 
 ## 服务端渲染有什么 {#what-the-server-render-has}
 
@@ -90,7 +100,7 @@ export default function StatsPage() {
 - `.client.tsx` 文件 import 的任何东西，都不会进入 SSR 包。在浏览器里，它是一个单独的 chunk，在组件第一次渲染时才获取（获取从那次渲染开始，不等水合结束），即使页面本身属于入口脚本（根布局就是）也一样。
 - 第一次时，组件会比页面的其余部分晚一会儿才出现，因为它的代码要先到。模块会被保留，所以之后再挂载（离开这个页面再回来）会立刻显示组件，没有占位元素，也不会再获取一次。如果获取失败，组件会抛出错误，最近的 `ErrorBoundary` 会显示出来。之后再挂载会重新获取。
 
-这样把只在浏览器里用的库挡在 SSR 包之外，让示例商店的 SSR 包小了三分之一，统计页的渲染快了 21%。完整的数字见 [优化](https://github.com/liustack/tifa/blob/v0.12.10/docs/studies/optimizations.md#build)。
+这样把只在浏览器里用的库挡在 SSR 包之外，让示例商店的 SSR 包小了三分之一，统计页的渲染快了 21%。完整的数字见 [优化](https://github.com/liustack/tifa/blob/v0.12.11/docs/studies/optimizations.md#build)。
 
 ## 服务端渲染里的 Intl {#intl-in-server-rendering}
 
@@ -141,7 +151,7 @@ export default function ReceiptPage() {
 
 ### `tifa dev` 里的 console {#console-in-tifa-dev}
 
-在 [`tifa dev`](/docs/build-and-deploy/dev) 下，页面在服务器上渲染时打印的内容会进入应用的日志，也就是 `tifa dev` 的终端，以及 `tifa dev logs` 打印的内容。每一行都带着页面和这次调用在你源码中的位置：
+在 [开发服务器和热重载](/docs/build-and-deploy/dev) 下，页面在服务器上渲染时打印的内容会进入应用的日志，也就是 `tifa dev` 的终端，以及 `tifa dev logs` 打印的内容。每一行都带着页面和这次调用在你源码中的位置：
 
 ```text
 2026/11/26 08:00:00 INFO console.log: cart {"items":3} path=/store/cart at=app/store/cart/page.tsx:14:5
@@ -153,7 +163,7 @@ export default function ReceiptPage() {
 
 ### `tifa dev` 里的警告 {#warnings-in-tifa-dev}
 
-在 [`tifa dev`](/docs/build-and-deploy/dev) 下，如果某次渲染调用了不带语言区域的 Intl 构造函数或 `toLocale*` 方法，或者不带 `timeZone` 的日期相关调用，就会记录一条警告，里面有这次调用在你源码中的位置和它的调用栈：
+在 [开发服务器和热重载](/docs/build-and-deploy/dev) 下，如果某次渲染调用了不带语言区域的 Intl 构造函数或 `toLocale*` 方法，或者不带 `timeZone` 的日期相关调用，就会记录一条警告，里面有这次调用在你源码中的位置和它的调用栈：
 
 ```text
 2026/10/16 08:00:00 tifa: ssr: Number.prototype.toLocaleString without a locale at app/orders/order+/items.tsx:12:7. The server formats in en-US and UTC, a browser in the language and time zone of its user, so the text can differ from the HTML and React reports a hydration mismatch. Pass the locale and, for a date, the timeZone, from data Load returns, as in toLocaleDateString('zh-CN', {timeZone: 'Asia/Shanghai'}), or format in a useEffect.

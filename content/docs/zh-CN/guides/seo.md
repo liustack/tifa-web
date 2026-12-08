@@ -1,6 +1,6 @@
 ---
-title: 搜索引擎和语言模型
-description: 让搜索引擎通过 sitemap 找到每个公开页面，让 ChatGPT、Claude 以 Markdown 读到你的文章，分享出去的链接带上卡片。
+title: SEO、站点地图和 llms.txt
+description: 让搜索引擎通过站点地图找到每个公开页面，让 ChatGPT 和 Claude 通过 llms.txt 读到文章，并让分享的链接显示卡片。
 source: docs/guides/seo.zh-CN.md
 group: 做法
 groupOrder: 3
@@ -8,9 +8,9 @@ order: 8
 ---
 
 
-你希望别人能在搜索结果里，以及在 ChatGPT、Claude 这类工具的回答里找到你的站点。做完之后，搜索引擎会拿到一份 sitemap，里面有每个公开页面、它的日期和它其他语言的版本，语言模型会拿到一份简短的站点索引，以及你的文章的 Markdown 文本。
+你希望别人能在搜索结果里，以及在 ChatGPT、Claude 这类工具的回答里找到你的站点。做完之后，搜索引擎会拿到一份 sitemap，里面有每个公开页面、它的日期和它其他语言的版本，语言模型会拿到一份简短的站点索引（llms.txt），以及你的文章的 Markdown 文本。
 
-这一切来自一个设置和一个函数。下面的代码来自 [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.12.10/test/apps/i18n) 和 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop/app/sitemap.go)。
+这一切来自一个设置和一个函数。下面的代码来自 [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.12.11/test/apps/i18n) 和 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop/app/sitemap.go)。
 
 ## 打开它 {#turn-it-on}
 
@@ -68,7 +68,7 @@ func Load(c *tifa.Ctx) (Page, error) {
 	if err != nil {
 		return Page{}, err
 	}
-	return Page{Name: p.Name, Summary: p.Summary, Image: "/og/" + p.ID + ".png"}, nil
+	return Page{Name: p.Name, Summary: p.Summary, Image: "/og/" + p.ID + ".jpg"}, nil
 }
 ```
 
@@ -87,9 +87,13 @@ export const head = ({ loaderData }: { loaderData?: PageData }) => ({
 })
 ```
 
-- `og:image` 必须是带协议和主机的完整 URL，因为爬虫不会按页面地址去解析路径。写一个以单个 `/` 开头的路径，比如 `/og/kettle.png`，Tifa 会在前面加上 `site.url`。`og:image:url`、`og:image:secure_url` 和 `twitter:image` 也一样，在服务器上和在浏览器里导航之后都是如此。完整 URL，或以 `//` 开头的 URL，保持你写的样子。没有 `site.url` 时什么都不改，所以路径还是路径。
-- 固定的图放进 `public/`，比如 `public/og/default.png`，它在 `/og/default.png` 上提供，名字不变。每个页面不同的图，可以用应用里一个写出它的 GET 路由。不要用 import 导入它，因为导入的文件会得到带哈希的名字，每次构建都会变，而爬虫会留着旧卡片。
-- 图做成 1200 乘 630 像素，比例约 1.91 比 1，这样能铺满大多数应用的大卡片。PNG 或 JPEG，小于 5 MB。
+- `og:image` 必须是带协议和主机的完整 URL，因为爬虫不会按页面地址去解析路径。写一个以单个 `/` 开头的路径，比如 `/og/kettle.jpg`，Tifa 会在前面加上 `site.url`。`og:image:url`、`og:image:secure_url` 和 `twitter:image` 也一样，在服务器上和在浏览器里导航之后都是如此。完整 URL，或以 `//` 开头的 URL，保持你写的样子。没有 `site.url` 时什么都不改，所以路径还是路径。
+- 固定的图放进 `public/`，比如 `public/og/default.jpg`，它在 `/og/default.jpg` 上提供，名字不变。每个页面不同的图，可以用应用里一个写出它的 GET 路由。不要用 import 导入它，因为导入的文件会得到带哈希的名字，每次构建都会变，而爬虫会留着旧卡片。
+- 图做成 1200 乘 630 像素，比例约 1.91 比 1，用 JPEG，小于 300 KB。这样能铺满大多数应用的大卡片。超过 300 KB 时 WhatsApp 可能不显示图片，而 Facebook 最大收 8 MB，LinkedIn 和 X 收 5 MB，所以直接从相机或设计工具出来的封面常常太大。加上 `og:image:width` 和 `og:image:height`，写图片的真实尺寸，这样爬虫不用先读图片就能画出卡片。Tifa 不缩放图片：从大图做一次卡片图，放进 `public/`。用 [sharp-cli](https://github.com/vseventer/sharp-cli) 时，下面这条从中间裁出 1200 乘 630：
+
+  ```sh
+  pnpm dlx sharp-cli -i cover.png -o public/og/cover.jpg -f jpeg -q 80 --mozjpeg resize 1200 630
+  ```
 - `twitter:card` 设为 `summary_large_image` 是请求大卡片。不设的话，X 显示小卡片。标题和描述取自 `og:` 标签。
 - 路由里的标签，会替换上层布局里同一个 `property` 或 `name` 的标签。一个路由写了同名的多个标签，比如两个 `og:image`，就全部保留，并丢掉外层的。所以把默认卡片放在根布局的 `documentHead` 里，让页面去覆盖它。
 
@@ -284,7 +288,7 @@ sitemap、`llms` 文件和 Markdown 版本和其他请求一样：`OnRequest` �
 
 ## 测试它 {#test-it}
 
-`tifatest.Start` 运行整个应用，包括 `OnStart`，所以测试可以像搜索引擎那样读 sitemap（取自 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop/app/sitemap_test.go)）：
+`tifatest.Start` 运行整个应用，包括 `OnStart`，所以测试可以像搜索引擎那样读 sitemap（取自 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop/app/sitemap_test.go)）：
 
 ```go
 func TestSitemapListsTheStorefront(t *testing.T) {

@@ -1,5 +1,5 @@
 ---
-title: 响应头和跨站写入
+title: 安全响应头、CSP 和跨源 403
 description: 修好报 cross-origin request detected 的 403，允许别的网站嵌入页面，开启 CSP 又不挡住自己的脚本。
 source: docs/build-and-deploy/headers-and-origins.zh-CN.md
 group: 构建与部署
@@ -8,7 +8,7 @@ order: 20
 ---
 
 
-Tifa 会发出安全头，并拒绝来自另一个站点的写入。这一篇讲怎样改它们。
+Tifa 会发出安全响应头，并拒绝来自另一个站点的写入，答 403 和 `cross-origin request detected`。这一篇讲怎样改安全响应头，怎样设置 Content-Security-Policy（CSP），以及怎样允许一次跨源的写入。
 
 ## 安全头 {#security-headers}
 

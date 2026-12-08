@@ -1,6 +1,6 @@
 ---
-title: 组织一个应用
-description: 决定类型、查询和数据库这类共享客户端放在哪里，让导入只朝一个方向走，领域变大时也能解开导入循环。
+title: 项目结构
+description: 决定类型、查询和数据库这类共享客户端放在 Go Web 应用的哪里，让导入只朝一个方向走，并解开导入循环。
 source: docs/start/structure.zh-CN.md
 group: 开始
 groupOrder: 1
@@ -8,7 +8,7 @@ order: 4
 ---
 
 
-这一页说明应用里每个文件该放在哪里。为什么这样组织，见 [理念](/docs/start/philosophy)。Tifa 读取的每个文件名和文件夹名，都列在一页里：[约定](/docs/reference/conventions)。Tifa 自己内部是怎么工作的，见 [架构](https://github.com/liustack/tifa/blob/v0.12.10/docs/internals/architecture.md)。
+这一篇讲项目结构：Tifa 应用里每个文件该放在哪里，以及怎样避免 Go 包互相导入、绕成一个圈。为什么这样组织，见 [理念](/docs/start/philosophy)。Tifa 读取的每个文件名和文件夹名，都列在一页里：[约定](/docs/reference/conventions)。Tifa 自己内部是怎么工作的，见 [架构](https://github.com/liustack/tifa/blob/v0.12.11/docs/internals/architecture.md)。
 
 一个应用分三部分，导入只有一个方向，从上往下：
 
@@ -50,7 +50,7 @@ myapp/
 
 一个域住在 `app/` 下它自己的文件夹里，和显示它的页面放在一起。
 
-- **代码放哪里。** 一个域在它的文件夹里有一个以它命名的文件：`app/projects/project.go` 里是 `package projects`。当一个域有列表页和每项一个页面时，它的代码放在列表文件夹（`orders/`）里，不放在单个条目的文件夹（`order+/`）里。列表文件夹不需要有页面：在 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop) 里，订单列在项目页面上，`orders/` 里有这个域，以及创建订单的 `POST`。
+- **代码放哪里。** 一个域在它的文件夹里有一个以它命名的文件：`app/projects/project.go` 里是 `package projects`。当一个域有列表页和每项一个页面时，它的代码放在列表文件夹（`orders/`）里，不放在单个条目的文件夹（`order+/`）里。列表文件夹不需要有页面：在 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop) 里，订单列在项目页面上，`orders/` 里有这个域，以及创建订单的 `POST`。
 - **包名。** 字面的文件夹用它自己的名字（`projects`、`orders`）。参数文件夹用参数名（`project+` 里是 `package project`），和 [app.md](/docs/pages-and-data/routing#urls-come-from-folders) 里一样。`app/` 本身是 `package app`：里面放首页的路由和 `hooks.go`。
 - **页面使用域。** 同一个文件夹里的页面是同一个包，直接调用域。下面的页面则导入它：
 
@@ -149,7 +149,7 @@ func GetTodo(ctx context.Context, id int64) (Todo, error) {
 - **不设放杂物的包。** 不要在根目录旁边放 `infra/`、`common/` 或 `middleware/` 这种什么都装的包。在 Go 里，中间件是一个 `func(http.Handler) http.Handler`，而路由的中间件就是 `app/hooks.go` 里的 `OnRequest`。
 - **请求里的值**，比如已登录的用户，搭在标准 context 上：`OnRequest` 把 `c.WithContext(context.WithValue(...))` 传给 `next`，域提供一个带类型的 getter。
 - **参数** 在只有部分调用者要传不同的值时就可以用。需要时钟、限制或客户端的函数，可以把它作为参数接收。
-- **测试** 替换变量（`myapp.DB = openTestDB(t)`），或者把假的实现作为参数传入。接口要声明在使用它的包里，而且只有真的有两个实现时才声明，比如真实的和假的。路由代码用 `tifatest.NewCtx` 造的 Ctx 来测试，见 [测试](/docs/pages-and-data/testing-apps)。
+- **测试** 替换变量（`myapp.DB = openTestDB(t)`），或者把假的实现作为参数传入。接口要声明在使用它的包里，而且只有真的有两个实现时才声明，比如真实的和假的。路由代码用 `tifatest.NewCtx` 造的 Ctx 来测试，见 [测试 Go 处理函数](/docs/pages-and-data/testing-apps)。
 - 不要在 `init()` 里做设置，也不要在包级变量初始化时读取资源。资源只有在 `OnStart` 运行之后才存在。
 
 ## 3. app/hooks.go 把应用接起来 {#3-apphooksgo-wires-the-app}
@@ -158,7 +158,7 @@ func GetTodo(ctx context.Context, id int64) (Todo, error) {
 
 - **打开和关闭。** `OnStart` 按顺序打开根包里的共享资源，`OnShutdown` 按相反的顺序关闭它们。
 - **接上各个域提供的东西。** 域提供的是普通函数，比如某个后台工作队列的处理函数，`OnStart` 调用 `startBackground()`，由它为每一个启动一个 worker。见[需要某个域的代码的任务](/docs/guides/jobs#a-job-that-needs-code-of-a-domain)。
-- **启动后台工作**，用它自己的 context，并且在 `OnShutdown` 里，在它用到的资源关闭之前把它停下。见[后台任务](/docs/guides/jobs)。
+- **启动后台工作**，用它自己的 context，并且在 `OnShutdown` 里，在它用到的资源关闭之前把它停下。见[后台任务和定时任务（cron）](/docs/guides/jobs)。
 - **设置服务器**：日志处理器、会话存储、用 `tifa.SetHTTPHandler` 加的 `net/http` 中间件，还有 sitemap。见[在 OnStart 里设置](/docs/pages-and-data/hooks#setting-up-in-onstart)。
 
-hooks 本身，包括 `OnRequest`、`OnError` 和 `OnCommand`，见 [Hooks](/docs/pages-and-data/hooks)。JavaScript 一侧的设置见 [`app/setup.ts`](/docs/pages-and-data/hooks#setupts)。
+hooks 本身，包括 `OnRequest`、`OnError` 和 `OnCommand`，见 [中间件、启动和优雅关闭](/docs/pages-and-data/hooks)。JavaScript 一侧的设置见 [`app/setup.ts`](/docs/pages-and-data/hooks#setupts)。

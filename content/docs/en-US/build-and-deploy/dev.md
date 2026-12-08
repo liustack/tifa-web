@@ -1,12 +1,14 @@
 ---
-title: tifa dev
-description: Run your app locally with tifa dev, know what it starts and which files it writes, and keep it working on Windows and in large apps.
+title: Dev server and hot reload
+description: Run your app locally with a dev server that hot reloads React components and restarts on a Go change, in large apps and on Windows too.
 source: docs/build-and-deploy/dev.md
 group: Build and deploy
 groupOrder: 4
 order: 2
 ---
 
+
+`tifa dev` is the dev server of a Tifa app, with hot reload: a change to a React component reaches the open page through Vite without losing its state, and a change to Go code rebuilds and restarts the program.
 
 ```sh
 tifa dev [--dir app-root] [--addr 127.0.0.1:9527] [--background] [--debug-info] [--ssr runner|bundle]

@@ -1,6 +1,6 @@
 ---
-title: 表单
-description: 做一个表单：每个填错的字段下显示 Go 返回的错误，不会重复提交，服务器还在保存时新内容就先显示出来。
+title: 表单和校验
+description: 做一个带校验的表单，在每个无效字段下显示 Go 返回的错误，不会重复提交，并在服务器保存时立刻显示新条目。
 source: docs/guides/forms.zh-CN.md
 group: 做法
 groupOrder: 3
@@ -8,9 +8,9 @@ order: 1
 ---
 
 
-一本留言簿。访客输入名字和留言，Go 一侧检查并保存留言，页面显示它。做完之后，表单会在每个错误的输入下面显示错误，发送时禁用按钮，立刻显示新留言，并在服务器回答之后加载真实的列表。
+一本带校验的留言簿表单。访客输入名字和留言，Go 一侧检查并保存留言，页面显示它。做完之后，表单用 `useActionState` 保存自己的状态，在每个无效字段下面显示错误，发送时禁用按钮，用 `useOptimistic` 立刻显示新留言，并在服务器回答之后加载真实的列表。
 
-这些代码是照写出来的样子运行过的。一共两个文件。参考文档说明了每个调用做什么：[方法处理函数](/docs/pages-and-data/handlers#method-handlers-with-input-and-result)、[从浏览器调用它们](/docs/pages-and-data/handlers#calling-method-handlers-from-the-browser)。
+这些代码是照写出来的样子运行过的。一共两个文件。参考文档说明了每个调用做什么：[POST 处理函数](/docs/pages-and-data/handlers#method-handlers-with-input-and-result)、[从浏览器调用它们](/docs/pages-and-data/handlers#calling-method-handlers-from-the-browser)。
 
 ## Go 一侧 {#the-go-side}
 
@@ -201,7 +201,7 @@ function Field({ label, name, state }: { label: string; name: 'name' | 'text'; s
 
 ## 取舍 {#decisions}
 
-**用 React hooks 还是表单库。** 这三个 hooks（`useActionState`、`useFormStatus`、`useOptimistic`，见 [useActionState](https://react.dev/reference/react/useActionState) 和 [useFormStatus](https://react.dev/reference/react-dom/hooks/useFormStatus)）足够应付几个字段、没有客户端规则的表单。字段很多、规则要在访客输入时运行，或者有字段数组时，就用库。`examples/shop` 用 react-hook-form 加一个 Zod schema（`app/projects/project+/orders/order+/ship-form.tsx`），[服务端渲染](/docs/pages-and-data/server-render#libraries-that-render-differently-on-the-server) 列出了为它在服务器上要做什么。Tifa 这一部分对任何库都一样：捕获 `TifaError`，把 `e.fields` 交给库设置错误的办法。对 react-hook-form 就是 `form.setError(name, { message })`。
+**用 React hooks 还是表单库。** 这三个 hooks（`useActionState`、`useFormStatus`、`useOptimistic`，见 [useActionState](https://react.dev/reference/react/useActionState) 和 [useFormStatus](https://react.dev/reference/react-dom/hooks/useFormStatus)）足够应付几个字段、没有客户端规则的表单。字段很多、规则要在访客输入时运行，或者有字段数组时，就用库。`examples/shop` 用 react-hook-form 加一个 Zod schema（`app/projects/project+/orders/order+/ship-form.tsx`），[服务端渲染和水合错误](/docs/pages-and-data/server-render#libraries-that-render-differently-on-the-server) 列出了为它在服务器上要做什么。Tifa 这一部分对任何库都一样：捕获 `TifaError`，把 `e.fields` 交给库设置错误的办法。对 react-hook-form 就是 `form.setError(name, { message })`。
 
 **水合之前让按钮保持禁用。** 用函数作为 `action` 时，服务器会写出 `action="javascript:throw new Error('React form unexpectedly submitted.')"`。在脚本运行之前，表单什么也发不出去，在输入框里按 Enter 就会碰上这个。`useHydrated` 让按钮在那之前一直禁用，这也挡住了 Enter 键。
 

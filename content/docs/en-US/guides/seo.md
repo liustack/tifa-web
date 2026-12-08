@@ -1,6 +1,6 @@
 ---
-title: Search engines and language models
-description: Let search engines find every public page through a sitemap, let ChatGPT and Claude read your posts as Markdown, and make shared links show a card.
+title: SEO, sitemaps and llms.txt
+description: Let search engines find every public page through a sitemap, let ChatGPT and Claude read your posts through llms.txt, and make shared links show a card.
 source: docs/guides/seo.md
 group: Guides
 groupOrder: 3
@@ -8,9 +8,9 @@ order: 8
 ---
 
 
-You want people to find your site in search results and in the answers of ChatGPT, Claude and the like. By the end, search engines get a sitemap of every public page with its date and its versions in other languages, and language models get a short index of the site and the text of your posts as Markdown.
+You want people to find your site in search results and in the answers of ChatGPT, Claude and the like. By the end, search engines get a sitemap of every public page with its date and its versions in other languages, and language models get a short index of the site (llms.txt) and the text of your posts as Markdown.
 
-It all comes from one setting and one function. The code below is from [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.12.10/test/apps/i18n) and [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop/app/sitemap.go).
+It all comes from one setting and one function. The code below is from [test/apps/i18n](https://github.com/liustack/tifa/blob/v0.12.11/test/apps/i18n) and [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop/app/sitemap.go).
 
 ## Turn it on
 
@@ -68,7 +68,7 @@ func Load(c *tifa.Ctx) (Page, error) {
 	if err != nil {
 		return Page{}, err
 	}
-	return Page{Name: p.Name, Summary: p.Summary, Image: "/og/" + p.ID + ".png"}, nil
+	return Page{Name: p.Name, Summary: p.Summary, Image: "/og/" + p.ID + ".jpg"}, nil
 }
 ```
 
@@ -87,9 +87,13 @@ export const head = ({ loaderData }: { loaderData?: PageData }) => ({
 })
 ```
 
-- `og:image` must be a full URL with the scheme and host, since crawlers do not resolve a path against the page. Write a path that starts with one `/`, such as `/og/kettle.png`, and Tifa puts `site.url` in front of it. The same goes for `og:image:url`, `og:image:secure_url` and `twitter:image`, on the server and after a navigation in the browser. A full URL, or one that starts with `//`, stays as you wrote it. Without `site.url` nothing is changed, so a path stays a path.
-- Put a fixed image in `public/`, such as `public/og/default.png`, which is served at `/og/default.png` with the name unchanged. An image that differs per page can be a GET route of the app that writes it. Do not import it, since an imported file gets a hashed name that changes with the build and crawlers keep the old card.
-- Make the image 1200 by 630 pixels, a ratio of about 1.91 to 1. That fills the large card of most apps. PNG or JPEG, under 5 MB.
+- `og:image` must be a full URL with the scheme and host, since crawlers do not resolve a path against the page. Write a path that starts with one `/`, such as `/og/kettle.jpg`, and Tifa puts `site.url` in front of it. The same goes for `og:image:url`, `og:image:secure_url` and `twitter:image`, on the server and after a navigation in the browser. A full URL, or one that starts with `//`, stays as you wrote it. Without `site.url` nothing is changed, so a path stays a path.
+- Put a fixed image in `public/`, such as `public/og/default.jpg`, which is served at `/og/default.jpg` with the name unchanged. An image that differs per page can be a GET route of the app that writes it. Do not import it, since an imported file gets a hashed name that changes with the build and crawlers keep the old card.
+- Make the image 1200 by 630 pixels, a ratio of about 1.91 to 1, as a JPEG under 300 KB. That fills the large card of most apps. WhatsApp may show no image above 300 KB, while Facebook takes up to 8 MB and LinkedIn and X 5 MB, so a cover straight from a camera or a design tool is often too big. Add `og:image:width` and `og:image:height` with its real size, so a crawler can draw the card before it has read the image. Tifa does not resize images: make the card once from the larger picture and put it in `public/`. With [sharp-cli](https://github.com/vseventer/sharp-cli), this crops the middle to 1200 by 630:
+
+  ```sh
+  pnpm dlx sharp-cli -i cover.png -o public/og/cover.jpg -f jpeg -q 80 --mozjpeg resize 1200 630
+  ```
 - `twitter:card` set to `summary_large_image` asks for the large card. Without it, X shows a small one. Titles and descriptions come from the `og:` tags.
 - A tag of a route replaces the tag of the same `property` or `name` from the Layouts above it. A route that writes several tags of one name, such as two `og:image`, keeps all of them and drops the outer ones. So put the default card in the root Layout's `documentHead` and let a page override it.
 
@@ -284,7 +288,7 @@ An error the function itself returns, such as a failed query, is an unexpected e
 
 ## Test it
 
-`tifatest.Start` runs the whole app, `OnStart` included, so a test can read the sitemap the way a search engine does (from [examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop/app/sitemap_test.go)):
+`tifatest.Start` runs the whole app, `OnStart` included, so a test can read the sitemap the way a search engine does (from [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop/app/sitemap_test.go)):
 
 ```go
 func TestSitemapListsTheStorefront(t *testing.T) {

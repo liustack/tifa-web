@@ -1,12 +1,22 @@
 ---
-title: The server render
-description: Know which browser and Node APIs a page has while it renders in Go, and fix a page that fails to render or whose dates do not hydrate.
+title: Server rendering and hydration errors
+description: Fix "window is not defined" and "Hydration failed" in a server-rendered React page, and know which browser and Node APIs the Go server render has.
 source: docs/pages-and-data/server-render.md
 group: Pages and data
 groupOrder: 2
 order: 12
 ---
 
+
+A page that uses `window` or `document` while it renders on the server fails with `window is not defined` or `document is not defined` (in Tifa the engine words it `ReferenceError: 'window' is not defined`). A page whose first render in the browser differs from the HTML the server wrote makes React report "Hydration failed because the initial UI does not match what was rendered on the server" (React 19 words it "Hydration failed because the server rendered HTML didn't match the client"). Below you find what the server render has and lacks, and how to fix both.
+
+## Fix `window is not defined` and `document is not defined`
+
+The server render runs in a VM with no browser, so `window`, `document`, `navigator` and `localStorage` do not exist there. A component that reads one while it renders makes the render fail. Under `tifa dev` the 500 page shows the error and the line of your source, and a built program answers a plain 500 page without the error text. Use them in `useEffect` or in an event handler, or load the component with `clientOnly` or from a `.client.tsx` file (see [Components that draw only in the browser](#components-that-draw-only-in-the-browser)). The full list of what the VM has and lacks is in [What the server render has](#what-the-server-render-has).
+
+## Hydration failed because the initial UI does not match
+
+React reports this in the browser when the first render there gives other HTML than the server wrote. In a Tifa page the usual causes are text that depends on the time zone or the language of the browser, the current time, a random value, and a component that draws something else in the browser. [Formatting so hydration matches](#formatting-so-hydration-matches) shows how to make dates and numbers match, and [Components that draw only in the browser](#components-that-draw-only-in-the-browser) how to keep a browser-only component out of the server render. `tifa dev` warns about the calls that cause a mismatch (see [Warnings in `tifa dev`](#warnings-in-tifa-dev)). A browser extension that changes the HTML before React loads gives the same message.
 
 ## What the server render has
 
@@ -90,7 +100,7 @@ export default function StatsPage() {
 - Nothing the `.client.tsx` file imports reaches the SSR bundle. In the browser it is a chunk of its own, fetched the first time the component renders in the browser (the fetch starts with that first render, not after hydration), also when the page itself is part of the entry script (the root Layout is).
 - The component shows a moment after the rest of the page the first time, since its code has to arrive. The module is kept, so a later mount (going away from the page and back) shows the component at once, without the placeholder and without a new fetch. If the fetch fails, the component throws and the nearest `ErrorBoundary` shows. A later mount tries the fetch again.
 
-Keeping a browser-only library out of the SSR bundle this way made the bundle of the example shop a third smaller and its stats page render 21% faster. [Optimizations](https://github.com/liustack/tifa/blob/v0.12.10/docs/studies/optimizations.md#build) has the full numbers.
+Keeping a browser-only library out of the SSR bundle this way made the bundle of the example shop a third smaller and its stats page render 21% faster. [Optimizations](https://github.com/liustack/tifa/blob/v0.12.11/docs/studies/optimizations.md#build) has the full numbers.
 
 ## Intl in server rendering
 

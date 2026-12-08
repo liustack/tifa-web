@@ -1,12 +1,14 @@
 ---
-title: 和编程 agent 一起用 Tifa
-description: 让 Claude Code、Cursor、Codex 等编程 agent 掌握你的应用所用 Tifa 版本的约定和文档，并让它们一直保持最新。
+title: AGENTS.md 和编程 agent
+description: 把 AGENTS.md 和你的应用所用 Tifa 版本的文档交给 Claude Code、Cursor、Codex 或别的编程 agent，并让它们保持最新。
 source: docs/start/agents.zh-CN.md
 group: 开始
 groupOrder: 1
 order: 5
 ---
 
+
+Claude Code、Cursor、Codex 这类编程 agent 会读项目里的 `AGENTS.md` 文件，有些也读 skill。Tifa 按你的应用所用的版本为它写好这两样，agent 就知道约定是什么，文档在哪里。
 
 ## 新建应用 {#start-an-app}
 

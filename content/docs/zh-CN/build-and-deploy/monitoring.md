@@ -1,6 +1,6 @@
 ---
-title: 观察运行中的应用
-description: 从运行数字判断机器是否需要更多 CPU、内存或更大的渲染记忆，并把它们连同你自己的统计交给 Prometheus。
+title: 监控和 Prometheus 指标
+description: 从数字判断机器是否需要更多 CPU、更多内存或更大的渲染记忆，并用自己的统计数字喂给 Prometheus 指标。
 source: docs/build-and-deploy/monitoring.zh-CN.md
 group: 构建与部署
 groupOrder: 4
@@ -8,7 +8,7 @@ order: 25
 ---
 
 
-`tifa.Stats()` 告诉你程序有多忙，[渲染记忆 memo](/docs/reference/memo) 省下了多少渲染，Go 运行时用了多少内存和 CPU，还有你的应用为它用的库和自己的代码加上的统计。在你自己的一个路由里读它，按你的监控系统要的格式写出来，在应用变慢、机器显得太小或太大时看一看。Tifa 自己没有指标路由，`/healthz` 健康检查见[手动部署](/docs/build-and-deploy/deploy-by-hand#health-check)。
+`tifa.Stats()` 是监控 Tifa 应用的办法：它告诉你程序有多忙，[渲染记忆 memo](/docs/reference/memo) 省下了多少渲染，Go 运行时用了多少内存和 CPU，还有你的应用为它用的库和自己的代码加上的统计。在你自己的一个路由里读它，按你的监控系统要的格式写出来（比如 Prometheus 指标），在应用变慢、机器显得太小或太大时看一看。Tifa 自己没有指标路由，`/healthz` 健康检查见[用 systemd 手动部署](/docs/build-and-deploy/deploy-by-hand#health-check)。
 
 ## 它返回什么 {#what-it-returns}
 

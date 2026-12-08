@@ -1,6 +1,6 @@
 ---
-title: 上传文件
-description: 让访客上传图片或附件，拒绝过大或类型不对的文件，把其余的存好并提供访问。
+title: 文件上传
+description: 在 Go 应用里让访客上传文件：设置大小上限，检查文件类型，保存文件，再把它提供回去。
 source: docs/guides/uploads.zh-CN.md
 group: 做法
 groupOrder: 3
@@ -8,13 +8,13 @@ order: 4
 ---
 
 
-一个让访客上传带标题的图片、并看到它们列表的页面。处理函数检查标题、大小和文件种类，把文件保存在一个文件夹里，再把它提供回去。
+从表单到文件夹的 Go 文件上传：访客上传带标题的图片，并看到它们列表。处理函数检查标题、大小上限和文件类型，把文件保存在一个文件夹里，再把它提供回去。
 
 这些代码是照写出来的样子运行过的：它就是 Tifa 仓库里的应用 `test/apps/upload`，端到端测试会构建它并在浏览器里操作它。这里用到的调用的参考文档：[输入里的文件](/docs/pages-and-data/handlers#files-in-the-input)、[路由的请求体上限和读取时间](/docs/pages-and-data/handlers#body-limit-and-read-time-of-a-route)、[应用的选项](/docs/build-and-deploy/config#options-of-the-app)。
 
 ## 文件如何到达处理函数 {#how-a-file-gets-to-the-handler}
 
-POST、PUT 或 PATCH 处理函数的输入里，类型为 `*multipart.FileHeader` 的字段保存文件（`[]*multipart.FileHeader` 保存多个）。其余的和 [表单](/docs/guides/forms) 里一样：
+POST、PUT 或 PATCH 处理函数的输入里，类型为 `*multipart.FileHeader` 的字段保存文件（`[]*multipart.FileHeader` 保存多个）。其余的和 [表单和校验](/docs/guides/forms) 里一样：
 
 - 生成的函数把文件当作 `Blob` 接收，文件输入框里的 `File` 也包括在内，并把输入作为 multipart 表单发出。页面像调用任何其他处理函数一样调用它，被拒绝时会抛出 `TifaError`，带着每个字段的消息。
 - 文本字段按它们的 `json` 名字填入输入，文件填入它自己的字段，然后运行 `Validate`。所以缺少文件时，消息会显示在它的输入框下面，和缺少标题一样。
@@ -434,7 +434,7 @@ func TestPOSTRefusesText(t *testing.T) {
 }
 ```
 
-这个测试直接调用处理函数：`Validate`、请求体上限和读取时间是服务器的部分，见 [测试](/docs/pages-and-data/testing-apps)。
+这个测试直接调用处理函数：`Validate`、请求体上限和读取时间是服务器的部分，见 [测试 Go 处理函数](/docs/pages-and-data/testing-apps)。
 
 ## 取舍 {#decisions}
 

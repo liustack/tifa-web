@@ -1,12 +1,14 @@
 ---
 title: 从 GitHub Actions 部署
-description: 让推到指定分支的提交在 CI 通过后自动部署，runner 可以直连服务器，也可以经 Cloudflare 或 Tailscale。
+description: CI 通过后，每次 push 到你的分支就通过 ssh 部署，runner 可以直接、经 Cloudflare 或经 Tailscale 连到你的服务器。
 source: docs/build-and-deploy/deploy-github-actions.zh-CN.md
 group: 构建与部署
 groupOrder: 4
 order: 12
 ---
 
+
+要用 GitHub Actions 通过 ssh 部署，在 `tifa.yaml` 的 `deploy` 部分加上 `auto`：CI 通过后，每次 push 到你的分支就会部署，发布失败会回滚。
 
 在 `tifa.yaml` 的 `deploy` 部分加上 `auto: {}` 这个块，运行 `go tool tifa deploy setup`，然后提交并 push 它写出的工作流。setup 需要访问 GitHub（gh 已登录，或者有令牌，见下）和已经 push 到 GitHub 仓库的应用。之后 Actions 会构建应用并运行 `go tool tifa deploy`。
 

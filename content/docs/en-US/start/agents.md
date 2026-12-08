@@ -1,12 +1,14 @@
 ---
-title: Use Tifa with a coding agent
-description: Give Claude Code, Cursor, Codex or another coding agent the conventions and docs of the Tifa version your app uses, and keep them current.
+title: AGENTS.md and coding agents
+description: Give Claude Code, Cursor, Codex or another coding agent the AGENTS.md and the docs of the Tifa version your app uses, and keep them up to date.
 source: docs/start/agents.md
 group: Start
 groupOrder: 1
 order: 5
 ---
 
+
+Coding agents such as Claude Code, Cursor and Codex read an `AGENTS.md` file in your project, and some read skills too. Tifa writes both for your app, from the Tifa version it uses, so the agent knows the conventions and where the docs are.
 
 ## Start an app
 

@@ -1,6 +1,6 @@
 ---
 title: 用 Google 或 GitHub 登录
-description: 加上用 Google 或 GitHub 登录，决定什么时候可以关联已有账号，并在不连服务商的情况下测试回调。
+description: 加上基于 OAuth 2.0 的 Google 或 GitHub 登录，决定什么时候可以并入已有账号，并在没有服务商的情况下测试回调。
 source: docs/guides/oauth.zh-CN.md
 group: 做法
 groupOrder: 3
@@ -8,7 +8,7 @@ order: 15
 ---
 
 
-访客点一个按钮，在服务商那里同意，然后回来时已经登录了。Tifa 保存会话（[会话](/docs/pages-and-data/sessions)），访客是谁由服务商说了算。你的代码把访客送出去，检查他回来的路，再调用 `tifa.SetSession`，就像 [登录与退出](/docs/guides/sign-in) 在密码通过之后做的那样。Tifa 自己没有 OAuth。用的库是 `golang.org/x/oauth2`。
+Google 或 GitHub 登录走的是 OAuth 2.0：访客点一个按钮，在服务商那里同意，然后回来时已经登录了。Tifa 保存会话（[会话](/docs/pages-and-data/sessions)），访客是谁由服务商说了算。你的代码把访客送出去，检查他回来的路，再调用 `tifa.SetSession`，就像 [登录与退出](/docs/guides/sign-in) 在密码通过之后做的那样。Tifa 自己没有 OAuth。用的库是 `golang.org/x/oauth2`。
 
 端点来自 `oauth2` 的 `google` 和 `github` 包。每个服务商请你用真实账号亲手试一次。
 

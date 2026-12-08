@@ -1,6 +1,6 @@
 ---
 title: 登录和退出
-description: 加上邮箱加密码登录，不让未登录的访客看到私密页面，登录后把人带回他原本要去的页面。
+description: 加上邮箱和密码登录，密码以哈希保存，不让未登录的访客看到私有页面，登录后把人送回他要去的页面。
 source: docs/guides/sign-in.zh-CN.md
 group: 做法
 groupOrder: 3
@@ -8,7 +8,7 @@ order: 3
 ---
 
 
-访问者用邮箱和密码登录，看到只有自己能打开的账号页，然后退出。会话由 Tifa 负责保管：随机令牌、cookie 和过期时间。你的代码做三件事：保存并检查密码，说明什么时候某人登录或退出，决定谁能看到什么。
+用邮箱和密码登录：访问者登录，看到只有自己能打开的账号页，然后退出。密码用 argon2id 哈希。会话由 Tifa 负责保管：随机令牌、会话 cookie 和过期时间。你的代码做三件事：保存并检查密码，说明什么时候某人登录或退出，决定谁能看到什么。
 
 这里的代码都是按所写的样子运行过的（用 `go tool tifa check`，并在浏览器里试过）。每个会话调用做什么、cookie 是什么，见[会话](/docs/pages-and-data/sessions)。本指南不再重复。
 
@@ -102,7 +102,7 @@ func CheckHash(password, hash string) (bool, error) {
 }
 ```
 
-它生成的文本形如 `$argon2id$v=19$m=19456,t=2,p=1$<salt>$<key>`，这是书写 argon2 哈希的通用方式。参数跟着哈希一起保存，所以以后你可以调高参数，而旧的哈希仍然能校验。有人注册或修改密码时运行 `HashPassword`，把结果保存在你的用户表里。[注册并确认邮箱地址](/docs/guides/sign-up) 展示了注册页，[重置密码](/docs/guides/password-reset) 展示了重置。
+它生成的文本形如 `$argon2id$v=19$m=19456,t=2,p=1$<salt>$<key>`，这是书写 argon2 哈希的通用方式。参数跟着哈希一起保存，所以以后你可以调高参数，而旧的哈希仍然能校验。有人注册或修改密码时运行 `HashPassword`，把结果保存在你的用户表里。[注册并验证邮箱地址](/docs/guides/sign-up) 展示了注册页，[重置密码](/docs/guides/password-reset) 展示了重置。
 
 ## 检查登录 {#checking-the-sign-in}
 
@@ -515,7 +515,7 @@ export default function SignIn() {
 }
 ```
 
-`autoComplete="username"` 和 `"current-password"` 让密码管理器可以填充表单。字段错误的工作方式和[表单](/docs/guides/forms)里一样。这里也可以用表单库，就像 `examples/shop/app/login/page.tsx` 里那样。
+`autoComplete="username"` 和 `"current-password"` 让密码管理器可以填充表单。字段错误的工作方式和[表单和校验](/docs/guides/forms)里一样。这里也可以用表单库，就像 `examples/shop/app/login/page.tsx` 里那样。
 
 ## 使用用户 {#using-the-user}
 
@@ -812,7 +812,7 @@ func TestSignInAndOut(t *testing.T) {
 
 **OAuth、魔法链接、两步验证码。** 它们替换的是密码检查，不是其余部分。检查成功后，像上面那样调用 `tifa.SetSession`。这些流程的临时状态放在库自己的一个短期 cookie 里（见[登录库](/docs/pages-and-data/sessions#sign-in-libraries)）。[用 Google 或 GitHub 登录](/docs/guides/oauth) 展示了 OAuth 流程。
 
-**注册、邮箱确认和重置密码。** 见 [注册并确认邮箱地址](/docs/guides/sign-up) 和 [重置密码](/docs/guides/password-reset)。两者最后都落在 `HashPassword` 和对你的用户表的一次写入上。
+**注册、邮箱确认和重置密码。** 见 [注册并验证邮箱地址](/docs/guides/sign-up) 和 [重置密码](/docs/guides/password-reset)。两者最后都落在 `HashPassword` 和对你的用户表的一次写入上。
 
 ## 检查一下 {#check-it}
 

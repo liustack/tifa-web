@@ -1,12 +1,14 @@
 ---
 title: WebSocket
-description: 为聊天或实时页面加一个 WebSocket，弄清前面的 nginx 和 Cloudflare 会怎样影响它，部署时也能按时停下。
+description: 为聊天或实时页面加一个 WebSocket 服务器，知道前面的 nginx 和 Cloudflare 会对连接做什么，并让部署能按时停掉它。
 source: docs/guides/websocket.zh-CN.md
 group: 做法
 groupOrder: 3
 order: 18
 ---
 
+
+要给 Go 应用加一个 WebSocket 服务器，写一个升级连接的 GET 处理函数。这一篇讲端点、会话、超时，以及前面的 nginx 或 Cloudflare 会对这条连接做什么。
 
 WebSocket 一开始是一个普通的 GET，请服务器切换协议，之后双方想发就发。在 Tifa 里，这个 GET 就是一个方法处理函数。处理函数从服务器手里接管连接（`Hijack`），从这时起连接就归你了。Tifa 自己没有 WebSocket 代码，也不需要：它交给处理函数的 writer 会把 `Hijack` 传下去，在压缩后面也一样。
 

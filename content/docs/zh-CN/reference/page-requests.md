@@ -14,7 +14,7 @@ order: 13
 
 | 请求 | 响应 |
 | --- | --- |
-| 没有 `_tifa` | 并发运行匹配的链上的每个 `Load`。然后由渲染 memo 和 ETag 决定 VM 要不要运行：匹配的 `If-None-Match` 得到 304，memo 命中就发出保存的页面，没命中就渲染一次，同时没命中同一个键的所有请求共用这一次（见 [渲染记忆 memo](/docs/reference/memo)，VM 渲染的那个 URL 见 [查询参数](/docs/reference/memo#query-parameters)） |
+| 没有 `_tifa` | 并发运行匹配的链上的每个 `Load`。然后由渲染 memo 和 ETag 决定 VM 要不要运行：匹配的 `If-None-Match` 得到 304，memo 命中就发出保存的页面，没命中就渲染一次，同时没命中同一个键的所有请求共用这一次（见 [复用渲染好的页面（渲染记忆 memo）](/docs/reference/memo)，VM 渲染的那个 URL 见 [查询参数](/docs/reference/memo#query-parameters)） |
 | 同上，但匹配的链上有 `SSR = false` | 跳过 VM，返回一个最小的文档：资源标签和注入的数据（每个 `Load` 的结果，各带它的 JSON 文本放在 `json` 里，以及访问者的会话放在 `session` 里），放在 `<script type="application/json" id="tifa-data">` 里。浏览器渲染它，不用再请求数据 |
 | 带有 `_tifa=<build ID>.<digits>[.p]` | 只运行数字为 `1` 的路由的 `Load` 或 `Layout`（`tifa.Use` 在请求内会去重），并以 200 回答 `{"routes": {route ID: result}, "session": ...}`，每个路由有它自己的状态。当构建 ID 不是当前的构建时回答 409，当值不是这个形式，或数字的个数和匹配的链上 `Load` 的个数不一样时回答 400。错误和重定向在下面说明 |
 

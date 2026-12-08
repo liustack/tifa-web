@@ -1,12 +1,14 @@
 ---
-title: Hooks
-description: 在程序启动时打开数据库、停止时干净地关闭，并给整个应用一个统一的地方做请求检查、错误上报和中间件。
+title: 中间件、启动和优雅关闭
+description: 启动时打开数据库，停止时优雅关闭应用，并给每个请求一个放中间件、检查和错误上报的地方。
 source: docs/pages-and-data/hooks.zh-CN.md
 group: 页面与数据
 groupOrder: 2
 order: 11
 ---
 
+
+中间件、启动和优雅关闭写在两个文件里。`app/hooks.go` 在程序启动时打开应用共用的东西（`OnStart`），在程序停止时干净地关掉它们（`OnShutdown`），并给每个请求运行中间件和错误上报（`OnRequest`、`OnError`）。`app/setup.ts` 在第一次渲染之前运行顶层代码。这里的 hooks 是 Go 函数，不是 React 的 hooks。
 
 ## hooks.go {#hooksgo}
 
@@ -20,19 +22,19 @@ func OnError(c *tifa.Ctx, err error) tifa.Error // unexpected errors: report, re
 func OnCommand(root *cobra.Command)             // add commands to the program, next to serve, config and version
 ```
 
-- `OnStart` 拿到的是程序的 context：程序收到 SIGINT 或 SIGTERM 时它就结束。把它传给可能要等待的调用，比如 `db.PingContext(ctx)`，这样按 Ctrl-C 时就不用等一个永远不回答的数据库。如果 `OnStart` 返回错误，程序就停止。`OnStart` 返回之后 `ctx` 仍然有效，所以 goroutine 可以监视它，但停止信号一到它就结束了：比正在处理的请求完成更早，也比 `OnShutdown` 运行更早。由请求喂数据的工作，比如队列的 worker，在它自己的 context 上运行，由 `OnShutdown` 来取消，所以在最后几个请求结束的过程中它还会继续取消息。最后一个请求发布的消息，可能要等到下次启动才被处理（见 [后台任务](/docs/guides/jobs)）。
-- `OnShutdown` 在正在处理的请求都返回之后运行。自己没有结束时刻的流式处理函数，比如 server-sent events，会让它一直等到 `server.shutdown_timeout`：它应该在 `tifa.ShuttingDown(c.Context())` 关闭时返回，也就是停止一开始的时候（见 [流式响应](/docs/guides/streaming#when-the-program-stops)）。它拿到的 `ctx` 在 `server.shutdown_timeout` 之后结束，把它传给每一个会等待的调用。程序会一直等 `OnShutdown` 返回，不管多久，第二次 SIGINT 或 SIGTERM 也不会打断它。
+- `OnStart` 拿到的是程序的 context：程序收到 SIGINT 或 SIGTERM 时它就结束。把它传给可能要等待的调用，比如 `db.PingContext(ctx)`，这样按 Ctrl-C 时就不用等一个永远不回答的数据库。如果 `OnStart` 返回错误，程序就停止。`OnStart` 返回之后 `ctx` 仍然有效，所以 goroutine 可以监视它，但停止信号一到它就结束了：比正在处理的请求完成更早，也比 `OnShutdown` 运行更早。由请求喂数据的工作，比如队列的 worker，在它自己的 context 上运行，由 `OnShutdown` 来取消，所以在最后几个请求结束的过程中它还会继续取消息。最后一个请求发布的消息，可能要等到下次启动才被处理（见 [后台任务和定时任务（cron）](/docs/guides/jobs)）。
+- `OnShutdown` 在正在处理的请求都返回之后运行。自己没有结束时刻的流式处理函数，比如 server-sent events，会让它一直等到 `server.shutdown_timeout`：它应该在 `tifa.ShuttingDown(c.Context())` 关闭时返回，也就是停止一开始的时候（见 [流式响应和 server-sent events](/docs/guides/streaming#when-the-program-stops)）。它拿到的 `ctx` 在 `server.shutdown_timeout` 之后结束，把它传给每一个会等待的调用。程序会一直等 `OnShutdown` 返回，不管多久，第二次 SIGINT 或 SIGTERM 也不会打断它。
 - `OnRequest` 对页面、导航数据请求、API 路由和未匹配的 URL 运行。它不对静态文件运行，也看不到从别的站点发来的写请求：程序会先用 403 拒绝它（见 [跨站写请求](/docs/build-and-deploy/headers-and-origins#cross-site-writes)）。它看到的 [安全头](/docs/build-and-deploy/headers-and-origins#security-headers) 已经设好了，可以修改。对未匹配的 URL，`c.Pattern()` 为空，`next(c)` 会运行它的 404 页面所在的布局（见 [404](/docs/pages-and-data/errors#404)）。在带 `Cache` 的页面上，它看到的是匿名请求，没有 cookie、会话和大多数头（见 [给 CDN 用的缓存](/docs/pages-and-data/ssr-and-cache#cache-for-cdns)）。 Tifa 默认防住了什么、还有什么留给你，见[安全](/docs/guides/security)。守卫会拿 `c.Pattern()` 和写成字符串的路由比较。你给 `app/` 里的文件夹改名时，没有别的东西会告诉这个字符串，守卫就不再匹配了。如果拿 `c.Pattern()` 比较的字符串不可能是应用里任何一个路由，`tifa check` 和 `tifa build` 会给出警告（见[检查应用](/docs/build-and-deploy/check#tifa-check)）。
-- `app/hooks.go` 位于应用的最上层。整个应用共享的资源，比如数据库连接或邮件客户端，放在根包里，写在 `db.go`、`mail.go` 这样的文件中：一个包级变量，加上打开和关闭它的函数。`OnStart` 按顺序打开它们，`OnShutdown` 按相反的顺序关闭。任何地方的代码都直接使用它们，例如导入 `example.com/myapp` 之后用 `myapp.DB`。`app/` 下的各个域为此导入根包，而 `app/hooks.go` 可以导入根包和每一个域。模型和查询留在各自的域里。见[组织一个应用](/docs/start/structure#2-shared-resources-and-other-dependencies)。
-- `OnStart` 还负责接上各个域提供的东西，比如某个后台工作队列的处理函数，它会得到一个 worker：`OnStart` 调用 `startBackground()` 来启动它们（见[后台任务](/docs/guides/jobs#a-job-that-needs-code-of-a-domain)）。路由代码只在函数内部使用共享资源，绝不在包级变量初始化时使用。不要用 `init()` 做设置。
+- `app/hooks.go` 位于应用的最上层。整个应用共享的资源，比如数据库连接或邮件客户端，放在根包里，写在 `db.go`、`mail.go` 这样的文件中：一个包级变量，加上打开和关闭它的函数。`OnStart` 按顺序打开它们，`OnShutdown` 按相反的顺序关闭。任何地方的代码都直接使用它们，例如导入 `example.com/myapp` 之后用 `myapp.DB`。`app/` 下的各个域为此导入根包，而 `app/hooks.go` 可以导入根包和每一个域。模型和查询留在各自的域里。见[项目结构](/docs/start/structure#2-shared-resources-and-other-dependencies)。
+- `OnStart` 还负责接上各个域提供的东西，比如某个后台工作队列的处理函数，它会得到一个 worker：`OnStart` 调用 `startBackground()` 来启动它们（见[后台任务和定时任务（cron）](/docs/guides/jobs#a-job-that-needs-code-of-a-domain)）。路由代码只在函数内部使用共享资源，绝不在包级变量初始化时使用。不要用 `init()` 做设置。
 - `next` 运行匹配到的路由，只能运行一次。第二次调用会返回错误。传给它路由应该看到的 `*tifa.Ctx`：`next(c)`，或者用 `next(c.WithContext(ctx))` 把请求范围的值存进标准 context，就像 `r.WithContext(ctx)` 对请求所做的那样。同样的调用也能给请求一个截止时间，见[停下慢的工作](/docs/build-and-deploy/tuning#stopping-slow-work)。`c.WithContext` 返回一个副本，不改动 `c`。业务包提供带类型的 getter。
 - `next` 返回的错误可以用 `errors.Is` 和 `errors.As` 识别，重定向是 `*tifa.RedirectError`，因为所有 VM 都忙而被拒绝的渲染是 `tifa.ErrSSRBusy`（见 [处理被拒绝的渲染](/docs/build-and-deploy/tuning#handling-a-rejected-render)）。
 
-- `OnCommand` 在命令行被读取之前拿到程序的 [Cobra](https://github.com/spf13/cobra) 根命令，用 `root.AddCommand` 把应用的命令加上去。它只负责加命令。命令运行时用的是 `serve` 加载的那些设置，不跑 `OnStart` 和 `OnShutdown`，也没有服务器和 VM：它要用的东西自己打开。见[应用的命令](/docs/guides/commands)。
+- `OnCommand` 在命令行被读取之前拿到程序的 [Cobra](https://github.com/spf13/cobra) 根命令，用 `root.AddCommand` 把应用的命令加上去。它只负责加命令。命令运行时用的是 `serve` 加载的那些设置，不跑 `OnStart` 和 `OnShutdown`，也没有服务器和 VM：它要用的东西自己打开。见[命令行命令和填充数据](/docs/guides/commands)。
 
 ### 更换日志 handler {#changing-the-log-handler}
 
-Tifa 用 `log/slog` 记日志，每条消息都会去查 `slog.Default()`，所以在 `OnStart` 里调用 `slog.SetDefault` 就能改变它的日志去向和格式。Tifa 记哪些日志、格式和级别怎么设、每个请求那一行，见[日志](/docs/guides/logs)。
+Tifa 用 `log/slog` 记日志，每条消息都会去查 `slog.Default()`，所以在 `OnStart` 里调用 `slog.SetDefault` 就能改变它的日志去向和格式。Tifa 记哪些日志、格式和级别怎么设、每个请求那一行，见[用 log/slog 记日志](/docs/guides/logs)。
 
 ### 在 OnStart 里设置 {#setting-up-in-onstart}
 

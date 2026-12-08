@@ -72,7 +72,7 @@ GREETING="Hello # not a comment\n"
 - 双引号里的值可以包含 `\n`、`\t`、`\"` 和 `\\`。单引号里的值原样取用。带引号的值必须在一行里。
 - 读不了的行会让程序停止，并给出它的行号。
 - `GOMEMLIMIT`、`GOGC` 和 `GOMAXPROCS` 写在 `.env` 里和写在环境变量里效果一样。Go 在程序读 `.env` 之前就读这几个名字，所以程序启动时先自己把它们设上，`ssr.vms` 也会把 `.env` 里的 `GOMAXPROCS` 当作 CPU 数。Go 不接受的值会让程序停止。两者都没设时，程序按机器给 `GOMEMLIMIT` 和 `GOMAXPROCS` 定值（见 [Go 运行时的内存和 CPU](/docs/reference/settings#memory-and-cpus-of-the-go-runtime)）。Go 读的其他名字（比如 `GODEBUG`）只在真正的环境变量里有效。
-- `tifa deploy` 也从这个文件读它的输入：`TIFA_DEPLOY_HOST` 用来知道服务器，其他以 `TIFA_DEPLOY_` 开头的名字也一样。程序会忽略它们。没有 `TIFA_DEPLOY_HOST` 时，`tifa deploy` 用它记在 `~/.tifa/config.yaml` 里的服务器，`TIFA_HOME` 可以移动这个文件夹（见[用 tifa deploy 部署](/docs/build-and-deploy/deploy)）。
+- `tifa deploy` 也从这个文件读它的输入：`TIFA_DEPLOY_HOST` 用来知道服务器，其他以 `TIFA_DEPLOY_` 开头的名字也一样。程序会忽略它们。没有 `TIFA_DEPLOY_HOST` 时，`tifa deploy` 用它记在 `~/.tifa/config.yaml` 里的服务器，`TIFA_HOME` 可以移动这个文件夹（见[部署到 VPS](/docs/build-and-deploy/deploy)）。
 
 `tifa dev` 在应用根目录里运行应用，所以应用读取那里的 `.env`，`.env` 变了会让应用重新启动。Vite 不读 `.env`（`envDir: false`）：页面从它的 `Load` 拿它需要的值。
 
@@ -126,7 +126,7 @@ var (
 
 ### 运行时才知道的、给浏览器的值 {#a-value-for-the-browser-that-is-known-at-run-time}
 
-`import.meta.env.VITE_*` 在 `tifa build` 运行时就固定了，所以新值需要重新构建。对于只有程序运行时才知道的值，比如公钥或 API 的基础 URL，把它定义为选项，并从 `Load` 返回（或者从 `Layout` 返回，这样它下面的每个页面都有）。`Load` 返回的一切都在页面里，所以绝不要返回 `tifa.Secret`。见[来自环境的值](/docs/guides/environment)。
+`import.meta.env.VITE_*` 在 `tifa build` 运行时就固定了，所以新值需要重新构建。对于只有程序运行时才知道的值，比如公钥或 API 的基础 URL，把它定义为选项，并从 `Load` 返回（或者从 `Layout` 返回，这样它下面的每个页面都有）。`Load` 返回的一切都在页面里，所以绝不要返回 `tifa.Secret`。见[环境变量](/docs/guides/environment)。
 
 ## 值的格式 {#value-formats}
 
@@ -160,4 +160,4 @@ var (
 
 当 `server.addr` 或 `server.http_addr` 没法监听时，错误里会写出这项设置，对于只有 root 才能占用的端口，还会说明该怎么做。
 
-`serve --dist <folder>` 和 `serve --lifeline-fd <fd>` 是只给 [`tifa dev`](/docs/build-and-deploy/dev) 用的参数。它们不是设置，也没有环境变量。`tifa build` 生成的程序没有 `--lifeline-fd`。
+`serve --dist <folder>` 和 `serve --lifeline-fd <fd>` 是只给 [开发服务器和热重载](/docs/build-and-deploy/dev) 用的参数。它们不是设置，也没有环境变量。`tifa build` 生成的程序没有 `--lifeline-fd`。

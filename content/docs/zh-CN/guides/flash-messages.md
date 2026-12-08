@@ -1,6 +1,6 @@
 ---
-title: 重定向之后的一条消息
-description: 重定向之后把「已保存」这类消息只显示一次，CDN 保存的页面和客户端导航之后也一样。
+title: Flash 消息（重定向后只显示一次）
+description: 重定向之后把「Item saved」这样的 flash 消息只显示一次，CDN 保存的页面和客户端导航之后也一样。
 source: docs/guides/flash-messages.zh-CN.md
 group: 做法
 groupOrder: 3
@@ -8,7 +8,7 @@ order: 16
 ---
 
 
-一次写入以重定向结束，下一个页面应该说一次「Item saved」。消息不是地址的一部分，所以得有东西把它从处理函数带到下一个请求。常见的办法，也是这篇讲的办法，是一个短 cookie：处理函数设上它，下一个页面读出它再清掉。
+一次写入以重定向结束，下一个页面应该说一次「Item saved」。这就是 flash 消息。消息不是地址的一部分，所以得有东西把它从处理函数带到下一个请求。常见的办法，也是这篇讲的办法，是一个短 cookie：处理函数设上它，下一个页面读出它再清掉。
 
 Tifa 没有 flash 功能，也不需要。用到的零件是 `c.SetCookie`（可以在方法处理函数和 `Load` 里用，见 [Ctx](/docs/reference/ctx)）、`c.Cookie` 和重定向。
 
@@ -117,7 +117,7 @@ func Load(c *tifa.Ctx) (View, error) {
 
 ### 配合渲染 memo {#with-the-render-memo}
 
-渲染 memo（[渲染 memo](/docs/reference/memo)）按数据给页面做键，消息是数据的一部分。带着 `flash=saved` 的请求拿到有消息的页面，同样的消息再来就拿到同一次渲染：第二次请求的 `X-Tifa-Render` 是 `memo`。没有 cookie 的请求拿到没有消息的页面。没有东西会从一个访客漏给另一个，你的代码也不用改。memo 命中时 `Set-Cookie` 仍然保留。不要为了这个把 memo 关掉。
+[渲染 memo](/docs/reference/memo) 按数据给页面做键，消息是数据的一部分。带着 `flash=saved` 的请求拿到有消息的页面，同样的消息再来就拿到同一次渲染：第二次请求的 `X-Tifa-Render` 是 `memo`。没有 cookie 的请求拿到没有消息的页面。没有东西会从一个访客漏给另一个，你的代码也不用改。memo 命中时 `Set-Cookie` 仍然保留。不要为了这个把 memo 关掉。
 
 ## 带 Cache 的页面 {#a-page-with-cache}
 

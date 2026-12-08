@@ -1,12 +1,14 @@
 ---
 title: Calls from another site (CORS)
-description: Let a front end or partner site on another origin call your API from the browser, and tell a CORS error apart from Tifa's cross-site 403.
+description: Let a front end or partner site on another origin call your API from the browser, fix the CORS error and the OPTIONS preflight, and tell it from Tifa's 403.
 source: docs/guides/cors.md
 group: Guides
 groupOrder: 3
 order: 17
 ---
 
+
+If a browser blocks a call from another site with a CORS error, or the preflight `OPTIONS` request fails, the API has to answer it. This page shows how, and how CORS differs from the cross-site 403 that Tifa sends itself.
 
 Your own pages call your own routes, which is the same origin, and nothing here applies. This guide is for a page on **another origin**, such as `https://app.example.com` calling `https://api.example.com/api/items`, from a browser. A call from a server, from curl or from an app is not limited by CORS.
 

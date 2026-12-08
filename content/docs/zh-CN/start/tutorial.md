@@ -1,6 +1,6 @@
 ---
-title: 教程：一个可执行文件里的待办列表
-description: 从 tifa new 出发，一小时内把待办应用改成你自己的：加页面、带字段错误的表单和测试，最后打成一个可执行文件运行。
+title: 教程：做一个待办应用
+description: 一小时内用 Go 和 React 做出一个待办应用：加一个页面、一个带字段错误的表单和测试，再构建成一个可执行文件并运行。
 source: docs/start/tutorial.zh-CN.md
 group: 开始
 groupOrder: 1
@@ -8,7 +8,7 @@ order: 1
 ---
 
 
-你从 `tifa new` 写出的待办列表开始，把它改成自己的：加一个已完成待办的页面，加一个能重命名待办并显示 Go 返回的字段错误的表单，在页头显示计数，再写上测试。最后构建出一个可执行文件并运行它。全程需要 30 到 45 分钟。每一步只讲一件事，细节留给它链接到的参考文档。
+这篇教程用 Go 和 React 做一个待办应用，从 `tifa new` 写出的待办列表开始：加一个已完成待办的页面，一个重命名待办并显示 Go 返回的字段错误的表单，在页眉里显示数量，再写测试。最后构建出一个可执行文件并运行。需要 30 到 45 分钟。每一步只讲一件事，细节在它链接的参考文档里。
 
 你需要 Go 1.27、Node 20.19 或 22.12 及以上版本，以及 [pnpm](https://pnpm.io)。Node 只用来构建前端，你发布的可执行文件完全不需要它。`tifa new`、`tifa dev`、`tifa check` 和 `tifa build` 在 Windows 上同样能运行。
 
@@ -455,7 +455,7 @@ ok  	tutorial-app/app/todos	1.611s
 ok  	tutorial-app/app/todos/todo+	1.302s
 ```
 
-这些测试检查的是函数返回了什么。空标题的 422、JSON 和重定向都来自服务器，所以要在浏览器里或对构建出的应用才能看到。见[测试](/docs/pages-and-data/testing-apps)。
+这些测试检查的是函数返回了什么。空标题的 422、JSON 和重定向都来自服务器，所以要在浏览器里或对构建出的应用才能看到。见[测试 Go 处理函数](/docs/pages-and-data/testing-apps)。
 
 ## 7. 检查、构建并运行一个文件 {#7-check-build-and-run-one-file}
 
@@ -499,10 +499,10 @@ built /path/to/tutorial-app/bin/tutorial-app (build 2e121916557701e0)
 
 ## 接下来去哪 {#where-to-go-next}
 
-- 放到服务器上：[用 tifa deploy 部署](/docs/build-and-deploy/deploy)，或者[手动部署](/docs/build-and-deploy/deploy-by-hand)，后者讲了为 Linux 构建、运行程序、容器、端口和 HTTPS。放在代理或 CDN 后面时要设置什么：[在前面放 nginx 或 CDN](/docs/build-and-deploy/deploy-proxy)。
+- 放到服务器上：[部署到 VPS](/docs/build-and-deploy/deploy)，或者[用 systemd 手动部署](/docs/build-and-deploy/deploy-by-hand)，后者讲了为 Linux 构建、运行程序、容器、端口和 HTTPS。放在代理或 CDN 后面时要设置什么：[在前面放 nginx 或 CDN](/docs/build-and-deploy/deploy-proxy)。
 - 设置、HTTPS、已渲染页面的缓存：[配置](/docs/build-and-deploy/config)。
 - 让用户登录：[会话](/docs/pages-and-data/sessions)。应用把会话存在 `app.db`（`sessions.go`）里，所以重启不会让任何人退出登录。
-- 样式和 shadcn/ui：[样式](/docs/pages-and-data/styles)。多语言站点：[编写应用](/docs/start/app#a-site-in-several-languages)。缓存页面：[渲染开关和缓存](/docs/pages-and-data/ssr-and-cache#cache-for-cdns)。
-- 一个可以读的更大的应用：[examples/shop](https://github.com/liustack/tifa/blob/v0.12.10/examples/shop)。
+- 样式和 shadcn/ui：[CSS、Tailwind 和 shadcn/ui](/docs/pages-and-data/styles)。多语言站点：[编写应用](/docs/start/app#a-site-in-several-languages)。缓存页面：[渲染开关和缓存](/docs/pages-and-data/ssr-and-cache#cache-for-cdns)。
+- 一个可以读的更大的应用：[examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop)。
 - `tifa dev` 如何对每次改动做出反应：[每种改动触发什么](/docs/build-and-deploy/dev-reloads)。如何读它的日志：[日志](/docs/build-and-deploy/dev-errors#log)。
 - 文件夹为什么是这个样子：[应用的结构](/docs/start/structure)和[设计理念](/docs/start/philosophy)。

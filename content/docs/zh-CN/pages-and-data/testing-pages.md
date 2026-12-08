@@ -1,6 +1,6 @@
 ---
-title: 测试页面
-description: 在 Node 里用 Load 会返回的数据测试页面组件，再用 Playwright 在真实浏览器里对着你的应用测整个页面。
+title: 测试 React 页面
+description: 用 Vitest 和 Testing Library 在 Node 里测 React 页面组件，再用 Playwright 在真实浏览器里测整个页面。
 source: docs/pages-and-data/testing-pages.zh-CN.md
 group: 页面与数据
 groupOrder: 2
@@ -8,7 +8,7 @@ order: 15
 ---
 
 
-[测试](/docs/pages-and-data/testing-apps)讲的是 Go 测试。这一篇讲 TSX 这一侧：单独在 Node 里测一个组件，以及在浏览器里测一个页面。
+[测试 Go 处理函数](/docs/pages-and-data/testing-apps)讲的是 Go 测试。这一篇讲怎样测试 React 页面：用 Vitest 和 Testing Library 单独在 Node 里测一个组件，用 Playwright 在浏览器里测一个页面。
 
 ## 页面组件 {#a-page-component}
 

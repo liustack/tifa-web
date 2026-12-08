@@ -15,8 +15,8 @@ One line for each thing Tifa reads, with a link to the page that explains it. Na
 | File or folder | What it is |
 | --- | --- |
 | `go.mod` | The module of the app. `tifa` is a tool of it, run as `go tool tifa`. See [go.mod](/docs/build-and-deploy/build#gomod) |
-| `app/` | Every route of the app. See [Routing](/docs/pages-and-data/routing) |
-| `app/hooks.go` | `OnStart`, `OnShutdown`, `OnRequest`, `OnError` and `OnCommand`, all optional. See [Hooks](/docs/pages-and-data/hooks#hooksgo) |
+| `app/` | Every route of the app. See [File-based routing](/docs/pages-and-data/routing) |
+| `app/hooks.go` | `OnStart`, `OnShutdown`, `OnRequest`, `OnError` and `OnCommand`, all optional. See [Middleware, startup and graceful shutdown](/docs/pages-and-data/hooks#hooksgo) |
 | `options.go` | The options of the app, each a package-level `var` made with `tifa.String` and the like. See [Options of the app](/docs/build-and-deploy/config#options-of-the-app) |
 | `content.go` | The Markdown collections, each a package-level `var` made with `content.Define`. See [Declaring a collection](/docs/pages-and-data/content#declaring-a-collection) |
 | `content/` | The Markdown files of the collections, one folder for each collection. See [Which files are entries](/docs/pages-and-data/content#which-files-are-entries) |
@@ -27,7 +27,7 @@ One line for each thing Tifa reads, with a link to the page that explains it. Na
 | `vite.config.ts`, `tsconfig.json` | The Vite config with the `tifa()` plugin, and a tsconfig that extends `.tifa/tsconfig.json`. See [The app's tsconfig and Vite config](/docs/reference/generated-files#the-apps-tsconfig-and-vite-config) |
 | `.tifa/` | Written by `tifa build`, `tifa gen` and `tifa dev`. Do not edit or commit it. See [Generated files](#generated-files) |
 
-Other files at the root, such as `db.go`, `mail.go`, `migrations/` or `sessions.go`, are the app's own, and `tifa new` writes some of them. Tifa reads none of them. The root package holds what the whole app shares, imports nothing of `app/`, and holds no domain code. See [Structuring an app](/docs/start/structure).
+Other files at the root, such as `db.go`, `mail.go`, `migrations/` or `sessions.go`, are the app's own, and `tifa new` writes some of them. Tifa reads none of them. The root package holds what the whole app shares, imports nothing of `app/`, and holds no domain code. See [Project structure](/docs/start/structure).
 
 Tifa reads `app/hooks.go` only when it exists. The five hook names are then looked up in `package app`, in any file of it. Keep them in `app/hooks.go`. A `hooks.go` or a `setup.ts` at the root stops the build with the place to move it to.
 
@@ -88,14 +88,14 @@ These names are read from `route.go` only. A name in another file of the package
 | `SSR` | `const SSR = false` renders the page in the browser only. The default is `true` | A folder with `page.tsx` |
 | `Memo` | `const Memo = false` turns the render memo off for the page. The default is `true`. See [SSR and cache](/docs/pages-and-data/ssr-and-cache#ssr-and-cache) | A folder with `page.tsx` |
 | `Cache` | `const Cache = true`, `false` or a `time.Duration` constant of at least a second, such as `10 * time.Minute`. Lets a CDN keep the page. See [Cache for CDNs](/docs/pages-and-data/ssr-and-cache#cache-for-cdns) | A folder with `page.tsx` |
-| `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | A method handler, one of `func(c *tifa.Ctx) error`, `func(c *tifa.Ctx, in In) error`, `func(c *tifa.Ctx) (Out, error)` and `func(c *tifa.Ctx, in In) (Out, error)`. `In` is a struct. See [Method handlers](/docs/pages-and-data/handlers#method-handlers-with-input-and-result) | Any folder with a `route.go`. `GET` not next to a `page.tsx`, since Tifa renders the page |
+| `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | A method handler, one of `func(c *tifa.Ctx) error`, `func(c *tifa.Ctx, in In) error`, `func(c *tifa.Ctx) (Out, error)` and `func(c *tifa.Ctx, in In) (Out, error)`. `In` is a struct. See [POST handlers](/docs/pages-and-data/handlers#method-handlers-with-input-and-result) | Any folder with a `route.go`. `GET` not next to a `page.tsx`, since Tifa renders the page |
 | `HEAD`, `OPTIONS`, `TRACE` | A method handler `func(c *tifa.Ctx) error` that writes its own answer. Without `HEAD`, `GET` answers HEAD. Without `OPTIONS`, Tifa answers 204 with `Allow`. See [HEAD, OPTIONS and TRACE](/docs/pages-and-data/handlers#head-options-and-trace) | Any folder with a `route.go`. `HEAD` not next to a `page.tsx` |
 
 - The switches are constants and are written with capitals: a bool constant named `ssr`, `memo` or `cache` fails the build, and a misspelling such as `Cahce` is your own name and is skipped without a word.
 - The method handlers are written in capitals too. A function that takes `*tifa.Ctx` first and is named after one of the eight methods in another case, such as `Post` or `get`, fails the build, since it would never be served. Such a function that the app calls itself is a helper and is left alone.
 - `route.go` has no `CONNECT`: a function `CONNECT` that takes `*tifa.Ctx` first fails the build, and so does one such as `Connect` that the app does not call. CONNECT works on the connection, not on a route, so take it in the wrapper of `tifa.SetHTTPHandler`: see [CONNECT](/docs/pages-and-data/handlers#connect).
 - The second parameter of `Load` and `Layout` and the input of a method handler may have a `Validate() error` or `Validate(c *tifa.Ctx) error` method. It runs after decoding and before the function.
-- `GET` and `DELETE` decode their input from the query string, the other methods from the body, as JSON or a form. Fields are named by their `json` tags. See [Files in the input](/docs/pages-and-data/handlers#files-in-the-input) for uploads and [JSON rules](/docs/reference/json) for the types.
+- `GET` and `DELETE` decode their input from the query string, the other methods from the body, as JSON or a form. Fields are named by their `json` tags. See [Files in the input](/docs/pages-and-data/handlers#files-in-the-input) for uploads and [Go to TypeScript types](/docs/reference/json) for the types.
 - Each write has an address of its own: a method and a folder. See [Where a write goes](/docs/pages-and-data/handlers#where-a-write-goes).
 - A body limit or read time for one route is set with `c.SetBodyLimit` and `c.SetReadTimeout` in `OnRequest`, not with a constant. See [Body limit and read time of a route](/docs/pages-and-data/handlers#body-limit-and-read-time-of-a-route).
 
@@ -109,7 +109,7 @@ The hooks are package-level functions of the root package, with these exact sign
 | `OnShutdown` | `func(ctx context.Context) error` | After the requests in flight have returned |
 | `OnRequest` | `func(c *tifa.Ctx, next func(*tifa.Ctx) error) error` | Every page, navigation data request, API route and unmatched URL. The only middleware |
 | `OnError` | `func(c *tifa.Ctx, err error) tifa.Error` | Every unexpected error, a panic included. See [OnError](/docs/pages-and-data/errors#onerror) |
-| `OnCommand` | `func(root *cobra.Command)` | Before the program reads its command line, to add the commands of the app. See [Commands of the app](/docs/guides/commands) |
+| `OnCommand` | `func(root *cobra.Command)` | Before the program reads its command line, to add the commands of the app. See [CLI commands and seeding](/docs/guides/commands) |
 
 Wiring is a call in `OnStart`, and each of these panics once the server listens:
 
@@ -117,9 +117,9 @@ Wiring is a call in `OnStart`, and each of these panics once the server listens:
 | --- | --- |
 | `tifa.SetSessionStore(store)` | Where sessions are kept. See [Sessions](/docs/pages-and-data/sessions#where-to-store-sessions) |
 | `tifa.SetHTTPHandler(wrap)` | A `net/http` wrapper around the whole server. See [Setting up in OnStart](/docs/pages-and-data/hooks#setting-up-in-onstart) |
-| `tifa.SetSitemap(f)` | The pages of `/sitemap.xml`. See [Search engines and language models](/docs/guides/seo) |
-| `tifa.AddStats(name, f)` | A section of `tifa.Stats()`, such as the stats of a library. See [Watching a running app](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app) |
-| `slog.SetDefault(logger)` | The log handler. Tifa logs with `log/slog`. See [Logs](/docs/guides/logs) |
+| `tifa.SetSitemap(f)` | The pages of `/sitemap.xml`. See [SEO, sitemaps and llms.txt](/docs/guides/seo) |
+| `tifa.AddStats(name, f)` | A section of `tifa.Stats()`, such as the stats of a library. See [Monitoring and Prometheus metrics](/docs/build-and-deploy/monitoring#adding-the-stats-of-a-library-or-of-your-app) |
+| `slog.SetDefault(logger)` | The log handler. Tifa logs with `log/slog`. See [Logging with log/slog](/docs/guides/logs) |
 
 Options are made with `tifa.String`, `Strings`, `Int`, `Bool`, `Duration`, `Size` and `Secret`, each as the value of a package-level `var` in `options.go` at the root, with a string literal as its key. Anywhere else the build fails. A key `a.b` is the flag `--a-b` and the variable `A_B`. See [Options of the app](/docs/build-and-deploy/config#options-of-the-app).
 

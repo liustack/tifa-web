@@ -1,5 +1,5 @@
-<!-- Written by Tifa v0.12.10 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
-# Structuring an app
+<!-- Written by Tifa v0.12.11 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+# Project structure
 
 Contents: where code goes, which way packages may import, shared resources, app/hooks.go.
 
