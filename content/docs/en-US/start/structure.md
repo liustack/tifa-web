@@ -8,7 +8,7 @@ order: 4
 ---
 
 
-This page is about project structure: where each file of a Tifa app goes, and how to keep Go packages from importing each other in a circle. Why it is organized this way is in [Philosophy](/docs/start/philosophy). Every file and folder name Tifa reads is on one page in [Conventions](/docs/reference/conventions). How Tifa itself works inside is in [Architecture](https://github.com/liustack/tifa/blob/v0.12.11/docs/internals/architecture.md).
+This page is about project structure: where each file of a Tifa app goes, and how to keep Go packages from importing each other in a circle. Why it is organized this way is in [Philosophy](/docs/start/philosophy). Every file and folder name Tifa reads is on one page in [Conventions](/docs/reference/conventions). How Tifa itself works inside is in [Architecture](https://github.com/liustack/tifa/blob/v0.12.12/docs/internals/architecture.md).
 
 An app has three parts, and imports go one way, from the top down:
 
@@ -50,7 +50,7 @@ myapp/
 
 A domain lives in its folder under `app/`, next to the pages that show it.
 
-- **Where the code goes.** A domain gets a file named after it in its folder: `app/projects/project.go` holds `package projects`. When a domain has a list page and a page per item, its code goes in the list folder (`orders/`), not in the folder of one item (`order+/`). The list folder does not need a page: in [examples/shop](https://github.com/liustack/tifa/blob/v0.12.11/examples/shop) the orders are listed on the project page, and `orders/` holds the domain and the `POST` that places an order.
+- **Where the code goes.** A domain gets a file named after it in its folder: `app/projects/project.go` holds `package projects`. When a domain has a list page and a page per item, its code goes in the list folder (`orders/`), not in the folder of one item (`order+/`). The list folder does not need a page: in [examples/shop](https://github.com/liustack/tifa/blob/v0.12.12/examples/shop) the orders are listed on the project page, and `orders/` holds the domain and the `POST` that places an order.
 - **Package names.** A literal folder takes its own name (`projects`, `orders`). A parameter folder takes the parameter name (`project+` holds `package project`), as in [app.md](/docs/pages-and-data/routing#urls-come-from-folders). `app/` itself is `package app`: it holds the route of the home page and `hooks.go`.
 - **Pages use the domain.** A page in the same folder is the same package and calls the domain directly. Pages below import it:
 
