@@ -21,7 +21,7 @@ tifa new <dir> [--module module-path] [--empty]
 | 文件 | 内容 |
 | --- | --- |
 | `go.mod` | Tifa，作为工具的 Tifa 命令，`github.com/liustack/sqlite`（一个纯 Go 的 SQLite 驱动），以及 `ignore node_modules` |
-| `db.go` | 在根目录。`var DB`，以及开启了 WAL、`busy_timeout` 和外键的 `OpenDB`。数据库文件是应用运行目录里的 `app.db`，也可以用设置 `db.path`（`DB_PATH`、`--db-path`）指定。设置了 `db.backup` 时，`StartBackup` 把每次提交复制到 S3 或 R2，见[备份](/docs/guides/database#back-it-up) |
+| `db.go` | 在根目录。`var DB`，以及开启了 WAL、`busy_timeout` 和外键的 `OpenDB`。数据库文件是应用运行目录里的 `app.db`，也可以用设置 `db.path`（`DB_PATH`、`--db-path`）指定。`OpenDB` 还会启动 `StartBackup`，设置了 `db.backup` 时它把每次提交复制到 S3 或 R2，见[备份](/docs/guides/database#back-it-up) |
 | `migrations/`, `schema.sql`, `migrate_test.go` | 所有领域的表，写成 goose 格式的带编号 SQL 文件，第一个是 `001_init.sql`。`db.go` 里的 `OpenDB` 在每次启动时用 [goose](https://github.com/pressly/goose) 运行新文件。`schema.sql` 显示这些文件建出的表，由 `go test -run TestSchema -update` 写出。见[改表](/docs/guides/database#change-the-tables) |
 | `options.go` | 在根目录。应用的选项：`DBPath = tifa.String("db.path", "app.db", ...)`，`DBBackup`（`db.backup`，默认为空）和它的存储的密钥，见[应用的选项](/docs/build-and-deploy/config#options-of-the-app) |
 | `sessions.go` | 在根目录。一个把会话存进 SQLite 数据库的会话存储，在 `OnStart` 里用 `tifa.SetSessionStore` 设置，所以重启不会让任何人退出登录（见[会话](/docs/pages-and-data/sessions)） |
