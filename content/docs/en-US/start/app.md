@@ -10,7 +10,7 @@ order: 2
 
 A Tifa app is a Go program with React pages, and this page shows its folder structure: how folders under `app/` become URLs and routes, which files Tifa reads, where static files, images and fonts live, and what to write in place of habits from Next.js and other frameworks. Where Go code, queries and the database go is in [Project structure](/docs/start/structure).
 
-For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.12.14/examples/shop). For the build, the generated files and how to set up go.mod, see [Building and cross-compiling](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
+For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.12.15/examples/shop). For the build, the generated files and how to set up go.mod, see [Building and cross-compiling](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
 
 ## Folders
 
@@ -143,7 +143,7 @@ Tifa has no `loading.tsx`. A page is rendered whole on the server, so a first vi
 
 ## A site in several languages
 
-Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.14/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
+Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.15/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
 
 ```yaml
 # tifa.yaml
