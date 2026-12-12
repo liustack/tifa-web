@@ -10,7 +10,7 @@ order: 2
 
 Tifa 应用是一个带 React 页面的 Go 程序，这一篇讲它的文件夹结构：`app/` 下的文件夹怎样变成 URL 和路由，Tifa 读哪些文件，静态文件、图片和字体放哪里，以及 Next.js 等框架的习惯在 Tifa 里该怎么写。Go 代码、查询和数据库放哪里，见[项目结构](/docs/start/structure)。
 
-完整的例子见 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.16/examples/shop)。构建、生成的文件和怎么设置 go.mod，见[构建和交叉编译](/docs/build-and-deploy/build)和[生成的文件和应用的配置](/docs/reference/generated-files)。
+完整的例子见 [examples/shop](https://github.com/liustack/tifa/blob/v0.12.17/examples/shop)。构建、生成的文件和怎么设置 go.mod，见[构建和交叉编译](/docs/build-and-deploy/build)和[生成的文件和应用的配置](/docs/reference/generated-files)。
 
 ## 文件夹 {#folders}
 
@@ -79,11 +79,11 @@ export default function Page() {
 
 `public/` 只给必须保持确切名字、或没有任何源码引用的文件用：
 
-- `favicon.ico`、`robots.txt`、`apple-touch-icon.png`。
+- `favicon.ico`、`favicon.svg`、`robots.txt`、`apple-touch-icon.png`。图标放这里比导入好：这么小的图标，Vite 会把它作为 `data:` URL 内联进页面，搜索结果不显示这种图标。
 - 其他站点或爬虫按名字来请求的文件：别的站点会链接的图片（`og:image`）、web manifest、验证文件。
 - 有固定 URL 的下载文件。
 
-Vite 说的是同一件事：优先导入资源，`public/` 给源码里从不引用、或必须保持名字的文件用（[Vite：静态资源处理](https://vite.dev/guide/assets.html)）。源码用路径引用 `public/` 里的图片或字体时，`tifa build` 和 `tifa dev` 会发出警告，因为用导入就可以了。对 `favicon.ico`、`apple-touch-icon*.png`、`manifest.webmanifest` 或 `site.webmanifest` 列出的文件，以及 `og:image` 或 `twitter:image` 这类 meta 标签的图片（标签名写在同一行或前后两行内），它们不警告。
+Vite 说的是同一件事：优先导入资源，`public/` 给源码里从不引用、或必须保持名字的文件用（[Vite：静态资源处理](https://vite.dev/guide/assets.html)）。源码用路径引用 `public/` 里的图片或字体时，`tifa build` 和 `tifa dev` 会发出警告，因为用导入就可以了。对名字以 `favicon` 开头的文件（`favicon.ico`、`favicon.svg`、`favicon-32x32.png`）、`apple-touch-icon*.png`、`manifest.webmanifest` 或 `site.webmanifest` 列出的文件，以及 `og:image` 或 `twitter:image` 这类 meta 标签的图片（标签名写在同一行或前后两行内），它们不警告。
 
 ## 从别的框架过来 {#coming-from-another-framework}
 
@@ -143,7 +143,7 @@ Tifa 没有 `loading.tsx`。页面在服务器上整个渲染，所以第一次�
 
 ## 多语言站点 {#a-site-in-several-languages}
 
-在 `app/` 的某个文件夹里放一个 `_locales` 文件夹，每种语言一个 `<language>.json` 文件，这个文件夹和它下面的页面与 API 路由就会以这些语言提供。[examples/shop](https://github.com/liustack/tifa/blob/v0.12.16/examples/shop) 的店面是 `app/store/`，带 `_locales/zh-CN.json` 和 `_locales/en-US.json`。
+在 `app/` 的某个文件夹里放一个 `_locales` 文件夹，每种语言一个 `<language>.json` 文件，这个文件夹和它下面的页面与 API 路由就会以这些语言提供。[examples/shop](https://github.com/liustack/tifa/blob/v0.12.17/examples/shop) 的店面是 `app/store/`，带 `_locales/zh-CN.json` 和 `_locales/en-US.json`。
 
 ```yaml
 # tifa.yaml

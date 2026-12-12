@@ -10,7 +10,7 @@ order: 2
 
 A Tifa app is a Go program with React pages, and this page shows its folder structure: how folders under `app/` become URLs and routes, which files Tifa reads, where static files, images and fonts live, and what to write in place of habits from Next.js and other frameworks. Where Go code, queries and the database go is in [Project structure](/docs/start/structure).
 
-For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.12.16/examples/shop). For the build, the generated files and how to set up go.mod, see [Building and cross-compiling](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
+For a complete example, see [examples/shop](https://github.com/liustack/tifa/blob/v0.12.17/examples/shop). For the build, the generated files and how to set up go.mod, see [Building and cross-compiling](/docs/build-and-deploy/build) and [Generated files and app setup](/docs/reference/generated-files).
 
 ## Folders
 
@@ -79,11 +79,11 @@ export default function Page() {
 
 `public/` is only for files that must keep their exact name or that no source refers to:
 
-- `favicon.ico`, `robots.txt`, `apple-touch-icon.png`.
+- `favicon.ico`, `favicon.svg`, `robots.txt`, `apple-touch-icon.png`. An icon is better here than imported: Vite would inline one this small into the page as a `data:` URL, which search results do not show.
 - Files that other sites or crawlers ask for by name: an image that other sites link to (an `og:image`), a web manifest, verification files.
 - Downloads with a stable URL.
 
-Vite says the same: prefer importing assets, and use `public/` for files never referenced in source code or that must keep their name ([Vite: static asset handling](https://vite.dev/guide/assets.html)). `tifa build` and `tifa dev` warn when source refers to an image or a font of `public/` by its path, since an import would do. They do not warn for `favicon.ico`, `apple-touch-icon*.png`, a file that a `manifest.webmanifest` or `site.webmanifest` lists, or the image of an `og:image` or `twitter:image` meta tag, named on its line or within two lines.
+Vite says the same: prefer importing assets, and use `public/` for files never referenced in source code or that must keep their name ([Vite: static asset handling](https://vite.dev/guide/assets.html)). `tifa build` and `tifa dev` warn when source refers to an image or a font of `public/` by its path, since an import would do. They do not warn for a file whose name starts with `favicon` (`favicon.ico`, `favicon.svg`, `favicon-32x32.png`), `apple-touch-icon*.png`, a file that a `manifest.webmanifest` or `site.webmanifest` lists, or the image of an `og:image` or `twitter:image` meta tag, named on its line or within two lines.
 
 ## Coming from another framework
 
@@ -143,7 +143,7 @@ Tifa has no `loading.tsx`. A page is rendered whole on the server, so a first vi
 
 ## A site in several languages
 
-Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.16/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
+Put a `_locales` folder in a folder of `app/`, with one `<language>.json` file per language, and the pages and API routes in that folder and below it are offered in those languages. The storefront of [examples/shop](https://github.com/liustack/tifa/blob/v0.12.17/examples/shop) is `app/store/` with `_locales/zh-CN.json` and `_locales/en-US.json`.
 
 ```yaml
 # tifa.yaml
