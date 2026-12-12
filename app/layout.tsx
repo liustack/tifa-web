@@ -6,7 +6,6 @@ import { Link } from '@tanstack/react-router'
 import { SiteShell } from '@/components/site-shell'
 import { site } from '@/components/site'
 import { ThemeProvider, themeScript } from '@/components/theme'
-import icon from '@/components/brand/tifa-icon.svg'
 import headingFont from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2'
 import './styles.css'
 
@@ -21,7 +20,11 @@ export const documentHead = {
     { name: 'twitter:site', content: '@liustack' },
   ],
   links: [
-    { rel: 'icon', href: icon, type: 'image/svg+xml' },
+    // Files in public/, not imports: Vite would inline an icon this small as a data URL, which
+    // Google's results and the tools that ask for /favicon.ico cannot use.
+    { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+    { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+    { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
     // The headings' weight arrives before the first paint, so the hero does not move when it
     // loads (it moved the terminal beside the heading by a fifth of the screen).
     { rel: 'preload', href: headingFont, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' as const },
