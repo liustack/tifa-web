@@ -32,6 +32,12 @@ export function SiteFooter() {
           {t('footer.source')}
         </a>
         <span>{t('footer.license')}</span>
+        <span>
+          Built with Tifa by{' '}
+          <a href="https://liustack.dev" className={link}>
+            liustack
+          </a>
+        </span>
         <div className="ms-auto">
           <ThemeSwitch />
         </div>
