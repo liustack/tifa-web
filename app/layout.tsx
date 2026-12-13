@@ -13,7 +13,7 @@ import './styles.css'
 // and the description are in head below, and a page's head can set its own.
 export const documentHead = {
   meta: [
-    { property: 'og:site_name', content: `${site.name} by liustack` },
+    { property: 'og:site_name', content: site.name },
     { property: 'og:type', content: 'website' },
     { property: 'og:image', content: `${site.url}/tifa-og.png` },
     { name: 'twitter:card', content: 'summary_large_image' },
