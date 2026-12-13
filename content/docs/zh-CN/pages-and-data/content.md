@@ -21,7 +21,7 @@ order: 9
 3. 在 `Load` 里用集合的方法读取它们。
 4. 用 `<HTML>` 显示正文。
 
-本页的代码来自 [test/apps/content](https://github.com/liustack/tifa/blob/v0.12.17/test/apps/content)，一个有两种语言的博客和文档的应用。
+本页的代码来自 [test/apps/content](https://github.com/liustack/tifa/blob/v0.12.18/test/apps/content)，一个有两种语言的博客和文档的应用。
 
 ## 声明集合 {#declaring-a-collection}
 
@@ -457,7 +457,7 @@ func TestTagged(t *testing.T) {
 ```
 
 - `tifatest.LoadContent(t)` 从当前文件夹往上找到 `go.mod` 来定位应用，用和构建相同的扫描和检查来读取 `content/`，对每个条目（包括草稿）运行 `Validate`，再把草稿排除，并隐藏日期未到的条目。有问题时，测试会以构建给出的消息失败。
-- `tifatest.SetContent(t, c, entries...)` 把给定的条目设为某个集合的内容。`content.Entry` 的字段由你来写，`Translations` 除外，它会把 ID 相同的条目连起来。日期在未来的条目会被隐藏。不运行 `Validate`。
+- `tifatest.SetContent(t, c, entries...)` 把给定的条目设为某个集合的内容。`content.Entry` 的字段由你来写，`Translations` 除外，它会把 ID 相同的条目连起来。日期在未来的条目会被隐藏。不运行 `Validate`。要在 `LoadContent` 读到的内容上加一个条目（比如一篇译文），把集合现有的条目和它一起传进去：`tifatest.SetContent(t, c, append(c.All(), entry)...)`。日期在未来的条目不在 `All()` 里，会被去掉。
 - `tifatest.SetContentTime(t, tm)` 让集合按 `tm` 而不是现在，来决定哪些条目可以被看到：条目的日期不晚于 `tm` 时就显示。可以在 `LoadContent` 和 `SetContent` 之前或之后调用它。时间在整个测试里都保持在 `tm`：
 
 ```go
