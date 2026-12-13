@@ -132,7 +132,7 @@
         [
           "队列与定时任务",
           "BullMQ + cron",
-          "在 `OnStart` 里启动的 goroutine"
+          "liustack/sqlite 自带的队列，就是同一个数据库文件里的一张表，定时任务是 `OnStart` 里的一个定时器"
         ],
         [
           "数据库",

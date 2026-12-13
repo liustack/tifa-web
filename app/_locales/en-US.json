@@ -71,7 +71,7 @@
         [
           "Queues and scheduled jobs",
           "BullMQ + cron",
-          "Goroutines you start in `OnStart`"
+          "The queue of liustack/sqlite, a table in the same database file, plus a ticker in `OnStart`"
         ],
         [
           "Database",
