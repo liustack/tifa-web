@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { FullSearchTrigger, SearchTrigger } from 'fumadocs-ui/layouts/shared/slots/search-trigger'
-import { useLanguage } from 'tifa/client'
 import { useTranslation } from 'tifa/i18n'
 import { CloseIcon, GitHubIcon, MenuIcon } from './icons'
 import { LanguageMenu } from './language-menu'
@@ -53,8 +52,6 @@ export const menuLink = (active: boolean) =>
 // too. Without it the button opens a panel of the links.
 export function SiteHeader({ menu }: { menu?: ReactNode }) {
   const { t } = useTranslation()
-  // liustack.dev is in Chinese at / and in English at /en.
-  const language = useLanguage()
   const [open, setOpen] = useState(false)
   const path = useRouterState({ select: (s) => s.location.pathname })
   const [seen, setSeen] = useState(path)
@@ -66,16 +63,10 @@ export function SiteHeader({ menu }: { menu?: ReactNode }) {
     <>
       <header className="sticky top-0 z-40 h-16 border-b border-fd-border bg-fd-background">
         <div className="mx-auto flex h-full max-w-(--fd-layout-width) items-center gap-2 px-4 min-[560px]:px-8">
-          <Link to="/" className="inline-flex shrink-0 items-center" aria-label={site.name}>
+          <Link to="/" className="me-4 inline-flex shrink-0 items-center" aria-label={site.name}>
             <img src={logo} alt="" height={28} className="h-7 w-auto dark:hidden" />
             <img src={logoDark} alt="" height={28} className="hidden h-7 w-auto dark:block" />
           </Link>
-          <a
-            href={language === 'zh-CN' ? 'https://liustack.dev' : 'https://liustack.dev/en'}
-            className="me-4 mt-2 shrink-0 text-xs whitespace-nowrap text-fd-muted-foreground transition-colors hover:text-fd-foreground"
-          >
-            by liustack
-          </a>
           <Nav className="flex items-center gap-1 max-md:hidden" linkClass={wideLink} />
           <div className="ms-auto flex items-center gap-1">
             <FullSearchTrigger hideIfDisabled className="me-1 h-9 w-56 max-lg:hidden" />
