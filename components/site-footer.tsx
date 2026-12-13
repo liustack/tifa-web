@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useLanguage } from 'tifa/client'
 import { useTranslation } from 'tifa/i18n'
 import { site } from './site'
 import { ThemeSwitch } from './theme-switch'
@@ -7,6 +8,8 @@ import { ThemeSwitch } from './theme-switch'
 export function SiteFooter() {
   const { t } = useTranslation()
   const link = 'hover:text-fd-foreground'
+  // liustack.dev is in Chinese at / and in English at /en.
+  const liustack = useLanguage() === 'zh-CN' ? 'https://liustack.dev' : 'https://liustack.dev/en'
   return (
     <footer className="border-t border-fd-border">
       <div className="mx-auto flex w-full max-w-(--fd-layout-width) flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 text-sm text-fd-muted-foreground min-[560px]:px-8">
@@ -34,7 +37,7 @@ export function SiteFooter() {
         <span>{t('footer.license')}</span>
         <span>
           Built with Tifa by{' '}
-          <a href="https://liustack.dev" className={link}>
+          <a href={liustack} className={link}>
             liustack
           </a>
         </span>
