@@ -36,7 +36,7 @@ Pages render on the server in a VM of beastjs (the pure Go JavaScript engine Tif
 
 It does not have:
 
-- Timers: `setTimeout`, `setInterval`, `requestAnimationFrame`, `requestIdleCallback`. A render ends when its microtasks run out, nothing waits for time.
+- Timers: `setTimeout`, `setInterval`, `requestAnimationFrame`, `requestIdleCallback`. A render ends when its microtasks run out, nothing waits for time. `clearTimeout` and `clearInterval` exist and do nothing, as there is no timer to clear, so a package that only refers to them while it loads still works.
 - The rest of `performance` (beyond `now()` and `timeOrigin`) and `crypto.subtle`.
 - The browser: `window`, `document`, `navigator`, `self`, `location`, `localStorage`, `matchMedia`, `ResizeObserver`, `Event`, `Blob`, `FormData` and the like.
 - I/O: `fetch`, `XMLHttpRequest`, `WebSocket`, `require`, `process`, `Buffer`. The build replaces `process.env.NODE_ENV` in the bundle, so code that reads only that works.
@@ -100,7 +100,7 @@ export default function StatsPage() {
 - Nothing the `.client.tsx` file imports reaches the SSR bundle. In the browser it is a chunk of its own, fetched the first time the component renders in the browser (the fetch starts with that first render, not after hydration), also when the page itself is part of the entry script (the root Layout is).
 - The component shows a moment after the rest of the page the first time, since its code has to arrive. The module is kept, so a later mount (going away from the page and back) shows the component at once, without the placeholder and without a new fetch. If the fetch fails, the component throws and the nearest `ErrorBoundary` shows. A later mount tries the fetch again.
 
-Keeping a browser-only library out of the SSR bundle this way made the bundle of the example shop a third smaller and its stats page render 21% faster. [Optimizations](https://github.com/liustack/tifa/blob/v0.12.18/docs/studies/optimizations.md#build) has the full numbers.
+Keeping a browser-only library out of the SSR bundle this way made the bundle of the example shop a third smaller and its stats page render 21% faster. [Optimizations](https://github.com/liustack/tifa/blob/v0.12.19/docs/studies/optimizations.md#build) has the full numbers.
 
 ## Intl in server rendering
 
