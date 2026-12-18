@@ -1,4 +1,4 @@
-<!-- Written by Tifa v0.12.20 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.12.21 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Rendering on the server
 
 Contents: how a render works, what the server has and lacks, dates and numbers that must match, Temporal, browser-only components, libraries, `head` and the document shell, `SSR` and `Memo`, styles.
@@ -138,9 +138,11 @@ export const head = ({ loaderData }: { loaderData?: PageData }) => ({
 export const documentHead = {
   htmlAttributes: { lang: 'en' },
   meta: [{ title: 'Shop' }, { name: 'theme-color', content: '#f2f4f5' }],
-  links: [{ rel: 'icon', href: '/favicon.svg' }],
+  links: [{ rel: 'icon', href: '/favicon.ico' }],
 }
 ```
+
+The tab icon is `public/favicon.ico`, linked as `/favicon.ico`. Do not import it from `app/`: it would get a hashed name, and `/favicon.ico`, which browsers and crawlers ask for, would answer 404.
 
 Exporting `Document` fails the build. Files in the `public/` folder (set by `build.public`) are served from `/`, for files that need a fixed name (see Styles below).
 
