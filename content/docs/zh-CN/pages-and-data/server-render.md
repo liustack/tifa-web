@@ -12,18 +12,20 @@ order: 12
 
 ## 修好 `window is not defined` 和 `document is not defined` {#fix-window-is-not-defined-and-document-is-not-defined}
 
-服务端渲染在没有浏览器的 VM 里运行，所以 `window`、`document`、`navigator` 和 `localStorage` 在那里都不存在。组件在渲染时读了其中一个，渲染就会失败。在 `tifa dev` 下，500 页面会显示这个错误和你源码里的那一行，构建出的程序则只答一个简单的 500 页面，不带错误文字。把它们放到 `useEffect` 或事件处理函数里用，或者用 `clientOnly` 或 `.client.tsx` 文件加载这个组件（见[只在浏览器里绘制的组件](#components-that-draw-only-in-the-browser)）。VM 有什么、缺什么的完整清单见[服务端渲染有什么](#what-the-server-render-has)。
+服务端渲染在没有浏览器的 VM 里运行，所以 `window`、`document`、`navigator` 和 `localStorage` 在那里都不存在。组件在渲染时读了其中一个，渲染就会失败。在 `tifa dev` 下，500 页面会显示这个错误和你源码里的那一行，构建出的程序则只答一个简单的 500 页面，不带错误文字。把它们放到 `useEffect` 或事件处理函数里用，或者用 `clientOnly` 或 `.client.tsx` 文件加载这个组件（见[只在浏览器里绘制的组件](#components-that-draw-only-in-the-browser)）。画地图、富文本编辑器或 PDF 的包，比如 leaflet（react-leaflet）、quill（react-quill）和 pdf.js（react-pdf），一加载就读 `window` 或 `document`：只从 `.client.tsx` 文件里 import 它们。VM 有什么、缺什么的完整清单见[服务端渲染有什么](#what-the-server-render-has)。
 
 ## Hydration failed because the initial UI does not match {#hydration-failed-because-the-initial-ui-does-not-match}
 
 浏览器里的第一次渲染给出的 HTML 和服务器写出的不一样时，React 会在浏览器里报这个错。Tifa 页面里常见的原因有：文字取决于浏览器的时区或语言，当前时间，随机值，以及在浏览器里画出别的东西的组件。[让水合一致的格式化方式](#formatting-so-hydration-matches)讲怎样让日期和数字一致，[只在浏览器里绘制的组件](#components-that-draw-only-in-the-browser)讲怎样让只在浏览器里用的组件不进服务端渲染。`tifa dev` 也会对会造成不一致的调用发出警告（见[`tifa dev` 里的警告](#warnings-in-tifa-dev)）。浏览器扩展在 React 加载前改了 HTML，也会得到同样的信息。
+
+在第一次渲染时读浏览器的 hook，在服务器上给出一个结果，在浏览器里给出另一个：屏幕尺寸、媒体查询、`localStorage`、设备或主题，比如 usehooks-ts、react-use、react-responsive、react-device-detect 和 next-themes。用 usehooks-ts 时传 `initializeWithValue: false`：浏览器里的第一次渲染就和服务器一致，hook 在水合之后马上更新。其他的库，等页面水合之后再显示依赖它们的部分，比如在 `useSyncExternalStore(() => () => {}, () => true, () => false)` 为 true 时才显示，或者把它放进 `.client.tsx` 组件。
 
 ## 服务端渲染有什么 {#what-the-server-render-has}
 
 页面在服务器上的一个 beastjs（Tifa 用来渲染的纯 Go JavaScript 引擎）VM 里渲染，不是在 Node 或浏览器里。VM 有 JavaScript 语言本身，包括 `Proxy`、`WeakRef`、`FinalizationRegistry` 和 `new Function`，还有这些：
 
 - `URL` 和 `URLSearchParams`，完整的标准，由引擎在 Go 里解析。主机名会经过 UTS 46，包含它的 Bidi 和连接符检查，和浏览器一样。URL 没有自己的属性，无效的 URL 会抛出 `TypeError: Failed to construct 'URL': Invalid URL`，而 `URL.createObjectURL` 和 `URL.revokeObjectURL` 不存在，因为没有 `Blob`。
-- `TextEncoder`、`TextDecoder`、`AbortController`、`Headers`、`Response` 和 `queueMicrotask`。`TextDecoder` 只认识 UTF-8：别的编码，比如 `new TextDecoder('latin1')`，会抛出 `RangeError`。
+- `TextEncoder`、`TextDecoder`、`AbortController`、`Headers`、`Response` 和 `queueMicrotask`。`TextDecoder` 认识 UTF-8 和 windows-1252（`ascii`、`latin1`、`iso-8859-1` 也是它的名字）：别的编码，比如 `new TextDecoder('shift_jis')`，会抛出 `RangeError`。
 - 用于 Base64 二进制字符串的 `atob` 和 `btoa`，以及用于 Web API 错误的 `DOMException`。`btoa` 拒绝大于 U+00FF 的字符。
 - `performance.now()` 和 `performance.timeOrigin`，`performance` 的其他部分都没有。`timeOrigin` 是 VM 加载宿主代码时的 `Date.now()`。`now()` 是从那时起经过的毫秒数，是一个数字，并且永远不会比上一次调用返回的值更小。两者读的都是 VM 在加载时拥有的 `Date.now`，所以页面替换 `Date.now` 不会改变它们，它们会跟随用 `tifa.WithRenderClock` 设置的渲染时钟。VM 本来就有的 `performance` 会保留。
 - `crypto.getRandomValues` 就地填充整数类型的数组，每次调用最多 65,536 字节。指向共享或可调整大小的缓冲区的视图，会在检查元素类型或配额之前就抛出 `TypeError`。`crypto.randomUUID` 生成版本 4 的 UUID。两者都从 Go 的 `crypto/rand` 读取新鲜的字节，模块加载期间也一样。没有随机字节池。这个宿主操作可以读取操作系统的熵源。它不会向应用代码暴露文件或网络访问。要让随机值远离会被水合的 HTML，和对待 `Math.random` 一样。
@@ -32,20 +34,30 @@ order: 12
 - `Intl` 和 `toLocale*` 方法，见[服务端渲染里的 Intl](#intl-in-server-rendering)。
 - `Temporal` 和 `Date.prototype.toTemporalInstant`，见[服务端渲染里的 Temporal](#temporal-in-server-rendering)。
 - `console`。`log`、`info`、`debug` 和 `warn` 在构建出的程序里什么也不打印，在 [`tifa dev`](#console-in-tifa-dev) 下会打印到它的日志里。`error` 和失败的 `assert` 在两种模式下都会抛出，所以渲染会带着它们的消息失败。`table`、`dir`、`group`、`groupCollapsed`、`groupEnd`、`time`、`timeEnd`、`timeLog`、`count`、`countReset` 和 `trace` 都存在，调用后什么也不做，只有在 `tifa dev` 下，`table`、`dir` 和 `group` 会像 `log` 一样打印。
+- `setTimeout` 和 `setInterval`，调用后什么也不登记。渲染在微任务用完时结束，从不等时间，所以回调在服务器上永远不会执行。每次调用返回一个新的 id，`clearTimeout` 和 `clearInterval` 什么也不做。在渲染时设计时器的包（比如 nanostores、react-virtuoso 和 @tiptap/react），或者加载时就拿住 `setTimeout` 的包（比如 gsap 和 @splidejs/react-splide），渲染时不会报错，但它们的动画、轮播、列表和编辑器只会在浏览器里开始工作。用 `clientOnly` 从 `.client.tsx` 文件加载基于它们的组件（见[只在浏览器里绘制的组件](#components-that-draw-only-in-the-browser)）。在 `tifa dev` 下，你的代码在渲染时设的计时器会记一条警告，见[`tifa dev` 里的警告](#warnings-in-tifa-dev)。
 - `Date.now()` 和 `Math.random()`。它们能用，但它们的值不能进入 HTML，见 [SSR 与缓存](/docs/pages-and-data/ssr-and-cache#ssr-and-cache)。
 
 它没有：
 
-- 定时器：`setTimeout`、`setInterval`、`requestAnimationFrame`、`requestIdleCallback`。渲染在微任务用完时结束，没有东西会等时间。`clearTimeout` 和 `clearInterval` 存在，但什么也不做，因为没有定时器可清，所以只在加载时引用它们的包照样能用。
+- `requestAnimationFrame`、`cancelAnimationFrame` 和 `requestIdleCallback`。
 - `performance` 里除 `now()` 和 `timeOrigin` 以外的部分，以及 `crypto.subtle`。
 - 浏览器：`window`、`document`、`navigator`、`self`、`location`、`localStorage`、`matchMedia`、`ResizeObserver`、`Event`、`Blob`、`FormData` 等等。
 - I/O：`fetch`、`XMLHttpRequest`、`WebSocket`、`require`、`process`、`Buffer`。构建会替换包里的 `process.env.NODE_ENV`，所以只读它的代码可以工作。
 
-React 不会在服务器上运行 effect，所以在 `useEffect`、`useLayoutEffect` 或事件处理函数里用到这些东西的代码没有问题。在渲染期间用到它们的代码会让渲染失败，在模块顶层用到它们的代码会让 VM 无法加载。先用 `typeof` 检查，或者在 effect 里使用，或者把组件挪进 `.client.tsx` 文件。
+React 不会在服务器上运行 effect，所以在 `useEffect`、`useLayoutEffect` 或事件处理函数里用到这些东西的代码没有问题。在渲染期间用到它们的代码会让渲染失败。在模块顶层用到它们的代码，会在这个模块运行时失败（见[模块顶层代码什么时候运行](#when-a-modules-top-level-code-runs)）：在根 Layout 里，服务器起不来，在页面里，只有这个页面返回 500。先用 `typeof` 检查，或者在 effect 里使用，或者把组件挪进 `.client.tsx` 文件。
+
+### 模块顶层代码什么时候运行 {#when-a-modules-top-level-code-runs}
+
+每个 VM 把一个模块的顶层代码运行一次，时机有两种：
+
+- VM 加载时：根 Layout、每个导出 `head` 的页面或 Layout，以及它们 import 的所有模块。这里出错，VM 加载不了，服务器起不来，错误会指出你源码里的位置。
+- 它的某个页面第一次在这个 VM 里渲染时：其余所有页面和 Layout，以及只有它们 import 的模块。这里出错，那次渲染失败，这个页面返回 500，网站其他部分照常工作。这个页面在这个 VM 里下一次渲染时，会再运行一次这个模块，并以同样的方式失败。
+
+所以，加载时就碰 `window` 或调用缺失 API 的包，只会弄坏 import 它的页面，除非根 Layout 也 import 了它。
 
 ### 顶层 await 和严格模式 {#top-level-await-and-strict-mode}
 
-SSR 包是一个 ES 模块。每个 VM 在加载时把它运行一次，其中的模块（无论是应用的还是 npm 包的）都可以使用顶层 `await`：VM 会在第一次渲染之前等它完成。VM 没有定时器，也不做 I/O，所以这样的 `await` 必须只靠 promise 就能完成，比如对包里的某个模块做 `await import('./mod')`。等定时器或等请求的 `await` 永远不会完成，服务器也不会启动：VM 加载失败，错误说明该模块的顶层 await 仍然处于等待状态。
+SSR 包是一个 ES 模块，其中的模块（无论是应用的还是 npm 包的）都可以使用顶层 `await`：import 它的代码会等它完成。VM 里的计时器从不触发，VM 也不做 I/O，所以这样的 `await` 必须只靠 promise 就能完成，比如对包里的某个模块做 `await import('./mod')`。等定时器或等请求的 `await` 永远不会完成。在 VM 加载时运行的模块里，服务器不会启动：VM 加载失败，错误说明该模块的顶层 await 仍然处于等待状态。在随页面运行的模块里，这个页面失败，错误说明渲染留下了没完成的工作。
 
 作为模块，整个包都在严格模式下运行，和浏览器包一样。只能在非严格模式下工作的包，在服务器上同样会失败。只有宽松模式才允许的语法，比如 `with` 语句、两个同名参数或对 `eval` 赋值，会让 `tifa build` 失败，并指出源文件里的位置：构建会像服务器那样编译 SSR 包，但不运行它。在 `tifa dev` 下，应用加载重新构建的包时会显示同样的错误。严格模式只在代码运行时才会阻止的情况，会在那时抛出：给从未声明的变量赋值会抛出 `ReferenceError`，读取 `arguments.callee` 会抛出 `TypeError`。
 
@@ -53,13 +65,22 @@ SSR 包是一个 ES 模块。每个 VM 在加载时把它运行一次，其中�
 
 有的包会为了只在 Node 上运行的代码而 import 一个 Node 模块，比如 `node:fs` 或 `node:path`。服务器没有 Node 模块，但这个 import 不会让应用停下：它 import 的每个名字都是一个替身，当渲染用到它（调用它、构造它或读取它的某个属性）时就会抛出。`tifa build` 会列出留在 SSR 包里的 Node 模块，以及 import 它们的包。这个列表只是个提示，因为从不走到那段代码的页面也能渲染。只有 `import()` 才会到达的模块，只在那个 import 运行时才运行。
 
-渲染用到替身时，错误会写明导出名、模块、包，以及它源码里的位置。在模块顶层用到的，会让 VM 无法加载。这时请从 `.client.tsx` 文件里 import 这个包，或者改用不需要 Node 的构建版本，很多包都为浏览器或 worker 提供了这样的版本。对 Node 模块的 `require` 仍然是 `require`，服务器没有它，构建也会用同样的方式警告。`node:async_hooks` 的 `AsyncLocalStorage` 和 `AsyncResource` 不是替身，见上文。
+渲染用到替身时，错误会写明导出名、模块、包，以及它源码里的位置。在模块顶层用到的，会在这个模块运行时失败，见[模块顶层代码什么时候运行](#when-a-modules-top-level-code-runs)。这时请从 `.client.tsx` 文件里 import 这个包，或者改用不需要 Node 的构建版本，很多包都为浏览器或 worker 提供了这样的版本。对 Node 模块的 `require` 仍然是 `require`，服务器没有它，构建也会用同样的方式警告。`node:async_hooks` 的 `AsyncLocalStorage` 和 `AsyncResource` 不是替身，见上文。
+
+SSR 包取的是包的主文件，不是它的浏览器文件，因为浏览器文件常常读 `window` 或 `self`。大多数主文件在服务器上能用，但少数是为 Node 写的，会读 `Buffer`、`process` 或 `require`，没有构建能列出的 import：
+
+- nanoid：`nanoid()` 会读 `Buffer` 和 Node 的 `crypto`，所以在渲染时调用它会失败。在渲染里生成的 id 本来就会和浏览器里的不一样：在 `Load` 里生成，或者用 React 的 `useId`。
+- picocolors 加载时读 `process`，postcss 会 import 它，所以 sanitize-html 也会。
+- debug 2 加载时调用 `require`，react-youtube 和别的一些老包会 import 它。debug 4 能用。
+- @react-pdf/renderer 的几个包在生成 PDF 时读 `Buffer`。用 `clientOnly` 从 `.client.tsx` 文件加载用到它的组件，比如 `PDFDownloadLink`：PDF 就在浏览器里生成。
+
+从 `.client.tsx` 文件里 import 这样的包，或者在 Go 的 `Load` 里做它的事。
 
 ### 会等待的组件 {#components-that-wait}
 
 组件可以在 promise 自己就会完成的工作上挂起：比如模块在包里的 `React.lazy` 组件，像 `lazy(() => import('./panel'))` 这样的，或者对由页面已有内容生成的 promise 使用 `use`。服务器会等它，并把页面完整写出，HTML 里没有 fallback，就像浏览器在一切加载完之后显示的那样。
 
-服务器没有定时器，也不做 I/O，所以只有在还有 promise 任务时才会等。等定时器或等请求的组件永远等不到：渲染会失败，错误说明有组件挂起且永远没有完成。请用 `Load` 把数据交给页面，或者只在浏览器里渲染这个组件。不挂起的页面一次渲染就完成，和以前一样。
+服务器上的计时器从不触发，服务器也不做 I/O，所以只有在还有 promise 任务时才会等。等定时器或等请求的组件永远等不到：渲染会失败，错误说明有组件挂起且永远没有完成。请用 `Load` 把数据交给页面，或者只在浏览器里渲染这个组件。不挂起的页面一次渲染就完成，和以前一样。
 
 ### 一次渲染留给下一次的东西 {#what-one-render-leaves-for-the-next}
 
@@ -100,7 +121,7 @@ export default function StatsPage() {
 - `.client.tsx` 文件 import 的任何东西，都不会进入 SSR 包。在浏览器里，它是一个单独的 chunk，在组件第一次渲染时才获取（获取从那次渲染开始，不等水合结束），即使页面本身属于入口脚本（根布局就是）也一样。
 - 第一次时，组件会比页面的其余部分晚一会儿才出现，因为它的代码要先到。模块会被保留，所以之后再挂载（离开这个页面再回来）会立刻显示组件，没有占位元素，也不会再获取一次。如果获取失败，组件会抛出错误，最近的 `ErrorBoundary` 会显示出来。之后再挂载会重新获取。
 
-这样把只在浏览器里用的库挡在 SSR 包之外，让示例商店的 SSR 包小了三分之一，统计页的渲染快了 21%。完整的数字见 [优化](https://github.com/liustack/tifa/blob/v0.12.19/docs/studies/optimizations.md#build)。
+这样把只在浏览器里用的库挡在 SSR 包之外，让示例商店的 SSR 包小了三分之一，统计页的渲染快了 21%。完整的数字见 [优化](https://github.com/liustack/tifa/blob/v0.12.20/docs/studies/optimizations.md#build)。
 
 ## 服务端渲染里的 Intl {#intl-in-server-rendering}
 
@@ -180,6 +201,14 @@ export default function ReceiptPage() {
 ```
 
 会点名的调用有：不带参数的 `Date.now()`、`new Date()` 和 `Date()`，`performance.now()`，`Math.random()`，`crypto.getRandomValues()` 和 `crypto.randomUUID()`，以及给出日期本地时间的方法：`getFullYear`、`getMonth`、`getDate`、`getDay`、`getHours`、`getMinutes`、`getSeconds`、`getMilliseconds`、`getTimezoneOffset`、`toString`、`toDateString` 和 `toTimeString`。对本地时间方法，建议改用 UTC 方法或固定的时区。Tifa 无法判断这个值会不会进入 HTML，所以只给 `useEffect` 回调或日志用的读取也会收到警告，可以不理它。包内部、React、TanStack Router 或 Tifa 运行时里的读取不会被点名，只在浏览器里运行的代码也不会。带多个数字的 `new Date(2026, 0, 1)` 同样读取本地时间，它没有警告。
+
+你的代码在渲染时设的计时器也会这样记一条警告，每个位置一次：
+
+```text
+2026/10/16 08:00:00 WARN tifa: ssr: setTimeout() at app/orders/page.tsx:12:3 while the server renders. The server render never runs timer callbacks, so this one runs only in the browser. Set the timer in a useEffect, or load the component with clientOnly from a .client.tsx file.
+```
+
+它会点名 `setTimeout()` 和 `setInterval()`。包里设的计时器不会被点名。
 
 ### 开销 {#cost}
 
