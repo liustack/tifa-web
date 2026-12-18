@@ -13,35 +13,31 @@ import swanslidesEn from './swanslides-en.webp'
 import swanslidesZh from './swanslides-zh.webp'
 
 // The sites, each with its home page in both languages and the screenshot of each (1440 x 900,
-// shown at 1200 x 750). Tags name only what the site's README says it uses.
+// shown at 1200 x 750). Each says what the product is, in the words of its own site.
 const sites = [
   {
     id: 'tifago',
     name: 'tifago.com',
     en: { href: 'https://tifago.com', shot: tifagoEn },
     zh: { href: 'https://tifago.com/zh-CN', shot: tifagoZh },
-    tags: ['docs', 'search', 'languages', 'themes'],
   },
   {
     id: 'liustack',
     name: 'liustack.dev',
     en: { href: 'https://liustack.dev/en', shot: liustackEn },
     zh: { href: 'https://liustack.dev', shot: liustackZh },
-    tags: ['articles', 'rss', 'languages'],
   },
   {
     id: 'deskdeer',
     name: 'DeskDeer',
     en: { href: 'https://deskdeer.com', shot: deskdeerEn },
     zh: { href: 'https://deskdeer.com/zh', shot: deskdeerZh },
-    tags: ['sqlite', 'languages', 'ui'],
   },
   {
     id: 'swanslides',
     name: 'Swan Slides',
     en: { href: 'https://swanslides.com', shot: swanslidesEn },
     zh: { href: 'https://swanslides.com/zh', shot: swanslidesZh },
-    tags: ['sqlite', 'languages', 'themes', 'ui'],
   },
 ] as const
 
@@ -74,13 +70,6 @@ export default function ShowcasePage() {
                 </a>
                 <h2 className="mt-5 text-xl font-semibold tracking-tight">{s.name}</h2>
                 <p className="mt-2 text-fd-muted-foreground">{t(`showcase.${s.id}`)}</p>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {s.tags.map((tag) => (
-                    <li key={tag} className="rounded-md border border-fd-border px-2 py-0.5 text-xs text-fd-muted-foreground">
-                      {t(`showcase.tags.${tag}`)}
-                    </li>
-                  ))}
-                </ul>
                 <a href={v.href} className="mt-4 w-fit text-sm font-medium text-fd-primary hover:underline">
                   {t('showcase.visit', { domain })} →
                 </a>

@@ -213,19 +213,9 @@
   "showcase": {
     "visit": "Visit {{domain}}",
     "screenshot": "The home page of {{name}}",
-    "tifago": "The docs and changelog of Tifa, in English and Chinese.",
-    "liustack": "The writing and free tools of liustack, in Chinese and English, with an RSS feed.",
-    "deskdeer": "The site of DeskDeer, an AI file organizer for Mac, with its early-access list kept in SQLite.",
-    "swanslides": "The site of Swan Slides, a desktop app that turns your material into slides, with a light and a dark theme and an early-access list in SQLite.",
-    "tags": {
-      "docs": "Markdown docs",
-      "search": "Search",
-      "articles": "Markdown articles",
-      "rss": "RSS",
-      "languages": "Two languages",
-      "sqlite": "SQLite",
-      "themes": "Light and dark",
-      "ui": "Tailwind CSS and shadcn/ui"
-    }
+    "tifago": "Tifa's docs and changelog.",
+    "liustack": "liustack's writing and free tools.",
+    "deskdeer": "An AI file organizer for Mac.",
+    "swanslides": "Turn scattered material into a clear presentation."
   }
 }
