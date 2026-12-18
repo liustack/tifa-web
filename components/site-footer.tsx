@@ -19,6 +19,9 @@ export function SiteFooter() {
         <Link to="/examples" className={link}>
           {t('nav.examples')}
         </Link>
+        <Link to="/showcase" className={link}>
+          {t('nav.showcase')}
+        </Link>
         <Link to="/changelog" className={link}>
           {t('nav.changelog')}
         </Link>

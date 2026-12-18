@@ -23,7 +23,7 @@ func proseOf(d Doc, english bool) Prose {
 func ProseOfDoc(d Doc) Prose { return proseOf(d, false) }
 
 // LoadProse reads the page written by hand with an ID, in the language of the request, such as
-// why or examples.
+// why, examples or showcase.
 func LoadProse(c *tifa.Ctx, id string) (Prose, error) {
 	d, err := Pages.Get(c.Language(), id)
 	if err != nil {

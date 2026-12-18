@@ -4,6 +4,7 @@
     "examples": "示例",
     "changelog": "更新日志",
     "why": "为什么",
+    "showcase": "案例",
     "menu": "菜单"
   },
   "language": {
@@ -268,6 +269,24 @@
     "start": {
       "title": "新建应用",
       "req": "需要 Go 1.27，以及 Node 20.19 或 22.12 及以上。Node 只用来构建前端，部署出去的程序不需要它。"
+    }
+  },
+  "showcase": {
+    "visit": "访问 {{domain}}",
+    "screenshot": "{{name}} 的首页",
+    "tifago": "Tifa 的文档和更新日志，中英双语。",
+    "liustack": "liustack 的文章和免费工具，中英双语，带 RSS。",
+    "deskdeer": "DeskDeer 的官网。DeskDeer 是 Mac 上的 AI 文件整理工具，抢先体验名单存在 SQLite 里。",
+    "swanslides": "Swan Slides 的官网。Swan Slides 是把手头材料做成幻灯片的桌面应用，官网有浅色和深色两套主题，抢先体验名单存在 SQLite 里。",
+    "tags": {
+      "docs": "Markdown 文档",
+      "search": "站内搜索",
+      "articles": "Markdown 文章",
+      "rss": "RSS",
+      "languages": "中英双语",
+      "sqlite": "SQLite",
+      "themes": "浅色和深色",
+      "ui": "Tailwind CSS 和 shadcn/ui"
     }
   }
 }
