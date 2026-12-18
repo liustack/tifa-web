@@ -12,7 +12,6 @@ import logoDark from './brand/tifa-logo-dark.svg'
 // own address and below it, and Docs on every doc.
 const links = [
   { key: 'nav.docs', to: site.links.docs, base: '/docs' },
-  { key: 'nav.examples', to: '/examples', base: '/examples' },
   { key: 'nav.showcase', to: '/showcase', base: '/showcase' },
   { key: 'nav.changelog', to: '/changelog', base: '/changelog' },
   { key: 'nav.why', to: '/why', base: '/why' },
