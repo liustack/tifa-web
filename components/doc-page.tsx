@@ -48,9 +48,13 @@ export function DocPage({ data }: { data: DocPageData }) {
   )
 }
 
-// docHead is the head of a docs page: its title and description, and the name of its area.
+// docHead is the head of a docs page: its title and description, and the name of its area
+// unless the title starts with it.
 export const docHead = ({ loaderData }: { loaderData?: { title: string; description: string; site: string } }) => {
-  const title = `${loaderData?.title ?? i18n.t('nav.docs')} | ${loaderData?.site ?? 'Tifa'}`
+  const page = loaderData?.title ?? i18n.t('nav.docs')
+  const site = loaderData?.site ?? 'Tifa'
+  // The first doc of an area is titled after it, as Tifa docs: the name is not repeated.
+  const title = page.startsWith(site) ? page : `${page} | ${site}`
   return {
     meta: [
       { title },
