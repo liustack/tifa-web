@@ -111,7 +111,7 @@ export default function HomePage() {
               </p>
               <Install />
               <div className="actions">
-                <Link to={site.links.docs} className="btn btn-primary">
+                <Link to={site.links.tutorial} className="btn btn-primary">
                   {t('hero.start')}
                 </Link>
                 <a className="btn btn-quiet" href={site.links.github}>
@@ -290,7 +290,7 @@ export default function HomePage() {
                 <i />
                 {t('home.pages.legend')}
               </span>
-              <Link to={site.links.docs} className="link-arrow">
+              <Link to={site.links.tutorial} className="link-arrow">
                 {t('home.pages.tutorial')}
               </Link>
             </div>
@@ -392,7 +392,7 @@ export default function HomePage() {
             <div>
               <Install margin={false} />
               <div className="actions">
-                <Link to={site.links.docs} className="btn btn-primary">
+                <Link to={site.links.tutorial} className="btn btn-primary">
                   {t('hero.start')}
                 </Link>
               </div>

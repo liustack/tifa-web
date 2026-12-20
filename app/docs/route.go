@@ -51,11 +51,15 @@ type Page struct {
 }
 
 // LoadPage finds the doc of the URL below the docs of an area. An empty path, the address of the
-// docs themselves, goes to the first doc.
+// docs themselves, shows the first doc, and the own path of the first doc sends there for good.
 func LoadPage(c *tifa.Ctx, a tifaweb.Area, path string) (Page, error) {
 	path = strings.Trim(path, "/")
+	first := a.First().Path
+	if path == first {
+		return Page{}, tifa.Redirect(a.Base, 301)
+	}
 	if path == "" {
-		return Page{}, tifa.Redirect(a.URL(a.First()), 302)
+		path = first
 	}
 	d, err := a.Find(c.Language(), path)
 	if err != nil {

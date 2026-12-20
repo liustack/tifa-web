@@ -368,8 +368,8 @@ func TestSyncMapsLinksOfBothLanguages(t *testing.T) {
 	dev := "https://github.com/liustack/tifa/blob/v0.1.12/docs/internals/dev.md"
 	for file, want := range map[string][]string{
 		// first's title id is dropped: the page shows its title itself, with no heading of that id.
-		"en-US/zeta/second.md": {"](/docs/zeta/first)", "](/docs/alpha/x#sub)", "](" + dev + ")"},
-		"zh-CN/zeta/second.md": {"](/docs/zeta/first)", "](/docs/alpha/x#sub)", "](" + dev + ")"},
+		"en-US/zeta/second.md": {"](/docs)", "](/docs/alpha/x#sub)", "](" + dev + ")"},
+		"zh-CN/zeta/second.md": {"](/docs)", "](/docs/alpha/x#sub)", "](" + dev + ")"},
 	} {
 		b, err := os.ReadFile(filepath.Join(out, filepath.FromSlash(file)))
 		if err != nil {
@@ -401,8 +401,9 @@ func TestSyncFailsWithoutOrder(t *testing.T) {
 	}
 }
 
-// components/site.ts links the Docs button to the first doc of the sidebar.
-func TestFirstDocIsTheTutorial(t *testing.T) {
+// TestTutorialExists keeps links.tutorial in components/site.ts right: the home page sends a new
+// reader there to start an app.
+func TestTutorialExists(t *testing.T) {
 	dir, version, err := tifaModule()
 	if err != nil {
 		t.Fatal(err)
@@ -411,34 +412,10 @@ func TestFirstDocIsTheTutorial(t *testing.T) {
 	if _, err := Sync(tifaTarget(out), dir, version); err != nil {
 		t.Fatal(err)
 	}
-	type key struct{ group, order int }
-	groupRe, orderRe := regexp.MustCompile(`(?m)^groupOrder: (\d+)$`), regexp.MustCompile(`(?m)^order: (\d+)$`)
-	read := func(file string) key {
-		t.Helper()
-		b, err := os.ReadFile(file)
-		if err != nil {
-			t.Fatal(err)
+	for _, language := range []string{"en-US", "zh-CN"} {
+		if _, err := os.Stat(filepath.Join(out, language, "start", "tutorial.md")); err != nil {
+			t.Errorf("%v: update links.tutorial in components/site.ts", err)
 		}
-		g, o := groupRe.FindSubmatch(b), orderRe.FindSubmatch(b)
-		if g == nil || o == nil {
-			t.Fatalf("%s has no groupOrder or order", file)
-		}
-		gi, _ := strconv.Atoi(string(g[1]))
-		oi, _ := strconv.Atoi(string(o[1]))
-		return key{gi, oi}
-	}
-	tutorial := read(filepath.Join(out, "en-US", "start", "tutorial.md"))
-	err = filepath.WalkDir(filepath.Join(out, "en-US"), func(p string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		if k := read(p); k.group < tutorial.group || (k.group == tutorial.group && k.order < tutorial.order) {
-			t.Errorf("%s comes before the tutorial: update links.docs in components/site.ts", p)
-		}
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
 	}
 }
 
@@ -478,13 +455,13 @@ func TestSyncWritesAnotherRepositoryAndLinksAcross(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, w := range []string{"](/docs/zeta/first#sub)", "](https://github.com/liustack/sqlite/blob/v0.2.0/vm.go)"} {
+	for _, w := range []string{"](/docs#sub)", "](https://github.com/liustack/sqlite/blob/v0.2.0/vm.go)"} {
 		if !strings.Contains(string(b), w) {
 			t.Errorf("lacks %q:\n%s", w, b)
 		}
 	}
 	b, _ = os.ReadFile(filepath.Join(out, "sqlite", "zh-CN", "zeta", "second.md"))
-	if !strings.Contains(string(b), "](/liustack-sqlite/docs/zeta/first)") {
+	if !strings.Contains(string(b), "](/liustack-sqlite/docs)") {
 		t.Errorf("the Chinese page does not link inside its area:\n%s", b)
 	}
 }

@@ -1,7 +1,6 @@
 package docs
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/liustack/tifa/tifatest"
@@ -32,8 +31,8 @@ func TestLibraryTreesHaveTheirNameAndAddress(t *testing.T) {
 				t.Fatalf("%s %s: tree %q with %d sections", a.Slug, language, tree.Name, len(tree.Children))
 			}
 			first := tree.Children[0].Children[0].URL
-			if !strings.HasPrefix(first, a.Base+"/") || first != a.URL(a.First()) {
-				t.Errorf("%s %s: first page %q, want %q", a.Slug, language, first, a.URL(a.First()))
+			if first != a.Base || a.URL(a.First()) != a.Base {
+				t.Errorf("%s %s: first page %q, want %q", a.Slug, language, first, a.Base)
 			}
 		}
 	}

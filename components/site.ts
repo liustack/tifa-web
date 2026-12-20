@@ -9,7 +9,8 @@ export const site = {
   name: 'Tifa',
   url: 'https://tifago.com',
   links: {
-    docs: '/docs/start/tutorial', // the first doc, which /docs leads to. TestFirstDocIsTheTutorial in cmd/syncdocs keeps it right
+    docs: '/docs', // shows the first doc of the sidebar
+    tutorial: '/docs/start/tutorial', // where to start writing an app. TestTutorialExists in cmd/syncdocs keeps it right
     performance: '/docs/reference/performance',
     why: '/why',
     github: tifa,

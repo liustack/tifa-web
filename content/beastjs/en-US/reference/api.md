@@ -8,7 +8,7 @@ order: 1
 ---
 
 
-Every function and type is documented at [pkg.go.dev](https://pkg.go.dev/github.com/liustack/beastjs). This page is the map: what each one is for, the release it came in, and the guide that explains it. New to the module? Start with [Run JavaScript in Go](/beastjs/docs/start/run-javascript-in-go).
+Every function and type is documented at [pkg.go.dev](https://pkg.go.dev/github.com/liustack/beastjs). This page is the map: what each one is for, the release it came in, and the guide that explains it. New to the module? Start with [Run JavaScript in Go](/beastjs/docs).
 
 Releases up to v0.31.12 were published as `github.com/liustack/slowjs` (v0.30.0 to v0.30.7 as `github.com/liustack/quickjs`), and v0.32.0 as `github.com/liustack/tifajs`. v0.36.0 is the release that gave the API its present shape, so most entries name it.
 
@@ -22,7 +22,7 @@ Releases up to v0.31.12 were published as `github.com/liustack/slowjs` (v0.30.0 
 
 ## Values, scripts and modules
 
-Guides: [Run JavaScript in Go](/beastjs/docs/start/run-javascript-in-go), [Pass values between Go and JavaScript](/beastjs/docs/guides/passing-values), [Run npm packages in Go](/beastjs/docs/guides/npm-packages-and-modules).
+Guides: [Run JavaScript in Go](/beastjs/docs), [Pass values between Go and JavaScript](/beastjs/docs/guides/passing-values), [Run npm packages in Go](/beastjs/docs/guides/npm-packages-and-modules).
 
 - **`VM.Eval(ctx, js)`, `VM.EvalValue(ctx, js)`, `VM.EvalFileValue(ctx, name, js)`** (v0.36.0): run a script. `Eval` returns a Go value, `EvalValue` a `Value` to free, and `EvalFileValue` runs the script under a file name.
 - **`VM.EvalModule(ctx, name, js)`** (v0.36.0): run an ES module to its end, top-level `await` included. A later module imports it by `name`.

@@ -58,8 +58,14 @@ func (a Area) SourceURL(file string) (string, error) {
 	return a.Repository() + "/blob/" + gitRef(v) + "/" + file, nil
 }
 
-// URL is the address of a doc, without the language prefix, which Tifa adds.
-func (a Area) URL(d Doc) string { return a.Base + "/" + d.Path }
+// URL is the address of a doc, without the language prefix, which Tifa adds. The first doc is at
+// the address of the docs itself, as /docs.
+func (a Area) URL(d Doc) string {
+	if d.Path == a.First().Path {
+		return a.Base
+	}
+	return a.Base + "/" + d.Path
+}
 
 // SortedDocs returns every doc of a language in the order of the sidebar.
 func (a Area) SortedDocs(language string) []Doc { return sortDocs(a.Collection.In(language)) }
@@ -67,7 +73,7 @@ func (a Area) SortedDocs(language string) []Doc { return sortDocs(a.Collection.I
 // Find returns the doc at a path below the docs of the area, in a language.
 func (a Area) Find(language, path string) (Doc, error) { return a.Collection.Get(language, path) }
 
-// First is the doc the address of the area leads to.
+// First is the doc the address of the area shows.
 func (a Area) First() Doc { return a.SortedDocs(English)[0] }
 
 // AreaOf is the area with a slug.

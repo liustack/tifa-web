@@ -8,7 +8,7 @@ order: 1
 ---
 
 
-每个函数和类型的文档在 [pkg.go.dev](https://pkg.go.dev/github.com/liustack/beastjs)。本页是一张地图：每一项是做什么的、它是哪个版本加入的，以及讲解它的指南。刚接触这个模块？先读[在 Go 里运行 JavaScript](/beastjs/docs/start/run-javascript-in-go)。
+每个函数和类型的文档在 [pkg.go.dev](https://pkg.go.dev/github.com/liustack/beastjs)。本页是一张地图：每一项是做什么的、它是哪个版本加入的，以及讲解它的指南。刚接触这个模块？先读[在 Go 里运行 JavaScript](/beastjs/docs)。
 
 v0.31.12 及之前的版本是以 `github.com/liustack/slowjs` 发布的（v0.30.0 到 v0.30.7 是 `github.com/liustack/quickjs`），v0.32.0 是 `github.com/liustack/tifajs`。v0.36.0 是让 API 变成现在这个样子的版本，所以多数条目写的是它。
 
@@ -22,7 +22,7 @@ v0.31.12 及之前的版本是以 `github.com/liustack/slowjs` 发布的（v0.30
 
 ## 值、脚本和模块 {#values-scripts-and-modules}
 
-指南：[在 Go 里运行 JavaScript](/beastjs/docs/start/run-javascript-in-go)、[在 Go 和 JavaScript 之间传值](/beastjs/docs/guides/passing-values)、[在 Go 里运行 npm 包](/beastjs/docs/guides/npm-packages-and-modules)。
+指南：[在 Go 里运行 JavaScript](/beastjs/docs)、[在 Go 和 JavaScript 之间传值](/beastjs/docs/guides/passing-values)、[在 Go 里运行 npm 包](/beastjs/docs/guides/npm-packages-and-modules)。
 
 - **`VM.Eval(ctx, js)`、`VM.EvalValue(ctx, js)`、`VM.EvalFileValue(ctx, name, js)`**（v0.36.0）：运行脚本。`Eval` 返回 Go 值，`EvalValue` 返回要你释放的 `Value`，`EvalFileValue` 用一个文件名运行脚本。
 - **`VM.EvalModule(ctx, name, js)`**（v0.36.0）：把 ES 模块运行到结束，顶层 `await` 也算在内。之后的模块可以用 `name` 导入它。

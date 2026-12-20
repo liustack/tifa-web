@@ -60,9 +60,17 @@ type source struct {
 	enSrc, zhSrc   string // paths in the Tifa repository
 	en, zh         frontMatter
 	enBody, zhBody []byte
+	first          bool // the first doc of the sidebar, which is at the address of the docs itself
 }
 
-func (s source) url() string { return s.base + "/" + s.section.slug + "/" + s.name }
+// url is the address of the doc on the site. The first doc is at the address of the docs, as
+// /docs, and its own path sends there.
+func (s source) url() string {
+	if s.first {
+		return s.base
+	}
+	return s.base + "/" + s.section.slug + "/" + s.name
+}
 
 // Plan is the docs of one repository, read and ready to write.
 type Plan struct {
@@ -135,6 +143,14 @@ func Load(t Target, dir, version string) (*Plan, error) {
 			return nil, fmt.Errorf("the sections %s and %s both have order %d", sections[i-1].slug, sections[i].slug, sections[i].order)
 		}
 	}
+	first := 0
+	for i, s := range srcs {
+		f := srcs[first]
+		if s.section.order < f.section.order || s.section == f.section && s.order < f.order {
+			first = i
+		}
+	}
+	srcs[first].first = true
 	for _, s := range srcs {
 		enKey, zhKey := t.Repo+"/"+s.enSrc, t.Repo+"/"+s.zhSrc
 		siteURLs[enKey], siteURLs[zhKey] = s.url(), s.url()

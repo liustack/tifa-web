@@ -26,7 +26,7 @@ Many systems choose to keep answering and make the copies agree later (eventual 
 
 One SQLite file written by one machine has no network inside it. Its transactions are fully consistent, with no cut to choose around. That is the part this driver keeps. The rest of the world is handled at the edge, with as little machinery as the promise allows:
 
-- **The database:** one process writes it, and every write is committed before the call returns ([principles.md](/liustack-sqlite/docs/start/principles)).
+- **The database:** one process writes it, and every write is committed before the call returns ([principles.md](/liustack-sqlite/docs)).
 - **The backup:** a copy in S3-compatible storage that must never break, and may be a little behind ([replication.md](/liustack-sqlite/docs/backup/replication#what-it-is-for-and-what-it-is-not)).
 - **Moving to another machine:** done by a person, in steps the docs give. While the backup is right, a person can always restore it and carry on.
 
@@ -43,11 +43,11 @@ If a program cannot accept these, it needs a distributed database (often called 
 
 ## The rules that keep the promise
 
-- **Consistency first, then stability, then speed, then memory.** A change that is faster or smaller but could lose a write, return a wrong result or weaken a commit is not taken ([principles.md](/liustack-sqlite/docs/start/principles#the-order)).
+- **Consistency first, then stability, then speed, then memory.** A change that is faster or smaller but could lose a write, return a wrong result or weaken a commit is not taken ([principles.md](/liustack-sqlite/docs#the-order)).
 - **What keeps data consistent is enforced by something that cannot be fooled by timing:** SQLite's own lock for the database, and for the backup a write the store refuses when it would not continue the one history. Clocks, timeouts and guesses about whether another machine is alive may make things faster or friendlier, never safe. For the backup, that write is the write of the head of the replica, the one object ever written over: each version is written only over the version the writer read, so a second machine, or one that paused and woke up after another took over, has its write refused and stops ([one writer per replica](/liustack-sqlite/docs/backup/replication#one-writer-per-replica)).
 - **When the driver cannot tell what is right, it stops and says so.** A replicator refused by the store stops uploading, returns an error and reports it. It never guesses and carries on.
 - **What a person must do is written down, and checked.** Moving a database to another machine is a step in the docs, not hidden automation ([replication.md](/liustack-sqlite/docs/backup/replication#moving-to-another-machine)). Where a person can get a step wrong, the driver checks it: `replica.Start` restores only into a database that holds nothing, and never mixes a database with a replica it did not come from: a database it cannot prove goes on from the replica goes after it as a full copy, and a replica is taken over only by a command a person runs with the program stopped, `replica.Restore` with `replica.TakeOver()`, which never writes over a database. Anything new a person must do is written down and checked the same way.
-- **Every promise has its limits written next to it.** What the driver cannot promise is listed in [principles.md](/liustack-sqlite/docs/start/principles#what-it-cannot-promise), and each package lists its own.
+- **Every promise has its limits written next to it.** What the driver cannot promise is listed in [principles.md](/liustack-sqlite/docs#what-it-cannot-promise), and each package lists its own.
 
 ## Where this stands on the known ideas
 
