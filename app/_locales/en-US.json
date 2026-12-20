@@ -11,6 +11,8 @@
     "label": "Language"
   },
   "footer": {
+    "framework": "Framework",
+    "community": "Community",
     "libraries": "Libraries",
     "license": "MIT license",
     "source": "Source of this site",

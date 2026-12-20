@@ -11,6 +11,8 @@
     "label": "语言"
   },
   "footer": {
+    "framework": "框架",
+    "community": "社区",
     "libraries": "库",
     "license": "MIT 许可",
     "source": "本站源码",
