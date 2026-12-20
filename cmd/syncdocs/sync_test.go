@@ -73,38 +73,44 @@ func TestRewriteLinksSkipsCode(t *testing.T) {
 	}
 }
 
-// Every link to a page of the site, in the pages of the Tifa version the app depends on,
-// in both languages, leads to a page that exists, and a fragment to a heading of that page.
+// Every link to a page of the site, in the pages of Tifa and of the libraries, in both languages,
+// leads to a page that exists, and a fragment to a heading of that page.
 func TestLinksBetweenDocsAreNotBroken(t *testing.T) {
-	dir, version, err := tifaModule()
+	out := t.TempDir()
+	all, err := loadAll(out)
 	if err != nil {
 		t.Fatal(err)
 	}
-	out := t.TempDir()
-	if _, err := Sync(tifaTarget(out), dir, version); err != nil {
-		t.Fatal(err)
+	var bases []string
+	for _, p := range all.plans {
+		if _, err := p.Write(); err != nil {
+			t.Fatal(err)
+		}
+		bases = append(bases, regexp.QuoteMeta(p.target.Base))
 	}
-	link := regexp.MustCompile(`\]\((/docs/[^)#\s]*)(#[^)\s]*)?`)
+	link := regexp.MustCompile(`\]\(((?:` + strings.Join(bases, "|") + `)/[^)#\s]*)(#[^)\s]*)?`)
 	for _, language := range []string{"en-US", "zh-CN"} {
-		root := filepath.Join(out, language)
 		pages := map[string]map[string]bool{} // URL -> heading ids
 		files := map[string]string{}          // URL -> text
-		err = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
-			if err != nil || d.IsDir() {
-				return err
-			}
-			b, err := os.ReadFile(p)
+		for _, p := range all.plans {
+			root := filepath.Join(p.target.Out, language)
+			err = filepath.WalkDir(root, func(f string, d os.DirEntry, err error) error {
+				if err != nil || d.IsDir() {
+					return err
+				}
+				b, err := os.ReadFile(f)
+				if err != nil {
+					return err
+				}
+				rel, _ := filepath.Rel(root, f)
+				url := p.target.Base + "/" + strings.TrimSuffix(filepath.ToSlash(rel), ".md")
+				files[url] = string(b)
+				pages[url] = headingIDs(string(b))
+				return nil
+			})
 			if err != nil {
-				return err
+				t.Fatal(err)
 			}
-			rel, _ := filepath.Rel(root, p)
-			url := "/docs/" + strings.TrimSuffix(filepath.ToSlash(rel), ".md")
-			files[url] = string(b)
-			pages[url] = headingIDs(string(b))
-			return nil
-		})
-		if err != nil {
-			t.Fatal(err)
 		}
 		checked := 0
 		for url, text := range files {

@@ -34,53 +34,64 @@ func main() {
 	if len(os.Args) > 2 {
 		siteOut = os.Args[2]
 	}
-	dir, version, err := tifaModule()
+	all, err := loadAll(content)
 	if err != nil {
 		log.Fatalf("syncdocs: %v", err)
 	}
-	// Every repository is read before any is written, so that a doc may link to a doc of another.
-	type job struct {
-		plan *Plan
-		name string
-	}
-	var jobs []job
-	for _, a := range tifaweb.Areas {
-		d, v := dir, version
-		if a.Slug != tifaweb.TifaDocs.Slug {
-			v, _ = a.Version()
-			if d, err = moduleDir("github.com/"+a.Repo, v); err != nil {
-				log.Fatalf("syncdocs: %v", err)
-			}
-		}
-		out := filepath.Join(content, a.Slug)
-		if a.Slug == tifaweb.TifaDocs.Slug {
-			out = filepath.Join(content, "docs")
-		}
-		p, err := Load(Target{Repo: a.Repo, Base: a.Base, Out: out}, d, v)
-		if err != nil {
-			log.Fatalf("syncdocs: %v", err)
-		}
-		jobs = append(jobs, job{p, a.Repo + " " + v})
-	}
-	if err := SyncChangelog(dir, version, siteOut); err != nil {
+	if err := SyncChangelog(all.tifaDir, all.tifaVersion, siteOut); err != nil {
 		log.Fatalf("syncdocs: %v", err)
 	}
-	fmt.Printf("syncdocs: the changelog of %s written to %s\n", version, siteOut)
-	for _, j := range jobs {
-		n, err := j.plan.Write()
+	fmt.Printf("syncdocs: the changelog of %s written to %s\n", all.tifaVersion, siteOut)
+	for _, p := range all.plans {
+		n, err := p.Write()
 		if err != nil {
 			log.Fatalf("syncdocs: %v", err)
 		}
-		fmt.Printf("syncdocs: %d docs of %s written to %s in %s and %s\n", n, j.name, j.plan.target.Out, english, chinese)
+		fmt.Printf("syncdocs: %d docs of %s %s written to %s in %s and %s\n", n, p.target.Repo, p.version, p.target.Out, english, chinese)
 	}
 	// Links in the pages written by hand name the Tifa version of go.mod too.
-	pinned, err := PinLinks([]string{"app/_locales", "content/pages"}, version)
+	pinned, err := PinLinks([]string{"app/_locales", "content/pages"}, all.tifaVersion)
 	if err != nil {
 		log.Fatalf("syncdocs: %v", err)
 	}
 	for _, p := range pinned {
-		fmt.Printf("syncdocs: links to Tifa now name %s: %s\n", gitRef(version), p)
+		fmt.Printf("syncdocs: links to Tifa now name %s: %s\n", gitRef(all.tifaVersion), p)
 	}
+}
+
+// loaded is the docs of every area, read and not yet written.
+type loaded struct {
+	plans                []*Plan
+	tifaDir, tifaVersion string
+}
+
+// loadAll reads the docs of Tifa, from go.mod, and of the libraries, from libraries.go, for
+// collections below content. Every repository is read before any is written, so that a doc may
+// link to a doc of another.
+func loadAll(content string) (*loaded, error) {
+	dir, version, err := tifaModule()
+	if err != nil {
+		return nil, err
+	}
+	all := &loaded{tifaDir: dir, tifaVersion: version}
+	for _, a := range tifaweb.Areas {
+		d, v, out := dir, version, filepath.Join(content, "docs")
+		if a.Slug != tifaweb.TifaDocs.Slug {
+			if v, err = a.Version(); err != nil {
+				return nil, err
+			}
+			if d, err = moduleDir("github.com/"+a.Repo, v); err != nil {
+				return nil, err
+			}
+			out = filepath.Join(content, a.Slug)
+		}
+		p, err := Load(Target{Repo: a.Repo, Base: a.Base, Out: out}, d, v)
+		if err != nil {
+			return nil, err
+		}
+		all.plans = append(all.plans, p)
+	}
+	return all, nil
 }
 
 // moduleDir downloads a module at a version into the module cache, with no change to go.mod, and
