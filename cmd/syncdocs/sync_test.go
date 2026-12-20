@@ -15,16 +15,16 @@ func TestRewriteTarget(t *testing.T) {
 		t.Fatal(err)
 	}
 	siteURLs = map[string]string{
-		"docs/build-and-deploy/deploy.md":       "/docs/build-and-deploy/deploy",
-		"docs/build-and-deploy/deploy.zh-CN.md": "/docs/build-and-deploy/deploy",
-		"docs/reference/memo.md":                "/docs/reference/memo",
-		"docs/reference/memo.zh-CN.md":          "/docs/reference/memo",
-		"docs/guides/seo.md":                    "/docs/guides/seo",
-		"docs/guides/seo.zh-CN.md":              "/docs/guides/seo",
+		"liustack/tifa/docs/build-and-deploy/deploy.md":       "/docs/build-and-deploy/deploy",
+		"liustack/tifa/docs/build-and-deploy/deploy.zh-CN.md": "/docs/build-and-deploy/deploy",
+		"liustack/tifa/docs/reference/memo.md":                "/docs/reference/memo",
+		"liustack/tifa/docs/reference/memo.zh-CN.md":          "/docs/reference/memo",
+		"liustack/tifa/docs/guides/seo.md":                    "/docs/guides/seo",
+		"liustack/tifa/docs/guides/seo.zh-CN.md":              "/docs/guides/seo",
 	}
 	titleSlugs = map[string]string{
-		"docs/build-and-deploy/deploy.md":       "deploying",
-		"docs/build-and-deploy/deploy.zh-CN.md": "deploying",
+		"liustack/tifa/docs/build-and-deploy/deploy.md":       "deploying",
+		"liustack/tifa/docs/build-and-deploy/deploy.zh-CN.md": "deploying",
 	}
 	for _, c := range []struct{ target, srcDir, want string }{
 		{"deploy.md#deploying", "docs/build-and-deploy", "/docs/build-and-deploy/deploy"},
@@ -45,7 +45,7 @@ func TestRewriteTarget(t *testing.T) {
 		{"mailto:a@b.c", "docs", "mailto:a@b.c"},
 		{"/store/cart", "docs", "/store/cart"},
 	} {
-		if got := rewriteTarget(c.target, c.srcDir, dir, "v0.1.12"); got != c.want {
+		if got := rewriteTarget(c.target, c.srcDir, dir, "v0.1.12", "liustack/tifa"); got != c.want {
 			t.Errorf("rewriteTarget(%q, %q) = %q, want %q", c.target, c.srcDir, got, c.want)
 		}
 	}
@@ -64,11 +64,11 @@ func TestGitRef(t *testing.T) {
 }
 
 func TestRewriteLinksSkipsCode(t *testing.T) {
-	siteURLs = map[string]string{"docs/build-and-deploy/deploy.md": "/docs/build-and-deploy/deploy"}
+	siteURLs = map[string]string{"liustack/tifa/docs/build-and-deploy/deploy.md": "/docs/build-and-deploy/deploy"}
 	titleSlugs = map[string]string{}
 	in := "See [a](deploy.md) and `[b](deploy.md)`.\n```md\n[c](deploy.md)\n```\n[d](deploy.md \"t\")\n"
 	want := "See [a](/docs/build-and-deploy/deploy) and `[b](deploy.md)`.\n```md\n[c](deploy.md)\n```\n[d](/docs/build-and-deploy/deploy \"t\")\n"
-	if got := string(rewriteLinks([]byte(in), "docs/build-and-deploy", t.TempDir(), "v0.1.12")); got != want {
+	if got := string(rewriteLinks([]byte(in), "docs/build-and-deploy", t.TempDir(), "v0.1.12", "liustack/tifa")); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 }
@@ -81,7 +81,7 @@ func TestLinksBetweenDocsAreNotBroken(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := t.TempDir()
-	if _, err := Sync(dir, version, out); err != nil {
+	if _, err := Sync(tifaTarget(out), dir, version); err != nil {
 		t.Fatal(err)
 	}
 	link := regexp.MustCompile(`\]\((/docs/[^)#\s]*)(#[^)\s]*)?`)
@@ -177,8 +177,8 @@ func headingIDs(text string) map[string]bool {
 func TestSyncChangelog(t *testing.T) {
 	dir, out := t.TempDir(), t.TempDir()
 	siteURLs = map[string]string{
-		"docs/reference/performance.md":  "/docs/reference/performance",
-		"docs/build-and-deploy/build.md": "/docs/build-and-deploy/build",
+		"liustack/tifa/docs/reference/performance.md":  "/docs/reference/performance",
+		"liustack/tifa/docs/build-and-deploy/build.md": "/docs/build-and-deploy/build",
 	}
 	titleSlugs = map[string]string{}
 	src := "# Changelog\n\nWhat changed in Tifa. Older changes are by date. See [Performance](docs/reference/performance.md).\n\n## [Unreleased]\n\n- A change, see [the build](docs/build-and-deploy/build.md#x) and [the shop](examples/shop/README.md).\n"
@@ -299,7 +299,7 @@ func fakeModule(t *testing.T) string {
 
 func TestSyncMakesTheSidebarFromTheFolders(t *testing.T) {
 	dir, out := fakeModule(t), t.TempDir()
-	n, err := Sync(dir, "v0.1.12", out)
+	n, err := Sync(tifaTarget(out), dir, "v0.1.12")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -336,7 +336,7 @@ func TestSyncMakesTheSidebarFromTheFolders(t *testing.T) {
 
 func TestSyncChineseTitleLosesItsID(t *testing.T) {
 	dir, out := fakeModule(t), t.TempDir()
-	if _, err := Sync(dir, "v0.1.12", out); err != nil {
+	if _, err := Sync(tifaTarget(out), dir, "v0.1.12"); err != nil {
 		t.Fatal(err)
 	}
 	b, err := os.ReadFile(filepath.Join(out, "zh-CN", "zeta", "first.md"))
@@ -356,7 +356,7 @@ func TestSyncChineseTitleLosesItsID(t *testing.T) {
 
 func TestSyncMapsLinksOfBothLanguages(t *testing.T) {
 	dir, out := fakeModule(t), t.TempDir()
-	if _, err := Sync(dir, "v0.1.12", out); err != nil {
+	if _, err := Sync(tifaTarget(out), dir, "v0.1.12"); err != nil {
 		t.Fatal(err)
 	}
 	dev := "https://github.com/liustack/tifa/blob/v0.1.12/docs/internals/dev.md"
@@ -382,7 +382,7 @@ func TestSyncFailsWithoutAChineseFile(t *testing.T) {
 	if err := os.Remove(filepath.Join(dir, "docs", "zeta", "first.zh-CN.md")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Sync(dir, "v0.1.12", t.TempDir()); err == nil || !strings.Contains(err.Error(), "first.zh-CN.md") {
+	if _, err := Sync(tifaTarget(t.TempDir()), dir, "v0.1.12"); err == nil || !strings.Contains(err.Error(), "first.zh-CN.md") {
 		t.Errorf("err = %v, want one that names first.zh-CN.md", err)
 	}
 }
@@ -390,7 +390,7 @@ func TestSyncFailsWithoutAChineseFile(t *testing.T) {
 func TestSyncFailsWithoutOrder(t *testing.T) {
 	dir := fakeModule(t)
 	writeTree(t, dir, map[string]string{"docs/zeta/first.md": "---\nsummary: First doc\naudience: app\n---\n\n# First\n"})
-	if _, err := Sync(dir, "v0.1.12", t.TempDir()); err == nil || !strings.Contains(err.Error(), "order") {
+	if _, err := Sync(tifaTarget(t.TempDir()), dir, "v0.1.12"); err == nil || !strings.Contains(err.Error(), "order") {
 		t.Errorf("err = %v, want one that says order is missing", err)
 	}
 }
@@ -402,7 +402,7 @@ func TestFirstDocIsTheTutorial(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := t.TempDir()
-	if _, err := Sync(dir, version, out); err != nil {
+	if _, err := Sync(tifaTarget(out), dir, version); err != nil {
 		t.Fatal(err)
 	}
 	type key struct{ group, order int }
@@ -439,7 +439,46 @@ func TestFirstDocIsTheTutorial(t *testing.T) {
 func TestSyncFailsWithoutADescription(t *testing.T) {
 	dir := fakeModule(t)
 	writeTree(t, dir, map[string]string{"docs/zeta/first.zh-CN.md": "---\nsummary: 第一篇\naudience: app\norder: 1\n---\n\n# 第一篇 {#first}\n"})
-	if _, err := Sync(dir, "v0.1.12", t.TempDir()); err == nil || !strings.Contains(err.Error(), "first.zh-CN.md") || !strings.Contains(err.Error(), "description") {
+	if _, err := Sync(tifaTarget(t.TempDir()), dir, "v0.1.12"); err == nil || !strings.Contains(err.Error(), "first.zh-CN.md") || !strings.Contains(err.Error(), "description") {
 		t.Errorf("err = %v, want one that says first.zh-CN.md has no description", err)
+	}
+}
+
+// tifaTarget is Tifa's docs written into out.
+func tifaTarget(out string) Target { return Target{Repo: "liustack/tifa", Base: "/docs", Out: out} }
+
+// Another repository gets its own address and GitHub path, and a link may cross between them.
+func TestSyncWritesAnotherRepositoryAndLinksAcross(t *testing.T) {
+	tifa, lib, out := fakeModule(t), fakeModule(t), t.TempDir()
+	writeTree(t, lib, map[string]string{
+		"docs/zeta/second.md": "---\nsummary: Second\ndescription: Second doc\naudience: app\norder: 2\n---\n\n# Second\n\n[tifa](https://github.com/liustack/tifa/blob/main/docs/zeta/first.md#sub) [file](../../vm.go)\n",
+	})
+	tt := tifaTarget(filepath.Join(out, "docs"))
+	lt := Target{Repo: "liustack/sqlite", Base: "/liustack-sqlite/docs", Out: filepath.Join(out, "sqlite")}
+	tp, err := Load(tt, tifa, "v0.1.12")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lp, err := Load(lt, lib, "v0.2.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []*Plan{tp, lp} {
+		if _, err := p.Write(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := os.ReadFile(filepath.Join(out, "sqlite", "en-US", "zeta", "second.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{"](/docs/zeta/first#sub)", "](https://github.com/liustack/sqlite/blob/v0.2.0/vm.go)"} {
+		if !strings.Contains(string(b), w) {
+			t.Errorf("lacks %q:\n%s", w, b)
+		}
+	}
+	b, _ = os.ReadFile(filepath.Join(out, "sqlite", "zh-CN", "zeta", "second.md"))
+	if !strings.Contains(string(b), "](/liustack-sqlite/docs/zeta/first)") {
+		t.Errorf("the Chinese page does not link inside its area:\n%s", b)
 	}
 }
