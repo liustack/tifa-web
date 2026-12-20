@@ -23,7 +23,7 @@ type Input struct {
 	Query string `json:"query"`
 }
 
-// GET finds docs, in the language of the URL (/zh-CN/api/search for Chinese), by title and headings that contain every word of the query.
+// GET finds docs of Tifa and the libraries, in the language of the URL (/zh-CN/api/search for Chinese), by title and headings that contain every word of the query.
 func GET(c *tifa.Ctx, in Input) ([]Result, error) {
 	words := strings.Fields(strings.ToLower(in.Query))
 	out := []Result{}
@@ -39,18 +39,25 @@ func GET(c *tifa.Ctx, in Input) ([]Result, error) {
 		}
 		return true
 	}
-	for _, d := range tifaweb.SortedDocs(c.Language()) {
-		url := tifaweb.DocURL(d)
-		if match(d.Title) {
-			out = append(out, Result{ID: d.ID, URL: url, Type: "page", Content: d.Title})
-		}
-		for _, h := range d.Headings() {
-			if h.Depth >= 2 && match(h.Text) {
-				out = append(out, Result{ID: d.ID + "#" + h.ID, URL: url + "#" + h.ID, Type: "heading", Content: h.Text, Breadcrumbs: []string{d.Title}})
+	for _, a := range tifaweb.Areas {
+		for _, d := range a.SortedDocs(c.Language()) {
+			url := a.URL(d)
+			// A doc of a library names its library, since the box searches every area.
+			crumbs := []string{d.Title}
+			if a.Slug != tifaweb.TifaDocs.Slug {
+				crumbs = []string{a.Name, d.Title}
 			}
-		}
-		if len(out) >= 30 {
-			break
+			if match(d.Title) {
+				out = append(out, Result{ID: a.Slug + "/" + d.ID, URL: url, Type: "page", Content: d.Title, Breadcrumbs: crumbs[:len(crumbs)-1]})
+			}
+			for _, h := range d.Headings() {
+				if h.Depth >= 2 && match(h.Text) {
+					out = append(out, Result{ID: a.Slug + "/" + d.ID + "#" + h.ID, URL: url + "#" + h.ID, Type: "heading", Content: h.Text, Breadcrumbs: crumbs})
+				}
+			}
+			if len(out) >= 30 {
+				return out, nil
+			}
 		}
 	}
 	return out, nil
