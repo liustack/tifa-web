@@ -488,3 +488,15 @@ func TestSyncWritesAnotherRepositoryAndLinksAcross(t *testing.T) {
 		t.Errorf("the Chinese page does not link inside its area:\n%s", b)
 	}
 }
+
+// A doc may put read_when before audience and order. Cutting the front matter at read_when once
+// dropped such a doc from the site without a word.
+func TestFrontMatterKeysAfterReadWhen(t *testing.T) {
+	f, _, err := splitFront([]byte("---\nsummary: S\nread_when:\n  - `go test` fails\n  - another\naudience: app\norder: 4\n---\n\n# T\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.Audience != "app" || f.Order != 4 || f.Summary != "S" {
+		t.Errorf("front matter %+v", f)
+	}
+}

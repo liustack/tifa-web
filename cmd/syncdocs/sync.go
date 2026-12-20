@@ -225,7 +225,11 @@ func readSource(moduleDir string, sec *section, file string) (source, bool, erro
 	if err != nil {
 		return source{}, false, err
 	}
-	if en.Audience != "app" {
+	switch en.Audience {
+	case "app":
+	case "":
+		return source{}, false, fmt.Errorf("%s has no audience in its front matter: app or dev", relPath(moduleDir, file))
+	default:
 		return source{}, false, nil
 	}
 	enSrc := relPath(moduleDir, file)
@@ -318,12 +322,29 @@ func splitFront(b []byte) (frontMatter, []byte, error) {
 		return f, nil, fmt.Errorf("front matter is not closed")
 	}
 	// Only title, summary, description, audience and order are read. read_when has items that are not valid YAML
-	// (docs/dev.md has one that starts with a backtick), so it is cut off first.
-	head, _, _ = bytes.Cut(head, []byte("\nread_when:"))
-	if err := yaml.Unmarshal(head, &f); err != nil {
+	// (docs/dev.md has one that starts with a backtick), so its lines are left out, and the keys after it are kept.
+	if err := yaml.Unmarshal(withoutReadWhen(head), &f); err != nil {
 		return f, nil, fmt.Errorf("front matter: %w", err)
 	}
 	return f, body, nil
+}
+
+// withoutReadWhen is the front matter without the key read_when and its items.
+func withoutReadWhen(head []byte) []byte {
+	var out []byte
+	in := false
+	for _, line := range bytes.SplitAfter(head, []byte("\n")) {
+		if bytes.HasPrefix(line, []byte("read_when:")) {
+			in = true
+			continue
+		}
+		if in && (bytes.HasPrefix(line, []byte(" ")) || bytes.HasPrefix(line, []byte("-")) || len(bytes.TrimSpace(line)) == 0) {
+			continue
+		}
+		in = false
+		out = append(out, line...)
+	}
+	return out
 }
 
 var titleID = regexp.MustCompile(`\s*\{#([^}\s]+)\}$`)
