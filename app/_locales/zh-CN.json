@@ -21,6 +21,9 @@
     "light": "浅色",
     "dark": "深色"
   },
+  "library": {
+    "docs": "阅读文档"
+  },
   "error": {
     "notFound": "页面不存在",
     "failed": "出错了",

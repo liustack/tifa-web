@@ -1,6 +1,9 @@
 package tifaweb
 
-import "github.com/liustack/tifa/content"
+import (
+	"github.com/liustack/tifa"
+	"github.com/liustack/tifa/content"
+)
 
 // The versions of the libraries whose docs the site serves. They are not dependencies of the site
 // (beastjs is one of Tifa, at the version Tifa needs, and a second line in go.mod would move it),
@@ -80,3 +83,20 @@ func AreaOf(slug string) Area {
 // ShortVersion is how the sidebar names a version: a release as it is, a pseudo-version by its
 // commit.
 func ShortVersion(v string) string { return gitRef(v) }
+
+// Library is the page of a library: its text, and where its docs and its repository are.
+type Library struct {
+	Prose
+	Docs string `json:"docs"`
+	Repo string `json:"repo"`
+}
+
+// LoadLibrary reads the page of the library of an area. The page is in content/pages under the
+// slug of the area.
+func LoadLibrary(c *tifa.Ctx, a Area) (Library, error) {
+	p, err := LoadProse(c, a.Slug)
+	if err != nil {
+		return Library{}, err
+	}
+	return Library{Prose: p, Docs: a.URL(a.First()), Repo: a.Repository()}, nil
+}

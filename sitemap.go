@@ -24,7 +24,7 @@ func Sitemap(c *tifa.Ctx) (tifa.Sitemap, error) {
 	}
 	for _, language := range tifa.Languages() {
 		sm.Pages = append(sm.Pages, tifa.SitemapPage{Language: language, Path: "/", Title: "Tifa"})
-		for _, id := range []string{"why", "examples", "showcase"} {
+		for _, id := range []string{"why", "examples", "showcase", SQLiteDocs.Slug, BeastJSDocs.Slug} {
 			p, err := Pages.Get(language, id)
 			if err != nil {
 				return tifa.Sitemap{}, err

@@ -21,6 +21,9 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "library": {
+    "docs": "Read the docs"
+  },
   "error": {
     "notFound": "Page not found",
     "failed": "Something went wrong",

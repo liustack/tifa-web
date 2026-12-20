@@ -1,4 +1,4 @@
-// Package liustacksqlite is the address of the docs of sqlite, which leads to their first page.
+// Package liustacksqlite is the page of sqlite: what it is, how to install it, and the way into its docs.
 package liustacksqlite
 
 import (
@@ -7,7 +7,4 @@ import (
 	tifaweb "github.com/liustack/tifa-web"
 )
 
-// Load sends the address of the docs to their first page.
-func Load(c *tifa.Ctx) (struct{}, error) {
-	return struct{}{}, tifa.Redirect(tifaweb.SQLiteDocs.URL(tifaweb.SQLiteDocs.First()), 302)
-}
+func Load(c *tifa.Ctx) (tifaweb.Library, error) { return tifaweb.LoadLibrary(c, tifaweb.SQLiteDocs) }

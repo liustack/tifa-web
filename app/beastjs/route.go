@@ -1,4 +1,4 @@
-// Package beastjs is the address of the docs of beastjs, which leads to their first page.
+// Package beastjs is the page of beastjs: what it is, how to install it, and the way into its docs.
 package beastjs
 
 import (
@@ -7,7 +7,4 @@ import (
 	tifaweb "github.com/liustack/tifa-web"
 )
 
-// Load sends the address of the docs to their first page.
-func Load(c *tifa.Ctx) (struct{}, error) {
-	return struct{}{}, tifa.Redirect(tifaweb.BeastJSDocs.URL(tifaweb.BeastJSDocs.First()), 302)
-}
+func Load(c *tifa.Ctx) (tifaweb.Library, error) { return tifaweb.LoadLibrary(c, tifaweb.BeastJSDocs) }
