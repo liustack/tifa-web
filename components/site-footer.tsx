@@ -4,6 +4,10 @@ import { useTranslation } from 'tifa/i18n'
 import { site } from './site'
 import { ThemeSwitch } from './theme-switch'
 
+// The docs of the libraries: each address leads to the first doc of its area.
+const SQLITE_DOCS = '/liustack-sqlite' as never
+const BEASTJS_DOCS = '/beastjs' as never
+
 // SiteFooter is the links at the bottom of every page, with the theme switch at its end.
 export function SiteFooter() {
   const { t } = useTranslation()
@@ -16,6 +20,15 @@ export function SiteFooter() {
         <Link to={site.links.docs} className={link}>
           {t('nav.docs')}
         </Link>
+        <span className="inline-flex items-center gap-3">
+          <span>{t('footer.libraries')}</span>
+          <Link to={SQLITE_DOCS} className={link}>
+            liustack/sqlite
+          </Link>
+          <Link to={BEASTJS_DOCS} className={link}>
+            beastjs
+          </Link>
+        </span>
         <Link to="/examples" className={link}>
           {t('nav.examples')}
         </Link>
