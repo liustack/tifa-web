@@ -24,8 +24,8 @@ const sites = [
   {
     id: 'liustack',
     name: 'liustack.dev',
-    en: { href: 'https://liustack.dev/en', shot: liustackEn },
-    zh: { href: 'https://liustack.dev', shot: liustackZh },
+    en: { href: 'https://liustack.dev', shot: liustackEn },
+    zh: { href: 'https://liustack.dev/zh-CN', shot: liustackZh },
   },
   {
     id: 'deskdeer',
