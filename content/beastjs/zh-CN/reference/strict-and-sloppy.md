@@ -3,8 +3,8 @@ title: beastjs 里的严格模式和宽松模式
 description: 了解 beastjs 里宽松代码和 Node 不一样的地方，比如 with 和直接 eval，以及为什么严格代码和模块才是受支持的用法。
 source: docs/reference/strict-and-sloppy.zh-CN.md
 group: 参考
-groupOrder: 2
-order: 2
+groupOrder: 3
+order: 3
 ---
 
 

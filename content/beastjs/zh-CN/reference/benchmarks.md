@@ -3,12 +3,12 @@ title: Go 的 JavaScript 引擎对比：QuickJS、Hermes 和 beastjs
 description: 看 beastjs 渲染 React 页面的速度和 V8 测试套件的分数，与其他 Go 的 JavaScript 引擎和原生解释器比起来如何，并重跑对比。
 source: docs/reference/benchmarks.zh-CN.md
 group: 参考
-groupOrder: 2
-order: 3
+groupOrder: 3
+order: 4
 ---
 
 
-2026-11-24 的一次运行：liustack/beastjs 的 v0.32.0（引擎和 v0.33.0 相同，当时还是旧的模块路径）对比另外两个 Go 引擎和三个原生引擎，机器是 GCP t2d-standard-4（AMD EPYC 7B13，四个核，没有 SMT），Linux 7.0，Go 1.27.4。每个计时的进程都跑在一个核上，整台机器都留给它，GOMAXPROCS=1。这次运行的文件在 [`compare/engines/results/`](https://github.com/liustack/beastjs/blob/53d2e4077207/compare/engines/results)（`2026-11-24-v0.32.0-gcp-pages` 和 `-v8`，各有 `.md` 和 `.json`），怎么重跑见 [`compare/engines/README.md`](https://github.com/liustack/beastjs/blob/53d2e4077207/compare/engines/README.md)。这些数字只来自这一台机器：不要拿它们和别的机器上的数字比。
+2026-11-24 的一次运行：liustack/beastjs 的 v0.32.0（引擎和 v0.33.0 相同，当时还是旧的模块路径）对比另外两个 Go 引擎和三个原生引擎，机器是 GCP t2d-standard-4（AMD EPYC 7B13，四个核，没有 SMT），Linux 7.0，Go 1.27.4。每个计时的进程都跑在一个核上，整台机器都留给它，GOMAXPROCS=1。这次运行的文件在 [`compare/engines/results/`](https://github.com/liustack/beastjs/blob/bdcf7decae2e/compare/engines/results)（`2026-11-24-v0.32.0-gcp-pages` 和 `-v8`，各有 `.md` 和 `.json`），怎么重跑见 [`compare/engines/README.md`](https://github.com/liustack/beastjs/blob/bdcf7decae2e/compare/engines/README.md)。这些数字只来自这一台机器：不要拿它们和别的机器上的数字比。
 
 ## 比的是什么 {#what-is-compared}
 
@@ -79,7 +79,7 @@ be4fe9d65453a8628a09b2edc7d712fc5684d86e59722377523ecb137576f517  bench.js
 
 ## 重跑 {#run-it-again}
 
-见 [`compare/engines/README.md`](https://github.com/liustack/beastjs/blob/53d2e4077207/compare/engines/README.md)：命令、需要的机器、怎么重新生成打包文件，以及它怎么测量。重跑了对比的版本在打标签之前，按 [releasing.md](https://github.com/liustack/beastjs/blob/53d2e4077207/docs/internals/releasing.md#the-comparison-with-the-other-engines) 里「The comparison with the other engines」一节去做。
+见 [`compare/engines/README.md`](https://github.com/liustack/beastjs/blob/bdcf7decae2e/compare/engines/README.md)：命令、需要的机器、怎么重新生成打包文件，以及它怎么测量。重跑了对比的版本在打标签之前，按 [releasing.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/docs/internals/releasing.md#the-comparison-with-the-other-engines) 里「The comparison with the other engines」一节去做。
 
 
-test262 只在 liustack/beastjs 上跑，由仓库自己的检查来跑（[testing.md](https://github.com/liustack/beastjs/blob/53d2e4077207/docs/internals/testing.md#test262)）：跑了 83442 个测试，有 23 个已知错误，每次运行都一样。
+test262 只在 liustack/beastjs 上跑，由仓库自己的检查来跑（[testing.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/docs/internals/testing.md#test262)）：跑了 83442 个测试，有 23 个已知错误，每次运行都一样。

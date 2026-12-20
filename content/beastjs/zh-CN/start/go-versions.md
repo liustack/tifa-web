@@ -4,7 +4,7 @@ description: 了解 beastjs 支持哪些 Go 版本，为什么 Go 的新小版�
 source: docs/start/go-versions.zh-CN.md
 group: 开始
 groupOrder: 1
-order: 1
+order: 2
 ---
 
 
@@ -30,7 +30,7 @@ go build -tags beastjs_anygo ./...
 
 ## 怎么知道新版 Go 已经支持 {#checking-whether-a-new-go-release-is-supported}
 
-查看 [CHANGELOG.md](https://github.com/liustack/beastjs/blob/53d2e4077207/CHANGELOG.md) 或 [GitHub Releases](https://github.com/liustack/beastjs/releases)，看到对应新小版本的支持记录后，更新 beastjs 即可：
+查看 [CHANGELOG.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/CHANGELOG.md) 或 [GitHub Releases](https://github.com/liustack/beastjs/releases)，看到对应新小版本的支持记录后，更新 beastjs 即可：
 
 ```sh
 go get github.com/liustack/beastjs@latest

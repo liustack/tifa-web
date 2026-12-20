@@ -4,7 +4,7 @@ description: 'Run a JavaScript file on the beastjs engine from the command line 
 source: docs/start/command.md
 group: Start
 groupOrder: 1
-order: 2
+order: 3
 ---
 
 
@@ -28,7 +28,7 @@ tar -xzf beastjs-linux-amd64.tar.gz
 ./beastjs-linux-amd64/beastjs --version
 ```
 
-Each archive holds one folder with the binary and the license texts it must carry ([NOTICE.md](https://github.com/liustack/beastjs/blob/53d2e4077207/NOTICE.md#what-a-program-that-ships-a-binary-must-include)). The binary is static, built with `CGO_ENABLED=0`: the linux ones run on glibc and musl systems alike. macOS keeps a binary a browser downloaded from running, as it is not signed by a developer: `curl` sets no such mark, and `xattr -d com.apple.quarantine beastjs` removes it.
+Each archive holds one folder with the binary and the license texts it must carry ([NOTICE.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/NOTICE.md#what-a-program-that-ships-a-binary-must-include)). The binary is static, built with `CGO_ENABLED=0`: the linux ones run on glibc and musl systems alike. macOS keeps a binary a browser downloaded from running, as it is not signed by a developer: `curl` sets no such mark, and `xattr -d com.apple.quarantine beastjs` removes it.
 
 ## Run a file
 
@@ -90,7 +90,7 @@ A crash of Go itself also ends with 2, and prints `panic:` or `fatal error:` and
 
 ## The limits
 
-A timeout or the memory limit ends the run whatever the script does: no `catch`, `finally` or promise handler runs after it, as with every call of the Go API ([uncatchable.md](https://github.com/liustack/beastjs/blob/53d2e4077207/docs/internals/changes/uncatchable.md)). The command sets both itself, in place of the 10 seconds a call and 128 MiB a VM of the Go API starts with, which suit a server render more than a script a person runs.
+A timeout or the memory limit ends the run whatever the script does: no `catch`, `finally` or promise handler runs after it, as with every call of the Go API ([uncatchable.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/docs/internals/changes/uncatchable.md)). The command sets both itself, in place of the 10 seconds a call and 128 MiB a VM of the Go API starts with, which suit a server render more than a script a person runs.
 
 - **The timeout** covers the whole run, the script and its jobs, not each. Its default of one minute is for a person who runs a script and waits for it: a script that hangs ends while they still wait, with a message that names the flag. A tifa page renders in milliseconds and tifa ends a render after 3 seconds, so a minute leaves room for a script far heavier than a page. A longer run sets `--timeout 0` or a longer time.
 - **The memory limit** counts what the VM takes: its objects, strings and the engine's own structures. Its default of 1 GiB stops a script that allocates without end at an error, before the machine runs out of memory and swaps. tifa gives each VM 128 MiB, so 1 GiB leaves room for a script eight times larger than a page may be. A run that needs more sets `--memory-limit 0` or a larger size. A limit below 128 KiB counts as 128 KiB.
@@ -101,7 +101,7 @@ A timeout or the memory limit ends the run whatever the script does: no `catch`,
 The command runs what the engine runs in tifa and in a Go program, and nothing a host would have to add:
 
 - **No timers.** `setTimeout` and `setInterval` are a ReferenceError. A render of tifa runs no timer and a VM of the Go API has none, so a problem of either shows without one. Promise jobs do run.
-- **No ES modules.** `import` and `export` are a syntax error in a global script, and the Go API has no module loader since v0.27.0 ([go-api.md](https://github.com/liustack/beastjs/blob/53d2e4077207/docs/internals/changes/go-api.md#no-module-loader-shell-helpers-or-setcanblock)).
+- **No ES modules.** `import` and `export` are a syntax error in a global script, and the Go API has no module loader since v0.27.0 ([go-api.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/docs/internals/changes/go-api.md#no-module-loader-shell-helpers-or-setcanblock)).
 - **No REPL and no stdin.** With no file and no `-e`, it prints how to use it and exits with 2.
 - **No file system, network or Node APIs.** There is no `load`, `require`, `process`, `fs` or `fetch`. It is the engine, not Node.
 - **No report of an unhandled promise rejection.** A rejected promise that nothing handles ends the run with 0: the command does not ask the VM to track them (`Options.TrackRejections`).
@@ -123,4 +123,4 @@ Most of it is the locale data of `intl`. The archives are 8.3 to 8.9 MiB.
 
 `go test ./cmd/beastjs` builds the command with a version stamped in and runs it on small scripts: what `print` and `console` write and in what order, a long string with a surrogate pair across two pieces, `scriptArgs`, an uncaught exception with its stack, a syntax error, promise jobs, `Intl`, `Temporal`, `URL` and `fmt`, the depth of calls, the timeout ending an endless loop that catches (and a run whose jobs pass it), the memory limit ending a loop that allocates, the defaults, `--version`, `-h` and the wrong command lines. `TestV8Suite`, which `-short` skips, runs a long script that uses much of the engine through the command with no timeout, and checks what it prints against a VM of the Go API.
 
-With `BEASTJS_BIN` and `BEASTJS_VERSION` set, the tests run that binary instead of building one, and expect that version. The release job runs them so against each binary it built, on its own system ([releasing.md](https://github.com/liustack/beastjs/blob/53d2e4077207/docs/internals/releasing.md#the-release-job)).
+With `BEASTJS_BIN` and `BEASTJS_VERSION` set, the tests run that binary instead of building one, and expect that version. The release job runs them so against each binary it built, on its own system ([releasing.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/docs/internals/releasing.md#the-release-job)).

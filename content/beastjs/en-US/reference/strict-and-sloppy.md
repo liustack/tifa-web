@@ -3,8 +3,8 @@ title: Strict mode and sloppy mode in beastjs
 description: See which behaviours of sloppy code in beastjs differ from Node, such as with and direct eval, and why strict code and modules are the supported path.
 source: docs/reference/strict-and-sloppy.md
 group: Reference
-groupOrder: 2
-order: 2
+groupOrder: 3
+order: 3
 ---
 
 
