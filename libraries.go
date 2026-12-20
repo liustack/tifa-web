@@ -13,8 +13,8 @@ import (
 // The docs lay out docs/ as Tifa does, but no release has them yet, so these are the pseudo-versions
 // of main (go list -m github.com/liustack/sqlite@main).
 const (
-	SQLiteVersion  = "v0.11.1-0.20261220042954-0205ba90913c"
-	BeastJSVersion = "v0.36.1-0.20261220051450-bdcf7decae2e"
+	SQLiteVersion  = "v0.11.1-0.20261220120631-9dfd1eef8a21"
+	BeastJSVersion = "v0.36.1-0.20261220120635-3b1644aadc0c"
 )
 
 // Area is one set of docs of the site: Tifa's, or those of a library. Each has its own sidebar,

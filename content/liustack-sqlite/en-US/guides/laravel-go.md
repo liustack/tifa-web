@@ -403,7 +403,7 @@ From 16 connections on, reads kept the 2 cores of the server 97 to 99% busy with
 
 With `synchronous=NORMAL` in the URL, inserts at 256 connections are 12,495 a second on this driver and 6,954 on Laravel's. At 64 connections and more, this driver inserts no faster than with `FULL` on 2 cores: a commit no longer waits for the disk, so fewer inserts wait to be merged (at 64 connections about 1.4 to a commit, against 18 with `FULL`), each costs more CPU, and the CPU is the limit.
 
-How the drivers compare outside Laravel is in the [README](https://github.com/liustack/sqlite/blob/0205ba90913c/README.md#benchmarks) and [benchmarks.md](/liustack-sqlite/docs/performance/benchmarks).
+How the drivers compare outside Laravel is in the [README](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/README.md#benchmarks) and [benchmarks.md](/liustack-sqlite/docs/performance/benchmarks).
 
 ## Limits
 

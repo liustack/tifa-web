@@ -133,7 +133,7 @@ R2 每月前 100 万次写免费，之后每一百万次写 4.50 美元，不满
 | `SyncInterval(10 * time.Second)` | 约最后 10 秒 | 本地盘 | R2 0 美元，S3 约 1.90 美元 |
 | `SyncCommit()` | 返回了的提交一条都不带走 | 本地盘，然后通常是一个接一个的两到四个存储请求，约 0.4 秒，100 次里 99 次不到 1.2 秒 | R2 约 27 美元，S3 约 38 美元 |
 
-`SyncCommit()` 等多久和花多少，是从一台云服务器到 R2 用 `TestSyncCommitWait` 实测的（[bench/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/README.md)），见[等到写入进了存储](#waiting-until-a-write-is-in-the-store)。
+`SyncCommit()` 等多久和花多少，是从一台云服务器到 R2 用 `TestSyncCommitWait` 实测的（[bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)），见[等到写入进了存储](#waiting-until-a-write-is-in-the-store)。
 
 每一行恢复的方式都一样，`db.Close` 在每一行下都会把最后的写传上去。这些数按每次上传发出的请求数算，价格是 2026 年 12 月的。
 
@@ -280,7 +280,7 @@ db.Close()        // 复制跟着结束，上传剩下的
 
 坏单块盘，有 VPS 底下的 RAID 或多副本云盘兜着。副本防的是更少见的情况：整台机器连同它的盘一起没了。新机器接手副本（见[新机器](#a-new-machine)），恢复出直到大约最后一秒的每一次提交。最后那一秒里如果有提交，就是还没来得及上传的那些。
 
-用 `TestLostOnKill` 实测（[bench/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/README.md)）：一个进程用默认设置复制到 Cloudflare R2，同时多个 goroutine 插入行，然后发 SIGKILL 让上传立刻停住，和机器突然没了一样。之后在同一台机器上恢复副本，和进程已确认的每条写入对比。环境：Google Cloud 里的一台服务器（us-west1，4 核）连 R2，每次杀之前写 10 秒再多等 1 秒以内的随机时间，每档杀 10 次。窗口大约是 `SyncInterval` 加两次对存储的请求：
+用 `TestLostOnKill` 实测（[bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)）：一个进程用默认设置复制到 Cloudflare R2，同时多个 goroutine 插入行，然后发 SIGKILL 让上传立刻停住，和机器突然没了一样。之后在同一台机器上恢复副本，和进程已确认的每条写入对比。环境：Google Cloud 里的一台服务器（us-west1，4 核）连 R2，每次杀之前写 10 秒再多等 1 秒以内的随机时间，每档杀 10 次。窗口大约是 `SyncInterval` 加两次对存储的请求：
 
 | 每秒写入 | 杀的次数 | 已确认但不在副本里的写 | 副本里最新一条写在杀之前多久 | 恢复 |
 | --: | --: | --: | --: | --: |

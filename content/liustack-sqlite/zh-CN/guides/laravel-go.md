@@ -401,7 +401,7 @@ Laravel 把 `queue:work`、调度器和 `migrate` 作为服务旁边的进程来
 
 在 URL 里设 `synchronous=NORMAL` 时，256 个连接插入，这个驱动每秒 12,495，Laravel 自带的驱动 6,954。在 2 个核上，连接数到 64 及以上时，这个驱动用 `NORMAL` 插入并不比用 `FULL` 快：提交不再等磁盘，等着合并的插入就少了（64 个连接时一次提交大约 1.4 个插入，`FULL` 时是 18 个），每个插入花的 CPU 更多，而 CPU 正是瓶颈。
 
-两个驱动在 Laravel 之外比起来怎么样，见 [README](https://github.com/liustack/sqlite/blob/0205ba90913c/README.zh-CN.md#基准测试) 和 [benchmarks.zh-CN.md](/liustack-sqlite/docs/performance/benchmarks)。
+两个驱动在 Laravel 之外比起来怎么样，见 [README](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/README.zh-CN.md#基准测试) 和 [benchmarks.zh-CN.md](/liustack-sqlite/docs/performance/benchmarks)。
 
 ## 限制 {#limits}
 

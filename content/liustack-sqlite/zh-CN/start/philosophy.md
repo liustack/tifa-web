@@ -4,7 +4,7 @@ description: 判断一台带备份的 SQLite 服务器够不够你的程序用�
 source: docs/start/philosophy.zh-CN.md
 group: 开始
 groupOrder: 1
-order: 2
+order: 3
 ---
 
 
@@ -26,7 +26,7 @@ order: 2
 
 一台机器写的一个 SQLite 文件，内部没有网络。它的事务是完全一致的，没有断网需要取舍。这个驱动守的就是这一部分。外面的世界放在边上处理，承诺允许多少机制就只用多少：
 
-- **数据库：** 一个进程写它，每次写在调用返回之前就已经提交（[principles.zh-CN.md](/liustack-sqlite/docs)）。
+- **数据库：** 一个进程写它，每次写在调用返回之前就已经提交（[principles.zh-CN.md](/liustack-sqlite/docs/start/principles)）。
 - **备份：** S3 协议存储里的一份副本，永远不能坏，可以稍微落后一点（[replication.zh-CN.md](/liustack-sqlite/docs/backup/replication#what-it-is-for-and-what-it-is-not)）。
 - **换到另一台机器：** 由人按文档里的步骤来做。只要备份是对的，人总能把它恢复出来接着跑。
 
@@ -43,11 +43,11 @@ order: 2
 
 ## 守住承诺的规则 {#the-rules-that-keep-the-promise}
 
-- **一致第一，然后是稳定，然后是速度，最后是内存。** 更快或更省、但可能丢一次写、返回错误结果或削弱提交的改动，不要（[principles.zh-CN.md](/liustack-sqlite/docs#the-order)）。
+- **一致第一，然后是稳定，然后是速度，最后是内存。** 更快或更省、但可能丢一次写、返回错误结果或削弱提交的改动，不要（[principles.zh-CN.md](/liustack-sqlite/docs/start/principles#the-order)）。
 - **保证数据一致的东西，必须由不会被时序骗到的机制来执行：** 数据库靠 SQLite 自己的锁，备份靠存储拒绝那些接不上唯一一段历史的写入。时钟、超时、猜别的机器是否还活着，可以让事情更快或更顺手，但永远不能拿来保证安全。对备份来说，这样的写就是写副本的头对象，它是唯一会被改写的对象：每一版只能基于写者读到的那一版写进去，所以第二台机器，或者被暂停、醒来时已经被别人接手的机器，写会被拒绝并停下（[一个副本只有一个写者](/liustack-sqlite/docs/backup/replication#one-writer-per-replica)）。
 - **驱动判断不了什么是对的时候，就停下并说出来。** 被存储拒绝的复制器会停止上传，返回错误并报告。它从不猜一个答案然后接着干。
 - **要人做的事都写下来，并且有检查。** 把数据库换到另一台机器，是文档里的一个步骤，不是藏起来的自动化（[replication.zh-CN.md](/liustack-sqlite/docs/backup/replication#moving-to-another-machine)）。人可能做错的步骤，驱动会检查：`replica.Start` 只往什么都没有的数据库里恢复，也从不把数据库和不是它来源的副本混在一起：证明不了是从副本接着往下走的库，作为一份整库接在副本之后，而接手副本只能由人在程序停着时跑一条命令：带 `replica.TakeOver()` 的 `replica.Restore`，它从不覆盖数据库。以后有新的需要人做的事，也照这样写下来并加上检查。
-- **每条承诺旁边都写着它的限制。** 驱动保证不了的事列在 [principles.zh-CN.md](/liustack-sqlite/docs#what-it-cannot-promise)，每个包也各自列出自己的。
+- **每条承诺旁边都写着它的限制。** 驱动保证不了的事列在 [principles.zh-CN.md](/liustack-sqlite/docs/start/principles#what-it-cannot-promise)，每个包也各自列出自己的。
 
 ## 它在业界这些概念里站在哪 {#where-this-stands-on-the-known-ideas}
 

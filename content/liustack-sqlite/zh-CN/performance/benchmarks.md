@@ -8,7 +8,7 @@ order: 1
 ---
 
 
-测试内容、设置和运行方法见 [bench/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/README.md)。简单说：WAL，`synchronous=NORMAL`（`InsertParallelFull` 用 `FULL`），每个基准一个 `*sql.DB`，每次用自己的新文件，所有驱动都核对过相同的设置。有几项照搬 [cvilsmeier/go-sqlite-bench](https://github.com/cvilsmeier/go-sqlite-bench)，每一项都核对读出来的结果。各驱动轮流跑，每轮每个基准各跑一次，每轮换下一个驱动先跑，这样机器上的其他负载对大家的影响一样。每格是各轮的中位数，`±` 是它的 95% 置信区间。每行最好的那个，区间和别的驱动都不重叠时才加粗。表格由 `bench/cmd/benchrun` 从 `bench/published/` 生成，不手写。
+测试内容、设置和运行方法见 [bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)。简单说：WAL，`synchronous=NORMAL`（`InsertParallelFull` 用 `FULL`），每个基准一个 `*sql.DB`，每次用自己的新文件，所有驱动都核对过相同的设置。有几项照搬 [cvilsmeier/go-sqlite-bench](https://github.com/cvilsmeier/go-sqlite-bench)，每一项都核对读出来的结果。各驱动轮流跑，每轮每个基准各跑一次，每轮换下一个驱动先跑，这样机器上的其他负载对大家的影响一样。每格是各轮的中位数，`±` 是它的 95% 置信区间。每行最好的那个，区间和别的驱动都不重叠时才加粗。表格由 `bench/cmd/benchrun` 从 `bench/published/` 生成，不手写。
 
 | 驱动 | 版本 | 构建方式 |
 | --- | --- | --- |
@@ -239,7 +239,7 @@ order: 1
 
 ## 很多写者同时写 {#many-writers-at-once}
 
-`bench/contention_test.go` 里的 `TestContention` 让 64 或 256 个 goroutine 同时写，每个驱动每项跑 30 秒，每个驱动的 `busy_timeout` 都是 5 秒，数一数有多少次写报了 `database is locked`。转账是一个事务，先读两行再改它们。事务里做的事，是程序拿着写锁在事务里花的时间，就像程序在两条语句之间算点东西。每一项都检查余额加起来没变。`benchrun contention` 在每个驱动上跑它（见 [bench/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/README.md)）。
+`bench/contention_test.go` 里的 `TestContention` 让 64 或 256 个 goroutine 同时写，每个驱动每项跑 30 秒，每个驱动的 `busy_timeout` 都是 5 秒，数一数有多少次写报了 `database is locked`。转账是一个事务，先读两行再改它们。事务里做的事，是程序拿着写锁在事务里花的时间，就像程序在两条语句之间算点东西。每一项都检查余额加起来没变。`benchrun contention` 在每个驱动上跑它（见 [bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)）。
 
 <!-- bench:contention-linux-amd64 -->
 提交 `1a16efb`，Go 1.27.4，cgo with gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0，AMD EPYC 7B13，Linux 7.0.0-1018-gcp x86_64，GOMAXPROCS 4，共 4 个线程，2026-12-17。负载（1、5、15 分钟）开始前 0.31 1.46 1.50，结束后 2.91 2.42 1.97。
@@ -286,11 +286,11 @@ order: 1
 - **用 `_txlock=immediate`，或者第一条语句就写**，本驱动没有一次写报 `database is locked`，最慢的一次 20.8 到 316 ms。同一个进程里的写者按到达顺序排队，一次写只等排在它前面的写。别的驱动里写者去抢 SQLite 的锁，两次尝试之间睡得越来越久：大多数写很快就过去了，少数几次一输再输，直到 busy timeout。5 个这样的场景里 mattn 有 4 个出现写这样失败，modernc 只有一个场景没有，ncruces 有一个（256 个 goroutine 时，只有一次写），而大多数写只等了几毫秒。
 - **等待分得均匀**，所以写者排队时本驱动的中位数更长：每个事务里做 2 ms 的事时，中位数 144 ms，mattn 和 modernc 4.7 到 7.8 ms，第 99 百分位 155 到 157 ms，它们 2.5 到 3.0 秒。
 - **每秒完成的写**：事务比 mattn 多 17% 到 44%，`synchronous=FULL` 下是 2.4 倍，自动提交的插入是 7.0 倍，因为组提交把它们合成一次提交。
-- **别的驱动的 WAL 涨到了几 GB**，在这台机器上 30 秒内：mattn 自动提交插入时 5.75 GiB，`_txlock=immediate` 时 2.60 GiB，modernc 和 ncruces 1.78 到 4.09 GiB。SQLite 只在没有连接读 WAL 的那一刻把它从头写，而它们的 64 个写者全在 SQLite 里面，要么在事务中，要么在 busy handler 里重试，这一刻等不来。数据不会丢，但负载停了文件也不缩，一直占着磁盘。这样插入 30 秒后崩溃，再打开时第一次读，mattn 的库在 WAL 已进页缓存时要 2.2 秒，不在时 33 秒，modernc 是 1.7 秒和 19 秒，本驱动是 2.3 ms 和 63 ms（`TestReopenAfterCrash`，见 [bench/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/README.md)）。本驱动在写者进 SQLite 之前就让它们排队，每 1000 帧把 WAL 从头写：WAL 一直不到 4 MiB，deferred 事务时到了 160 MiB，因为 64 个叠在一起的读占满了 SQLite 的读者槽，到 64 MiB 上限时从头写可能失败（见 [architecture.zh-CN.md](/liustack-sqlite/docs/how-it-works/architecture#a-limit-on-the-length-of-the-wal)）。在 10 核的 Apple M4 上 mattn 的 WAL 只到 12 MiB，所以涨到多大取决于机器。
+- **别的驱动的 WAL 涨到了几 GB**，在这台机器上 30 秒内：mattn 自动提交插入时 5.75 GiB，`_txlock=immediate` 时 2.60 GiB，modernc 和 ncruces 1.78 到 4.09 GiB。SQLite 只在没有连接读 WAL 的那一刻把它从头写，而它们的 64 个写者全在 SQLite 里面，要么在事务中，要么在 busy handler 里重试，这一刻等不来。数据不会丢，但负载停了文件也不缩，一直占着磁盘。这样插入 30 秒后崩溃，再打开时第一次读，mattn 的库在 WAL 已进页缓存时要 2.2 秒，不在时 33 秒，modernc 是 1.7 秒和 19 秒，本驱动是 2.3 ms 和 63 ms（`TestReopenAfterCrash`，见 [bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)）。本驱动在写者进 SQLite 之前就让它们排队，每 1000 帧把 WAL 从头写：WAL 一直不到 4 MiB，deferred 事务时到了 160 MiB，因为 64 个叠在一起的读占满了 SQLite 的读者槽，到 64 MiB 上限时从头写可能失败（见 [architecture.zh-CN.md](/liustack-sqlite/docs/how-it-works/architecture#a-limit-on-the-length-of-the-wal)）。在 10 核的 Apple M4 上 mattn 的 WAL 只到 12 MiB，所以涨到多大取决于机器。
 
 ### 在 Windows 上 {#on-windows}
 
-同一个测试跑在 GitHub 的 Windows runner 上，`windows-2025`（x64）和 `windows-11-arm`（Arm），每种架构所有驱动在同一台 runner 上跑，由 `bench-windows` 工作流运行（见 [bench/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/README.md)）。mattn 的 cgo 在 x64 上用 runner 自带的 MinGW gcc 编译，在 Arm 上用 llvm-mingw，因为 Arm runner 的 gcc 只能编出 x86-64。x64 上数据库放在 runner 的工作盘上：它的系统盘在一个 job 的某几分钟里刷一次盘要等好几秒，这几秒落在当时正在跑的那个驱动头上。这些 runner 是共享的虚拟机，时间在两次运行之间比上面那台 linux 机器波动大。要看的是 `database is locked` 的次数。
+同一个测试跑在 GitHub 的 Windows runner 上，`windows-2025`（x64）和 `windows-11-arm`（Arm），每种架构所有驱动在同一台 runner 上跑，由 `bench-windows` 工作流运行（见 [bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)）。mattn 的 cgo 在 x64 上用 runner 自带的 MinGW gcc 编译，在 Arm 上用 llvm-mingw，因为 Arm runner 的 gcc 只能编出 x86-64。x64 上数据库放在 runner 的工作盘上：它的系统盘在一个 job 的某几分钟里刷一次盘要等好几秒，这几秒落在当时正在跑的那个驱动头上。这些 runner 是共享的虚拟机，时间在两次运行之间比上面那台 linux 机器波动大。要看的是 `database is locked` 的次数。
 
 <!-- bench:contention-windows-amd64 -->
 提交 `d75c3b2`，Go 1.27.4，cgo with gcc (x86_64-posix-seh-rev1, Built by MinGW-Builds project) 15.2.0，INTEL(R) XEON(R) PLATINUM 8573C，Windows 10.0.26100.33828 amd64，GOMAXPROCS 4，共 4 个线程，2026-12-01。
@@ -383,7 +383,7 @@ order: 1
 
 [复制](/liustack-sqlite/docs/backup/replication)在程序里复制每次提交，所以 CPU 花在程序自己的进程里。`replica` 里的 `BenchmarkGroupCommit` 让 8 个或 64 个 goroutine 同时插入，每次一行（WAL，`synchronous=NORMAL`），分别关掉和打开复制。存储是同一台机器另一个核上的 MinIO，它的开销不落在基准的核上，就像存储在别的机器上时一样。
 
-Go 1.27.4，AMD EPYC 7B13（4 核，没有超线程），Linux 7.0.0-1018-gcp。两组都是提交 `1a16efb`，2026-12-17，一组接着一组跑，在 GCP B 上，数据库放在它的均衡型持久化磁盘（SSD）上。负载开始前和结束后：单核 0.42 和 1.22，三核 0.48 和 2.01。每组跑 6 轮，用 benchstat 比较（`~` 表示和噪声分不开）。原始输出在 [bench/published/replica/](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/published/replica)。
+Go 1.27.4，AMD EPYC 7B13（4 核，没有超线程），Linux 7.0.0-1018-gcp。两组都是提交 `1a16efb`，2026-12-17，一组接着一组跑，在 GCP B 上，数据库放在它的均衡型持久化磁盘（SSD）上。负载开始前和结束后：单核 0.42 和 1.22，三核 0.48 和 2.01。每组跑 6 轮，用 benchstat 比较（`~` 表示和噪声分不开）。原始输出在 [bench/published/replica/](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/published/replica)。
 
 单核（`GOMAXPROCS=1`，在核 0 上，MinIO 在核 3）：
 
@@ -411,7 +411,7 @@ MINIO=<minio> go test ./replica -run '^$' -bench GroupCommit -benchtime 3s -coun
 
 ## 和 C 版 SQLite 比 {#against-sqlite-in-c}
 
-同一份 SQLite 3.54.1，用 `engine/sqlite.c` 里的编译选项，由 clang `-O2` 编成直接调用 C API 的 C 程序。负载和四列各是什么见 [bench/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/README.md#against-sqlite-in-c)。简单说：SQLite(C) 和 liustack/sqlite(直接调用) 把每条语句编译一次，反复执行，直接调 C API 或驱动本身。两列 (database/sql) 像普通程序一样读写：每个读者一个 `*sql.Conn`，用 `QueryRowContext`，每次写用 `db.Exec`。mattn 通过 cgo 跑 SQLite 的 C。
+同一份 SQLite 3.54.1，用 `engine/sqlite.c` 里的编译选项，由 clang `-O2` 编成直接调用 C API 的 C 程序。负载和四列各是什么见 [bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md#against-sqlite-in-c)。简单说：SQLite(C) 和 liustack/sqlite(直接调用) 把每条语句编译一次，反复执行，直接调 C API 或驱动本身。两列 (database/sql) 像普通程序一样读写：每个读者一个 `*sql.Conn`，用 `QueryRowContext`，每次写用 `db.Exec`。mattn 通过 cgo 跑 SQLite 的 C。
 
 ### linux/amd64 {#linuxamd64-1}
 
@@ -510,4 +510,4 @@ MINIO=<minio> go test ./replica -run '^$' -bench GroupCommit -benchtime 3s -coun
 
 ## 自己再跑一遍 {#running-them-again}
 
-在安静的机器上 `make bench`，用 `benchrun publish` 生成 `bench/published/` 里的一组数据，再 `make bench-docs` 写出表格。步骤和选项见 [bench/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/bench/README.md)。在共用机器上，单线程的测试绑到一个核上跑（`taskset`、`GOMAXPROCS=1`），并发的测试只在没有别的任务时跑。
+在安静的机器上 `make bench`，用 `benchrun publish` 生成 `bench/published/` 里的一组数据，再 `make bench-docs` 写出表格。步骤和选项见 [bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)。在共用机器上，单线程的测试绑到一个核上跑（`taskset`、`GOMAXPROCS=1`），并发的测试只在没有别的任务时跑。

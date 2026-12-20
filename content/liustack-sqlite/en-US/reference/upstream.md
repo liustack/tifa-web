@@ -17,7 +17,7 @@ order: 3
 ## A new SQLite release
 
 1. Copy the `PRODUCT` line for the amalgamation zip from https://sqlite.org/download.html. It gives the version, path (with the year) and SHA3-256.
-2. Set `version`, `year` and `zip_sha3` at the top of `engine/vendor.sh` and run it. It downloads and verifies the zip, copies `sqlite3.c` and `sqlite3.h`, and writes `engine/SQLITE.sha256`. Next, put the SHA3-256 of the same release's source zip (`sqlite-src-*.zip`) into `srcSHA3` in `scripts/fuzzdata.go` and run it to fetch that release's fuzz cases ([testing.md](https://github.com/liustack/sqlite/blob/0205ba90913c/docs/internals/testing.md#sqlites-fuzz-cases)). Finally, update `checkin` in `scripts/slt.sh` to the latest SQL Logic Test check-in (https://sqlite.org/sqllogictest/timeline), which pulls in each SQLite release.
+2. Set `version`, `year` and `zip_sha3` at the top of `engine/vendor.sh` and run it. It downloads and verifies the zip, copies `sqlite3.c` and `sqlite3.h`, and writes `engine/SQLITE.sha256`. Next, put the SHA3-256 of the same release's source zip (`sqlite-src-*.zip`) into `srcSHA3` in `scripts/fuzzdata.go` and run it to fetch that release's fuzz cases ([testing.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/docs/internals/testing.md#sqlites-fuzz-cases)). Finally, update `checkin` in `scripts/slt.sh` to the latest SQL Logic Test check-in (https://sqlite.org/sqllogictest/timeline), which pulls in each SQLite release.
 3. Read the release notes for changed compile options and check `engine/sqlite.c`. Check these SQLite internals used by `engine/os.c`:
    - `sqlite3OomFault`: confirm it still sets `mallocFailed` and that a statement still stops on it.
    - `db->nVTrans`: confirm it still counts the virtual tables in the open transaction.
@@ -32,7 +32,7 @@ order: 3
 
 `make gen` compiles the C code using `engine/pgo/profile.txt` ([architecture.md](/liustack-sqlite/docs/how-it-works/architecture#the-profile)). Because a profile only records branch counts, an old one never produces wrong code: at worst, code layout uses outdated counts. Each function in the profile carries a hash of its branches and loops. If those change, the function is compiled without its profile, while changes inside them (a constant or an expression) keep using it. `make gen` prints how many functions no longer match (`profile engine/pgo/profile.txt: 3393 functions, 0 it no longer fits ...`), and warns if more than 30 do not match or if `sqlite3VdbeExec` (the loop that runs every statement) is among them.
 
-Retrain the profile (`engine/pgo/train.sh`, then `make gen` for both targets) on every new SQLite release, after changing compile options in `engine/sqlite.c` or editing `engine/os.c`, and whenever `make gen` prints that warning. A change to `engine/libc` only needs retraining for the function that changed. If the training check fails after a new release, see [engine/pgo/README.md](https://github.com/liustack/sqlite/blob/0205ba90913c/engine/pgo/README.md#the-check).
+Retrain the profile (`engine/pgo/train.sh`, then `make gen` for both targets) on every new SQLite release, after changing compile options in `engine/sqlite.c` or editing `engine/os.c`, and whenever `make gen` prints that warning. A change to `engine/libc` only needs retraining for the function that changed. If the training check fails after a new release, see [engine/pgo/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/engine/pgo/README.md#the-check).
 
 ## A new libc function
 
@@ -58,7 +58,7 @@ go build -tags sqlite_anygo ./...
 
 ### Is the new Go supported yet
 
-[CHANGELOG.md](https://github.com/liustack/sqlite/blob/0205ba90913c/CHANGELOG.md) names the release that lets it build. Then:
+[CHANGELOG.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/CHANGELOG.md) names the release that lets it build. Then:
 
 ```sh
 go get github.com/liustack/sqlite@latest

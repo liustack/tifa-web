@@ -4,7 +4,7 @@ description: Know what the driver promises your program, which goal wins when tw
 source: docs/start/principles.md
 group: Start
 groupOrder: 1
-order: 1
+order: 2
 ---
 
 
@@ -50,7 +50,7 @@ Each of these was tried or weighed, and left out on purpose:
 - **Checkpoint outside the write lock.** That would let writers proceed during a slow flush, but a program's own `PRAGMA wal_checkpoint` could then return busy, and fast disks got slower.
 - **Edit SQLite's C or the generated assembly by hand.** Compile options carry their reason. Everything SQLite needs from outside comes from a small libc or the Go host.
 - **Reach into Go's internals or run C on its own stack.** Both break across Go releases, and a fault on a separate C stack ends the whole process instead of one call.
-- **Judge a speedup on one build.** Where code lands in memory can hide a gain or invent one. On an AMD EPYC 7B13, the profile the engine is compiled with made `Scan` 1.7% faster in the build that ships and 10.5% faster across 16 layouts of the code. A speedup is taken only when it holds across those layouts ([measuring.md](https://github.com/liustack/sqlite/blob/0205ba90913c/docs/internals/measuring.md)).
+- **Judge a speedup on one build.** Where code lands in memory can hide a gain or invent one. On an AMD EPYC 7B13, the profile the engine is compiled with made `Scan` 1.7% faster in the build that ships and 10.5% faster across 16 layouts of the code. A speedup is taken only when it holds across those layouts ([measuring.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/docs/internals/measuring.md)).
 - **Fail over by itself, or keep a database up across machines.** The replicator keeps one backup that never breaks. When a machine is lost, a person starts the program on another one and it restores. A design that switches machines by itself must be proven right in every timing, as consensus protocols are, and a mistake there breaks the backup. A program that cannot lose a write or wait for a person needs a distributed database ([replication.md](/liustack-sqlite/docs/backup/replication#what-it-is-for-and-what-it-is-not)).
 - **Ship a feature over a known bug.** Bugs are fixed when found, no matter how rare, unless every fix costs stability.
 

@@ -4,7 +4,7 @@ description: 不写 Go，用命令行在 beastjs 引擎上运行 JavaScript 文�
 source: docs/start/command.zh-CN.md
 group: 开始
 groupOrder: 1
-order: 3
+order: 4
 ---
 
 
@@ -28,7 +28,7 @@ tar -xzf beastjs-linux-amd64.tar.gz
 ./beastjs-linux-amd64/beastjs --version
 ```
 
-每个压缩包里有一个文件夹，放着二进制和它必须附带的许可证文本（[NOTICE.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/NOTICE.md#what-a-program-that-ships-a-binary-must-include)）。二进制是静态的，用 `CGO_ENABLED=0` 构建：linux 版在 glibc 和 musl 系统上都能跑。浏览器下载的二进制没有开发者签名，macOS 会阻止它运行：`curl` 不会打上这种标记，`xattr -d com.apple.quarantine beastjs` 可以去掉它。
+每个压缩包里有一个文件夹，放着二进制和它必须附带的许可证文本（[NOTICE.md](https://github.com/liustack/beastjs/blob/3b1644aadc0c/NOTICE.md#what-a-program-that-ships-a-binary-must-include)）。二进制是静态的，用 `CGO_ENABLED=0` 构建：linux 版在 glibc 和 musl 系统上都能跑。浏览器下载的二进制没有开发者签名，macOS 会阻止它运行：`curl` 不会打上这种标记，`xattr -d com.apple.quarantine beastjs` 可以去掉它。
 
 ## 运行文件 {#run-a-file}
 
@@ -90,7 +90,7 @@ Go 自身崩溃也以 2 结束，并打印 `panic:` 或 `fatal error:` 和各个
 
 ## 上限 {#the-limits}
 
-超时或内存上限一到，不管脚本做什么，运行都会结束：之后不会再运行任何 `catch`、`finally` 或 promise 处理函数，和 Go API 的每次调用一样（[uncatchable.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/docs/internals/changes/uncatchable.md)）。这两个上限由命令自己设，不用 Go API 新建 VM 时的每次调用 10 秒和 128 MiB，那组默认值适合服务端渲染，不适合人手动跑的脚本。
+超时或内存上限一到，不管脚本做什么，运行都会结束：之后不会再运行任何 `catch`、`finally` 或 promise 处理函数，和 Go API 的每次调用一样（[uncatchable.md](https://github.com/liustack/beastjs/blob/3b1644aadc0c/docs/internals/changes/uncatchable.md)）。这两个上限由命令自己设，不用 Go API 新建 VM 时的每次调用 10 秒和 128 MiB，那组默认值适合服务端渲染，不适合人手动跑的脚本。
 
 - **超时**管的是整次运行，脚本加上它的任务，而不是分别计算。默认一分钟，是给运行脚本并等着它的人用的：卡住的脚本会在人还在等的时候结束，并给出一条写明这个选项的消息。tifa 的页面几毫秒就渲染完，tifa 在 3 秒后结束一次渲染，所以一分钟足够跑比页面重得多的脚本。要跑更久，设 `--timeout 0` 或更长的时间。
 - **内存上限**算的是 VM 占用的内存：它的对象、字符串和引擎自己的结构。默认 1 GiB，在机器耗尽内存、开始用交换区之前，让无休止分配内存的脚本以一个错误停下。tifa 给每个 VM 128 MiB，所以 1 GiB 能容下的脚本，是页面最大允许大小的八倍。需要更多内存的运行，设 `--memory-limit 0` 或更大的值。低于 128 KiB 的上限按 128 KiB 算。
@@ -101,7 +101,7 @@ Go 自身崩溃也以 2 结束，并打印 `panic:` 或 `fatal error:` 和各个
 命令运行的就是引擎在 tifa 和 Go 程序里运行的东西，需要宿主程序另外加上的一概没有：
 
 - **没有定时器。** `setTimeout` 和 `setInterval` 是 ReferenceError。tifa 的渲染不跑定时器，Go API 的 VM 也没有定时器，所以两者的问题不用定时器也能展示出来。promise 任务照常运行。
-- **没有 ES 模块。** 在全局脚本里 `import` 和 `export` 是语法错误，而且 Go API 从 v0.27.0 起就没有模块加载器（[go-api.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/docs/internals/changes/go-api.md#no-module-loader-shell-helpers-or-setcanblock)）。
+- **没有 ES 模块。** 在全局脚本里 `import` 和 `export` 是语法错误，而且 Go API 从 v0.27.0 起就没有模块加载器（[go-api.md](https://github.com/liustack/beastjs/blob/3b1644aadc0c/docs/internals/changes/go-api.md#no-module-loader-shell-helpers-or-setcanblock)）。
 - **没有 REPL，也不读 stdin。** 既没有文件也没有 `-e` 时，它打印用法，并以 2 退出。
 - **没有文件系统、网络或 Node API。** 没有 `load`、`require`、`process`、`fs` 或 `fetch`。它是引擎，不是 Node。
 - **不报告未处理的 promise 拒绝。** 一个被拒绝、又没有任何处理函数的 promise，运行照样以 0 结束，因为这个命令不让 VM 记录它们（`VM.TrackRejections`）。
@@ -123,4 +123,4 @@ Go 自身崩溃也以 2 结束，并打印 `panic:` 或 `fatal error:` 和各个
 
 `go test ./cmd/beastjs` 构建一个写入了版本号的命令，并在一些小脚本上运行它：`print` 和 `console` 写出什么、按什么顺序，一个代理对跨在两段之间的长字符串，`scriptArgs`，带调用栈的未捕获异常，语法错误，promise 任务，`Intl`、`Temporal`、`URL` 和 `fmt`，调用深度，超时结束一个会 catch 的死循环（以及一次任务超过超时的运行），内存上限结束一个不停分配内存的循环，默认值，`--version`、`-h` 和写错的命令行。`TestV8Suite`（`-short` 会跳过它）通过命令、不设超时地跑一个用到引擎很多部分的长脚本，并拿它打印的内容和 Go API 的 VM 对比。
 
-设了 `BEASTJS_BIN` 和 `BEASTJS_VERSION` 时，测试运行那个二进制，而不是自己构建一个，并期望它是那个版本。发版任务就是这样，在它构建的每个二进制自己的系统上跑这些测试（[releasing.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/docs/internals/releasing.md#the-release-job)）。
+设了 `BEASTJS_BIN` 和 `BEASTJS_VERSION` 时，测试运行那个二进制，而不是自己构建一个，并期望它是那个版本。发版任务就是这样，在它构建的每个二进制自己的系统上跑这些测试（[releasing.md](https://github.com/liustack/beastjs/blob/3b1644aadc0c/docs/internals/releasing.md#the-release-job)）。

@@ -4,7 +4,7 @@ description: 'Install beastjs and run JavaScript from Go: make a VM, evaluate co
 source: docs/start/run-javascript-in-go.md
 group: Start
 groupOrder: 1
-order: 1
+order: 2
 ---
 
 

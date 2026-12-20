@@ -4,7 +4,7 @@ description: Find out which Go versions beastjs supports, why a new Go minor rel
 source: docs/start/go-versions.md
 group: Start
 groupOrder: 1
-order: 2
+order: 3
 ---
 
 
@@ -30,7 +30,7 @@ This skips the Go version check at your own risk.
 
 ## Checking whether a new Go release is supported
 
-Look at [CHANGELOG.md](https://github.com/liustack/beastjs/blob/bdcf7decae2e/CHANGELOG.md) or the [GitHub releases](https://github.com/liustack/beastjs/releases) for the patch release that adds support for the new Go minor version, then update beastjs:
+Look at [CHANGELOG.md](https://github.com/liustack/beastjs/blob/3b1644aadc0c/CHANGELOG.md) or the [GitHub releases](https://github.com/liustack/beastjs/releases) for the patch release that adds support for the new Go minor version, then update beastjs:
 
 ```sh
 go get github.com/liustack/beastjs@latest

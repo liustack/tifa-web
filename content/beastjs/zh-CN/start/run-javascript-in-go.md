@@ -4,7 +4,7 @@ description: 安装 beastjs 并在 Go 里运行 JavaScript：创建 VM、执行�
 source: docs/start/run-javascript-in-go.zh-CN.md
 group: 开始
 groupOrder: 1
-order: 1
+order: 2
 ---
 
 
