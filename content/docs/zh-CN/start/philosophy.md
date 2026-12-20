@@ -4,7 +4,7 @@ description: 弄懂每个 Tifa 应用背后的几条想法，自己就能判断�
 source: docs/start/philosophy.zh-CN.md
 group: 开始
 groupOrder: 1
-order: 3
+order: 4
 ---
 
 

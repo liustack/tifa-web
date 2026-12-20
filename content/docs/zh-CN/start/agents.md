@@ -4,7 +4,7 @@ description: 把 AGENTS.md 和你的应用所用 Tifa 版本的文档交给 Clau
 source: docs/start/agents.zh-CN.md
 group: 开始
 groupOrder: 1
-order: 5
+order: 6
 ---
 
 

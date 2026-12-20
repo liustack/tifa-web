@@ -1,7 +1,7 @@
 # Notes for coding agents
 
 <!-- tifa:begin -->
-<!-- Written by Tifa v0.12.21 with go tool tifa agents. After an upgrade run it again: it refreshes the text between these markers and leaves the rest of this file alone. Put your own notes outside it. -->
+<!-- Written by Tifa v0.12.22 with go tool tifa agents. After an upgrade run it again: it refreshes the text between these markers and leaves the rest of this file alone. Put your own notes outside it. -->
 
 This is a [Tifa](https://github.com/liustack/tifa) app. Go routes requests, loads data and runs the hooks. React pages render to HTML inside the Go process (beastjs, no Node at run time), and TanStack Router takes over in the browser. The build bundles the front end with Vite on Node into one executable that needs no Node.
 
@@ -73,7 +73,7 @@ Never edit `.tifa/`. It is generated.
 
 `go tool tifa docs` prints the folder of the Tifa module in `go.mod` and one line on each doc. Open the files that apply. Each has a Chinese copy beside it, `<name>.zh-CN.md`.
 
-- `docs/start/`: `tutorial.md`, `app.md`, `philosophy.md`, `structure.md`, `agents.md`
+- `docs/start/`: `overview.md`, `tutorial.md`, `app.md`, `philosophy.md`, `structure.md`, `agents.md`
 - `docs/pages-and-data/`: `routing.md`, `layouts.md`, `loading-data.md`, `handlers.md`, `navigation.md`, `head.md`, `errors.md`, `styles.md`, `content.md`, `sessions.md`, `hooks.md`, `server-render.md`, `ssr-and-cache.md`, `testing-apps.md`, `testing-pages.md`
 - `docs/guides/`: `forms.md`, `database.md`, `sign-in.md`, `uploads.md`, `email.md`, `jobs.md`, `i18n.md`, `seo.md`, `streaming.md`, `environment.md`, `logs.md`, `security.md`, `sign-up.md`, `password-reset.md`, `oauth.md`, `flash-messages.md`, `cors.md`, `websocket.md`, `commands.md`
 - `docs/build-and-deploy/`: `create-app.md`, `dev.md`, `dev-reloads.md`, `dev-errors.md`, `dev-scripts.md`, `debugging.md`, `check.md`, `build.md`, `upgrade.md`, `deploy.md`, `deploy-setup.md`, `deploy-github-actions.md`, `deploy-cloudflare.md`, `deploy-proxy.md`, `deploy-operate.md`, `deploy-by-hand.md`, `config.md`, `tuning.md`, `https.md`, `headers-and-origins.md`, `kubernetes.md`, `deploy-harden.md`, `deploy-several-servers.md`, `containers.md`, `monitoring.md`

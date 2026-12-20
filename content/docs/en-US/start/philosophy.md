@@ -4,7 +4,7 @@ description: Understand the few ideas behind every Tifa app, so you can tell whe
 source: docs/start/philosophy.md
 group: Start
 groupOrder: 1
-order: 3
+order: 4
 ---
 
 

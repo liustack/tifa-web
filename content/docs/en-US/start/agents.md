@@ -4,7 +4,7 @@ description: Give Claude Code, Cursor, Codex or another coding agent the AGENTS.
 source: docs/start/agents.md
 group: Start
 groupOrder: 1
-order: 5
+order: 6
 ---
 
 
