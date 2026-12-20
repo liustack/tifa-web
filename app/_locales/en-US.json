@@ -11,6 +11,7 @@
     "label": "Language"
   },
   "footer": {
+    "libraries": "Libraries",
     "license": "MIT license",
     "source": "Source of this site",
     "theme": "Theme",
@@ -36,6 +37,7 @@
   },
   "docs": {
     "version": "Docs for Tifa {{version}}",
+    "libraryVersion": "Docs for version {{version}}",
     "copyPage": "Copy page"
   },
   "home": {

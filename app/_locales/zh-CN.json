@@ -11,6 +11,7 @@
     "label": "语言"
   },
   "footer": {
+    "libraries": "库",
     "license": "MIT 许可",
     "source": "本站源码",
     "theme": "主题",
@@ -96,6 +97,7 @@
   },
   "docs": {
     "version": "Tifa {{version}} 的文档",
+    "libraryVersion": "文档版本 {{version}}",
     "copyPage": "复制本页",
     "englishOnly": "文档暂时只有英文。"
   },

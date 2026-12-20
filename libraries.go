@@ -1,9 +1,6 @@
 package tifaweb
 
-import (
-	"github.com/liustack/tifa"
-	"github.com/liustack/tifa/content"
-)
+import "github.com/liustack/tifa/content"
 
 // The versions of the libraries whose docs the site serves. They are not dependencies of the site
 // (beastjs is one of Tifa, at the version Tifa needs, and a second line in go.mod would move it),
@@ -32,9 +29,9 @@ type Area struct {
 var (
 	TifaDocs   = Area{Slug: "tifa", Name: "Tifa", Repo: "liustack/tifa", Base: "/docs", Collection: Docs}
 	SQLiteDocs = Area{Slug: "liustack-sqlite", Name: "liustack/sqlite", Repo: "liustack/sqlite", Base: "/liustack-sqlite/docs", version: SQLiteVersion,
-		Collection: content.Define[Doc](content.Source{Dir: "liustack-sqlite", Languages: tifa.Languages()})}
+		Collection: SQLiteCollection}
 	BeastJSDocs = Area{Slug: "beastjs", Name: "beastjs", Repo: "liustack/beastjs", Base: "/beastjs/docs", version: BeastJSVersion,
-		Collection: content.Define[Doc](content.Source{Dir: "beastjs", Languages: tifa.Languages()})}
+		Collection: BeastJSCollection}
 	Areas = []Area{TifaDocs, SQLiteDocs, BeastJSDocs}
 )
 
@@ -79,3 +76,7 @@ func AreaOf(slug string) Area {
 	}
 	panic("no docs area " + slug)
 }
+
+// ShortVersion is how the sidebar names a version: a release as it is, a pseudo-version by its
+// commit.
+func ShortVersion(v string) string { return gitRef(v) }

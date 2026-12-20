@@ -14,6 +14,14 @@ import (
 // written by cmd/syncdocs, and every doc has a file in each.
 var Docs = content.Define[Doc](content.Source{Dir: "docs", Languages: tifa.Languages()})
 
+// The docs of the libraries, in the folders content/liustack-sqlite and content/beastjs, written
+// by cmd/syncdocs for the versions pinned in libraries.go. Areas in libraries.go gives them an
+// address and a sidebar.
+var (
+	SQLiteCollection  = content.Define[Doc](content.Source{Dir: "liustack-sqlite", Languages: tifa.Languages()})
+	BeastJSCollection = content.Define[Doc](content.Source{Dir: "beastjs", Languages: tifa.Languages()})
+)
+
 // Site is the pages that syncdocs writes from the Tifa repository besides the docs: the
 // changelog.
 var Site = content.Define[Doc](content.Source{Dir: "site"})
