@@ -9,7 +9,6 @@ import (
 // (beastjs is one of Tifa, at the version Tifa needs, and a second line in go.mod would move it),
 // so they are pinned here, and cmd/syncdocs reads them from this file. To move to a release, change
 // the version, run go generate and commit the result.
-//
 const (
 	SQLiteVersion  = "v0.13.0"
 	BeastJSVersion = "v0.36.1"
