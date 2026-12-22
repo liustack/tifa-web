@@ -16,7 +16,7 @@ order: 3
 ## 升级 SQLite {#a-new-sqlite-release}
 
 1. 从 https://sqlite.org/download.html 复制 amalgamation zip 的 `PRODUCT` 那一行，里面有版本号、路径（带年份）和 SHA3-256。
-2. 把它们填进 `engine/vendor.sh` 开头的 `version`、`year` 和 `zip_sha3`，然后运行它。脚本会下载并校验 zip、复制 `sqlite3.c` 和 `sqlite3.h`，并写出 `engine/SQLITE.sha256`。接着把同一版本源码 zip（`sqlite-src-*.zip`）的 SHA3-256 填进 `scripts/fuzzdata.go` 的 `srcSHA3`，运行它拉取该版本的 fuzz 用例（见 [testing.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/docs/internals/testing.md#sqlites-fuzz-cases)）。最后把 `scripts/slt.sh` 的 `checkin` 更新到 SQL Logic Test 最新的 check-in（https://sqlite.org/sqllogictest/timeline），它会合入 SQLite 的每个版本。
+2. 把它们填进 `engine/vendor.sh` 开头的 `version`、`year` 和 `zip_sha3`，然后运行它。脚本会下载并校验 zip、复制 `sqlite3.c` 和 `sqlite3.h`，并写出 `engine/SQLITE.sha256`。接着把同一版本源码 zip（`sqlite-src-*.zip`）的 SHA3-256 填进 `scripts/fuzzdata.go` 的 `srcSHA3`，运行它拉取该版本的 fuzz 用例（见 [testing.md](https://github.com/liustack/sqlite/blob/f02789dc068f/docs/internals/testing.md#sqlites-fuzz-cases)）。最后把 `scripts/slt.sh` 的 `checkin` 更新到 SQL Logic Test 最新的 check-in（https://sqlite.org/sqllogictest/timeline），它会合入 SQLite 的每个版本。
 3. 看发布说明里有没有编译选项变化，并对照检查 `engine/sqlite.c`。检查 `engine/os.c` 用到的这几处 SQLite 内部实现：
    - `sqlite3OomFault`：确认它仍然设置 `mallocFailed`，且语句仍然因此中止。
    - `db->nVTrans`：确认它仍然统计当前打开事务里的虚表个数。
@@ -31,7 +31,7 @@ order: 3
 
 `make gen` 编译 C 代码时会用 `engine/pgo/profile.txt`（[architecture.zh-CN.md](/liustack-sqlite/docs/how-it-works/architecture#the-profile)）。因为 profile 只记录每个分支的执行次数，旧的 profile 不会编出错的代码：最坏也只是按过时的次数排布代码。profile 里每个函数带有分支和循环结构的哈希。这些结构变了时，该函数编译时不用它的 profile，而只改里面的常量或表达式时照常使用。`make gen` 会打印对不上的函数数量（`profile engine/pgo/profile.txt: 3393 functions, 0 it no longer fits ...`），超过 30 个，或者执行每条语句的循环 `sqlite3VdbeExec` 在其中时，会发出警告。
 
-以下情况需要重新训练（跑 `engine/pgo/train.sh`，再为两个目标跑 `make gen`）：每次升级 SQLite、改了 `engine/sqlite.c` 的编译选项或 `engine/os.c`，以及 `make gen` 打印上面的警告时。改 `engine/libc` 只需要为改到的那个函数重新训练。升级后如果训练检查失败，见 [engine/pgo/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/engine/pgo/README.md#the-check)。
+以下情况需要重新训练（跑 `engine/pgo/train.sh`，再为两个目标跑 `make gen`）：每次升级 SQLite、改了 `engine/sqlite.c` 的编译选项或 `engine/os.c`，以及 `make gen` 打印上面的警告时。改 `engine/libc` 只需要为改到的那个函数重新训练。升级后如果训练检查失败，见 [engine/pgo/README.md](https://github.com/liustack/sqlite/blob/f02789dc068f/engine/pgo/README.md#the-check)。
 
 ## 新增 libc 函数 {#a-new-libc-function}
 
@@ -57,7 +57,7 @@ go build -tags sqlite_anygo ./...
 
 ### 怎么知道新 Go 已经支持 {#is-the-new-go-supported-yet}
 
-[CHANGELOG.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/CHANGELOG.md) 会写哪个版本放开了它。然后：
+[CHANGELOG.md](https://github.com/liustack/sqlite/blob/f02789dc068f/CHANGELOG.md) 会写哪个版本放开了它。然后：
 
 ```sh
 go get github.com/liustack/sqlite@latest

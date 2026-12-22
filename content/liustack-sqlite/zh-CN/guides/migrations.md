@@ -125,7 +125,7 @@ func rebuildUsers(ctx context.Context, db *sql.DB) error {
 }
 ```
 
-为什么要把连接扔掉：跑过会改设置的 `PRAGMA` 的连接，驱动不再拿它去合并写入（[group-commit.zh-CN.md](/liustack-sqlite/docs/how-it-works/group-commit)），而且它会带着关掉的外键回到连接池。最后关掉它，连接池就会给出一个按你的设置新建的连接。同样的代码也在驱动的[包文档](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/sqlite.go)里。
+为什么要把连接扔掉：跑过会改设置的 `PRAGMA` 的连接，驱动不再拿它去合并写入（[group-commit.zh-CN.md](/liustack-sqlite/docs/how-it-works/group-commit)），而且它会带着关掉的外键回到连接池。最后关掉它，连接池就会给出一个按你的设置新建的连接。同样的代码也在驱动的[包文档](https://github.com/liustack/sqlite/blob/f02789dc068f/sqlite.go)里。
 
 SQLite 的同一页还列了各步骤的顺序，以及之后要重建什么：旧表的索引、触发器和视图。删表之前，用 `SELECT type, sql FROM sqlite_schema WHERE tbl_name = 'users'` 把它们读出来。名字以 `_liustack_cdc_` 开头的触发器要排除在外，它们是 [cdc](/liustack-sqlite/docs/queue-and-changes/cdc) 放在被监视的表上的：别手工重建。`cdc.Watch`，或者这张表的 `Consume` 或 `Follow` 的下一次检查，会把它们建回来，并先写一条说改动可能丢了的消息，因为从删表到那时的写入都没有改动。
 

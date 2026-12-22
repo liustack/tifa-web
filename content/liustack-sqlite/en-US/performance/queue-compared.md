@@ -179,4 +179,4 @@ honker is more than a queue: it also has cross-process notifications and streams
 
 ## Run it yourself
 
-See [bench/queue/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/queue/README.md) for the four programs, the scripts that build and run them, and how to read their output. The outputs behind these tables are in `bench/published/queue/`.
+See [bench/queue/README.md](https://github.com/liustack/sqlite/blob/f02789dc068f/bench/queue/README.md) for the four programs, the scripts that build and run them, and how to read their output. The outputs behind these tables are in `bench/published/queue/`.

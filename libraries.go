@@ -13,7 +13,7 @@ import (
 // The docs lay out docs/ as Tifa does, but no release has them yet, so these are the pseudo-versions
 // of main (go list -m github.com/liustack/sqlite@main).
 const (
-	SQLiteVersion  = "v0.11.1-0.20261220120631-9dfd1eef8a21"
+	SQLiteVersion  = "v0.12.1-0.20261222094826-f02789dc068f"
 	BeastJSVersion = "v0.36.1-0.20261220120635-3b1644aadc0c"
 )
 

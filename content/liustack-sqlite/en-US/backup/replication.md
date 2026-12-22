@@ -133,7 +133,7 @@ With `SyncCommit()`, count uploads in place of seconds: each commit is an upload
 | `SyncInterval(10 * time.Second)` | about the last 10 seconds | the local disk | $0 on R2, about $1.90 on S3 |
 | `SyncCommit()` | none of the commits that returned | the local disk, then usually two to four requests to the store one after another, about 0.4 seconds, under 1.2 seconds for 99 in 100 | about $27 on R2, $38 on S3 |
 
-The wait and the cost of `SyncCommit()` are measured from a cloud server to R2 with `TestSyncCommitWait` ([bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)), see [waiting until a write is in the store](#waiting-until-a-write-is-in-the-store).
+The wait and the cost of `SyncCommit()` are measured from a cloud server to R2 with `TestSyncCommitWait` ([bench/README.md](https://github.com/liustack/sqlite/blob/f02789dc068f/bench/README.md)), see [waiting until a write is in the store](#waiting-until-a-write-is-in-the-store).
 
 Every row restores the same way, and `db.Close` uploads the last writes in each. The numbers are counts of the requests each upload makes, at the prices of December 2026.
 
@@ -280,7 +280,7 @@ Closing another `*sql.DB` of the same file does not end replication: only the on
 
 A single failed disk is handled by the RAID or replicated volume under your VPS. This replica covers the rarer case where the whole machine and its disks are lost: a new machine takes the replica over ([a new machine](#a-new-machine)) and restores the database with every commit up to about the last second. Any commits from that final second are the ones not uploaded yet.
 
-Measured with `TestLostOnKill` ([bench/README.md](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/README.md)): a process replicates to Cloudflare R2 with default settings while goroutines insert rows, then gets SIGKILL so uploads stop immediately, just as when a machine is lost. The replica is restored on the same machine and compared against every write the process had acknowledged. Setup: a server in Google Cloud (us-west1, 4 cores) to R2, 10 s of writes and then a random time below 1 s before each kill, 10 kills for each rate. The window is about `SyncInterval` plus two requests to the store:
+Measured with `TestLostOnKill` ([bench/README.md](https://github.com/liustack/sqlite/blob/f02789dc068f/bench/README.md)): a process replicates to Cloudflare R2 with default settings while goroutines insert rows, then gets SIGKILL so uploads stop immediately, just as when a machine is lost. The replica is restored on the same machine and compared against every write the process had acknowledged. Setup: a server in Google Cloud (us-west1, 4 cores) to R2, 10 s of writes and then a random time below 1 s before each kill, 10 kills for each rate. The window is about `SyncInterval` plus two requests to the store:
 
 | Writes a second | Kills | Acknowledged writes missing | Newest write in the replica, before the kill | Restore |
 | --: | --: | --: | --: | --: |

@@ -199,7 +199,7 @@ n, err = sub.Delete(ctx, []int64{dead[1].ID})   // 不要了：删的是改动�
 
 写一张被监视的表，和别的写入一样会被[合并提交](/liustack-sqlite/docs/how-it-works/group-commit)合并。
 
-测量用的是 `cdc/` 里的 `BenchmarkWrite` 和 `BenchmarkDelivery`，机器是 Google Cloud 上一台 4 核 AMD EPYC 7B13 的虚拟机，刷一次盘 0.45 ms。数据库是 `synchronous=FULL`，表有五列，队列有一个订阅，每次调用插入一行。每个数是 3 次、每次 3 秒的运行里居中的那次（[原始输出](https://github.com/liustack/sqlite/blob/9dfd1eef8a21/bench/published/cdc/linux-amd64.txt)）。
+测量用的是 `cdc/` 里的 `BenchmarkWrite` 和 `BenchmarkDelivery`，机器是 Google Cloud 上一台 4 核 AMD EPYC 7B13 的虚拟机，刷一次盘 0.45 ms。数据库是 `synchronous=FULL`，表有五列，队列有一个订阅，每次调用插入一行。每个数是 3 次、每次 3 秒的运行里居中的那次（[原始输出](https://github.com/liustack/sqlite/blob/f02789dc068f/bench/published/cdc/linux-amd64.txt)）。
 
 | 每秒写入的行数 | 不用 `Watch` | 用了 `Watch`，没人消费 | 用了 `Watch`，一个 `Consume` 在跑 |
 | --- | ---: | ---: | ---: |
