@@ -170,7 +170,7 @@ The cost: each such error costs the pool one connection, and a held `sql.Conn` g
 
 ## Group commit
 
-When many goroutines each write one row in autocommit mode, each pays for its own commit and waits in line because SQLite allows one writer at a time. The driver takes the autocommit DML of concurrent callers, runs it as one transaction, and commits once. The rules are in [AGENTS.md](https://github.com/liustack/sqlite/blob/f02789dc068f/AGENTS.md#hard-constraints): only autocommit DML on the main database, one SAVEPOINT per statement, each caller gets its own result, and each call returns only after the commit.
+When many goroutines each write one row in autocommit mode, each pays for its own commit and waits in line because SQLite allows one writer at a time. The driver takes the autocommit DML of concurrent callers, runs it as one transaction, and commits once. The rules are in [AGENTS.md](https://github.com/liustack/sqlite/blob/v0.13.0/AGENTS.md#hard-constraints): only autocommit DML on the main database, one SAVEPOINT per statement, each caller gets its own result, and each call returns only after the commit.
 
 How it works (`writer.go`): when a statement arrives at the file's write lock while another connection holds it, it joins the file's queue instead of waiting. Before releasing the lock, the holding connection runs up to 256 queued statements on itself: `BEGIN IMMEDIATE`, each statement between `SAVEPOINT` and `RELEASE`, and `COMMIT`. Callers get their results only after `COMMIT`. A failing statement keeps what it would keep alone (nothing, or the rows before the failure for `OR FAIL`): when SQLite would roll it back alone, `ROLLBACK TO` undoes it, also the part SQLite leaves inside a transaction. Its caller gets the error after the commit. If a statement (even a failed one) leaves a deferred foreign key unresolved, `ROLLBACK TO` undoes it and its caller gets the error its own `COMMIT` would have given. No statement runs twice. When a failure ends the whole transaction (an interrupt from a context that ended, an IO error, or `ON CONFLICT ROLLBACK`), its caller gets that error, earlier statements in the batch (including failed ones) get `SQLITE_ABORT_ROLLBACK` instead, and later statements that never reached SQLite return to the queue.
 
@@ -268,7 +268,7 @@ The engine is slower than the same C built by clang. On an Apple M4, work inside
 
 - **Nothing private to Go.** No `go:linkname` into the runtime, no reliance on how Go uses a register, and nothing the Go team may change in a release. Otherwise each Go version would need rechecking, and one could break the driver.
 - **The engine stays on the goroutine stack.** Running it on a stack of its own, as cgo, wazero, and purego do, would turn a C fault into a process crash instead of a panic of one call.
-- **Judged across code layouts.** Where code lands in memory moves `Scan` by up to 8% on an AMD EPYC 7B13, so one build against another can show a gain that is only a move. A change is timed across 16 layouts of the code and taken only when it holds across them ([measuring.md](https://github.com/liustack/sqlite/blob/f02789dc068f/docs/internals/measuring.md)). Every earlier speed change was timed again this way and held, some by less than first measured.
+- **Judged across code layouts.** Where code lands in memory moves `Scan` by up to 8% on an AMD EPYC 7B13, so one build against another can show a gain that is only a move. A change is timed across 16 layouts of the code and taken only when it holds across them ([measuring.md](https://github.com/liustack/sqlite/blob/v0.13.0/docs/internals/measuring.md)). Every earlier speed change was timed again this way and held, some by less than first measured.
 - **The same bits on every target.** The math functions stay without fused multiply-add, so every platform gives the same result.
 - **SQLite's C stays as released.** Changes go in the generator, `engine/libc` or the Go host.
 
@@ -296,7 +296,7 @@ Why it is safe: the profile changes where code is placed, not what it computes. 
 
 What it costs: `make gen` takes about 80 seconds per target instead of 50, generated files are 10 to 13% larger, and a binary is about 5% larger. A path the training never ran looks unused to the compiler, so a program running it may pay a small cost. So training covers every kind of work a program may do, and a check stops training if it runs fewer than 95% of the paths the ten workloads run (it runs all of them). With the profile, 17 small functions that prepare a statement are no longer inlined at one of their call sites.
 
-What the training runs, how the check works and how to train again: [engine/pgo/README.md](https://github.com/liustack/sqlite/blob/f02789dc068f/engine/pgo/README.md). When to train again: [upstream.md](/liustack-sqlite/docs/reference/upstream#the-profile).
+What the training runs, how the check works and how to train again: [engine/pgo/README.md](https://github.com/liustack/sqlite/blob/v0.13.0/engine/pgo/README.md). When to train again: [upstream.md](/liustack-sqlite/docs/reference/upstream#the-profile).
 
 ## Routes left out
 

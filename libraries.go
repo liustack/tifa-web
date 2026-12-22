@@ -10,10 +10,8 @@ import (
 // so they are pinned here, and cmd/syncdocs reads them from this file. To move to a release, change
 // the version, run go generate and commit the result.
 //
-// The docs lay out docs/ as Tifa does, but no release has them yet, so these are the pseudo-versions
-// of main (go list -m github.com/liustack/sqlite@main).
 const (
-	SQLiteVersion  = "v0.12.1-0.20261222094826-f02789dc068f"
+	SQLiteVersion  = "v0.13.0"
 	BeastJSVersion = "v0.36.1"
 )
 

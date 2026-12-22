@@ -50,7 +50,7 @@ SQLite 只有一个写入者，这一点不会变。变的是谁在等：同一�
 - **把检查点挪到写锁外面。** 那样慢刷盘时写入者能继续写，但程序自己的 `PRAGMA wal_checkpoint` 可能因此返回 busy，而且快磁盘上反而变慢。
 - **改 SQLite 的 C，或手改生成的汇编。** 编译选项都写明理由。SQLite 需要的外部东西由一个小 libc 或 Go 宿主提供。
 - **碰 Go 的内部实现，或让 C 在自己的栈上跑。** 两者都会随 Go 版本坏掉，而且在单独的 C 栈上出错会结束整个进程，不只是一次调用。
-- **只凭一个构建判断提速。** 代码落在内存哪里，既能把真实的提速藏起来，也能凭空造出一个。在 AMD EPYC 7B13 上，编译引擎用的 profile 在发布的那个构建里让 `Scan` 快了 1.7%，换成 16 种代码布局一起看是 10.5%。一个提速只有在这些布局上都成立才收（[measuring.md](https://github.com/liustack/sqlite/blob/f02789dc068f/docs/internals/measuring.md)）。
+- **只凭一个构建判断提速。** 代码落在内存哪里，既能把真实的提速藏起来，也能凭空造出一个。在 AMD EPYC 7B13 上，编译引擎用的 profile 在发布的那个构建里让 `Scan` 快了 1.7%，换成 16 种代码布局一起看是 10.5%。一个提速只有在这些布局上都成立才收（[measuring.md](https://github.com/liustack/sqlite/blob/v0.13.0/docs/internals/measuring.md)）。
 - **自己切换机器，或者跨机器保持不停机。** 复制只管一份永远不坏的备份。机器丢了，由人在另一台机器上启动程序，程序从备份恢复。自己切换机器的设计，要像共识协议那样在每种时序下都证明是对的，一旦出错就会弄坏备份。不能丢一条写、也不能等人来处理的程序，需要的是分布式数据库（[replication.zh-CN.md](/liustack-sqlite/docs/backup/replication#what-it-is-for-and-what-it-is-not)）。
 - **带着已知 bug 上新功能。** bug 发现就修，再罕见也修，除非每种修法都损失稳定。
 

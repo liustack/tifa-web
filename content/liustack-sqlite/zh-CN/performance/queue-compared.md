@@ -179,4 +179,4 @@ honker 不只是队列：它还有跨进程的通知和流。它说自己是 alp
 
 ## 自己跑一遍 {#run-it-yourself}
 
-四个程序、编译和运行它们的脚本、怎么读它们的输出，都在 [bench/queue/README.md](https://github.com/liustack/sqlite/blob/f02789dc068f/bench/queue/README.md) 里。这些表背后的原始输出在 `bench/published/queue/`。
+四个程序、编译和运行它们的脚本、怎么读它们的输出，都在 [bench/queue/README.md](https://github.com/liustack/sqlite/blob/v0.13.0/bench/queue/README.md) 里。这些表背后的原始输出在 `bench/published/queue/`。
