@@ -144,4 +144,4 @@ if errors.As(err, &e) && e.ExtendedCode() == sqlite.ABORT_ROLLBACK {
 - **让新一种语句合并之前**，先在 `goClassify` 里证明它不碰连接自己的东西，再加测试。拿不准就不合并，只会慢，不会错。
 - **新加一种 Go 回调**（比如函数或虚表方法），要写明它在批里出错、有副作用、被调用多次时会怎样，以及它是否按第 10 条做标记。
 - **每条规则都要有测试。** 测试在 `merge_test.go`、`fault_test.go`、`wallimit_test.go`、`checkpoint_test.go`、`functions_test.go`、`builtin_test.go`、`vtab_test.go`、`group_test.go`、`replhook_test.go`、`readtx_test.go` 和 `internal/csqlite` 里。测试要按错误类型检查每个请求的结局，并核对最终的行，不能只数成功的行。
-- **改规则时同步更新所有写到它的地方**：这份文档的中英两版、[AGENTS.md](https://github.com/liustack/sqlite/blob/v0.13.0/AGENTS.md) 的硬约束、[architecture.zh-CN.md](/liustack-sqlite/docs/how-it-works/architecture) 的摘要、`functions.go` 等公开文档，以及受影响的测试。
+- **改规则时同步更新所有写到它的地方**：这份文档的中英两版、[AGENTS.md](https://github.com/liustack/sqlite/blob/v0.13.1/AGENTS.md) 的硬约束、[architecture.zh-CN.md](/liustack-sqlite/docs/how-it-works/architecture) 的摘要、`functions.go` 等公开文档，以及受影响的测试。

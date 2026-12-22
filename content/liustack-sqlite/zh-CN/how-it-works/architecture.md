@@ -165,7 +165,7 @@ fsync 失败时，Linux 会把没写进磁盘的页标成干净。这些页还�
 
 ## 合并提交 {#group-commit}
 
-许多 goroutine 各自在 autocommit 模式下写一行，每个都要付一次提交的代价，而 SQLite 同一时刻只有一个写入者，它们还要互相等。驱动把许多调用者的 autocommit DML 收到一起，放进一个事务里执行，只提交一次。规则写在 [AGENTS.md](https://github.com/liustack/sqlite/blob/v0.13.0/AGENTS.md#hard-constraints)：只合并主数据库上的 autocommit DML，每条语句一个 SAVEPOINT，每个调用者拿到自己的结果，调用要等提交之后才返回。
+许多 goroutine 各自在 autocommit 模式下写一行，每个都要付一次提交的代价，而 SQLite 同一时刻只有一个写入者，它们还要互相等。驱动把许多调用者的 autocommit DML 收到一起，放进一个事务里执行，只提交一次。规则写在 [AGENTS.md](https://github.com/liustack/sqlite/blob/v0.13.1/AGENTS.md#hard-constraints)：只合并主数据库上的 autocommit DML，每条语句一个 SAVEPOINT，每个调用者拿到自己的结果，调用要等提交之后才返回。
 
 做法（`writer.go`）：一条语句来拿文件的写锁，而别的连接正持有它，这条语句就加入这个文件的队列，不再干等。还锁的那个连接在自己身上跑这个队列，最多 256 条语句：`BEGIN IMMEDIATE`，然后每条语句夹在 `SAVEPOINT` 和 `RELEASE` 之间，再 `COMMIT`，这时每个调用者才拿到结果。失败的语句只留下它单独执行时会留下的东西（什么都不留，或者 `OR FAIL` 时留下失败之前的行）：单独执行时 SQLite 会回滚它的，就用 `ROLLBACK TO` 撤掉，SQLite 在事务里留下的那一半也一起撤掉。它的调用者在提交之后拿到错误。留下未解决的延迟外键的语句（失败的语句也算）用 `ROLLBACK TO` 撤销，它的调用者拿到它自己 `COMMIT` 时会得到的错误。语句一律不跑第二遍。如果某个失败让整个事务结束（context 结束带来的中断、IO 错误、`ON CONFLICT ROLLBACK`），它的调用者拿到这个错误，在它之前跑过的语句（失败的也算）拿到包着它的 `SQLITE_ABORT_ROLLBACK`，排在它之后、还没碰过 SQLite 的语句放回队列。Go 函数可能在数据库之外做事，回滚撤不回来，所以调用了没标 `Innocuous` 的 Go 函数（标量、聚合或窗口函数）的语句会结束这一批：它之后马上提交，排在它后面的语句等下一批。调用这样的函数时会在连接上做个记号（`markEffects`），所以是在调用发生时发现的，从触发器里调用也算。FTS5 要到下一个 `SAVEPOINT` 或 `COMMIT` 才把 `INSERT` 的词写进索引，所以一旦有虚表加入事务（`db->nVTrans`），每条语句后面会在它自己的 `SAVEPOINT` 里再跑一对 `SAVEPOINT` 和 `RELEASE`：写索引失败（索引坏了、磁盘满了）就算这条语句的，和它单独执行时一样，不会落到下一条头上，这条语句也被撤销。语句在准备时由一个授权回调分类（`engine/os.c` 的 `goClassify`），它也会看到 SQLite 在这期间准备的其他语句：连接第一次用到 R*Tree 表时，R*Tree 会准备写它影子表的语句。它们做的事不算这条语句的：永远不会把它标成写 main 库。它们仍可以让语句不能合并，这只会慢一些。触发器的语句体也在自己的 `Parse` 里编译，它的 `pToplevel` 指向所属的语句，所以要算进来：一个 `Parse` 顶层那条语句有 `pOuterParse` 时，它才算嵌套。轮到之前 context 就已结束的调用者拿到 context 的错误，它的语句不会执行。一批跑完，下一个在等锁的连接和队列里第一条语句，谁先来锁就交给谁，交给语句时它在自己的连接上执行：锁按来的先后交出去，所以没有哪一批能捎上的语句（还锁的连接都跑不了它：它们属于别的连接器，或者改过自己）也会轮到。没有其他写入者时，语句直接执行，所以只有一个写入者时没有额外开销。全部规则，以及每一步失败时谁拿到什么错误，见 [group-commit.zh-CN.md](/liustack-sqlite/docs/how-it-works/group-commit)。
 
@@ -259,7 +259,7 @@ sequenceDiagram
 
 - **不用 Go 的私有实现。** 不用 `go:linkname` 接进 runtime，不依赖 Go 怎么用某个寄存器，不依赖 Go 团队可能在某个版本里改掉的东西。否则每个 Go 版本都要重新核对，哪一版都可能让驱动坏掉。
 - **引擎留在 goroutine 的栈上。** 像 cgo、wazero、purego 那样让它跑在自己的栈上，C 里的一次出错就会结束整个进程，而不是让这一次调用 panic。
-- **跨代码布局判断。** 在 AMD EPYC 7B13 上，代码落在内存哪里能让 `Scan` 快慢差到 8%，所以两个构建一比，显出来的提速可能只是代码挪了位置。一个改动要在 16 种代码布局上计时，在这些布局上都成立才收（[measuring.md](https://github.com/liustack/sqlite/blob/v0.13.0/docs/internals/measuring.md)）。以前的提速都按这个办法重测过，全部成立，其中几项比当初量的小。
+- **跨代码布局判断。** 在 AMD EPYC 7B13 上，代码落在内存哪里能让 `Scan` 快慢差到 8%，所以两个构建一比，显出来的提速可能只是代码挪了位置。一个改动要在 16 种代码布局上计时，在这些布局上都成立才收（[measuring.md](https://github.com/liustack/sqlite/blob/v0.13.1/docs/internals/measuring.md)）。以前的提速都按这个办法重测过，全部成立，其中几项比当初量的小。
 - **每个平台得到同样的位。** 数学函数继续不用融合乘加，每个平台算出同样的结果。
 - **SQLite 的 C 保持发布时的样子。** 改动放在生成器、`engine/libc` 或 Go host 里。
 
@@ -287,7 +287,7 @@ beastjs 也守同样的规矩，还写了它是怎么得出这些规矩的：[Ma
 
 代价：`make gen` 每个目标大约要 80 秒，原来是 50 秒。生成的文件大 10% 到 13%，二进制大约大 5%。训练里从没跑过的路径，在编译器看来就是永远不跑的路径，真跑到它的程序可能要多花一点。所以训练把程序可能做的每一类事都跑一遍，还有一道检查：训练跑到的路径不足十个负载所跑路径的 95% 时就停下（现在是全部跑到）。带 profile 之后，准备语句那部分代码里有 17 个小函数在某一处调用上不再被内联。
 
-训练跑什么、检查怎么做、怎么重新训练：[engine/pgo/README.md](https://github.com/liustack/sqlite/blob/v0.13.0/engine/pgo/README.md)。什么时候重新训练：[upstream.zh-CN.md](/liustack-sqlite/docs/reference/upstream#the-profile)。
+训练跑什么、检查怎么做、怎么重新训练：[engine/pgo/README.md](https://github.com/liustack/sqlite/blob/v0.13.1/engine/pgo/README.md)。什么时候重新训练：[upstream.zh-CN.md](/liustack-sqlite/docs/reference/upstream#the-profile)。
 
 ## 没有走的路 {#routes-left-out}
 

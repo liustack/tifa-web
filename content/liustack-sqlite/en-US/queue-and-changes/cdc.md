@@ -199,7 +199,7 @@ Each change is one more message written in the transaction of the write, with on
 
 Writes to a watched table are merged by [group commit](/liustack-sqlite/docs/how-it-works/group-commit) as other writes are.
 
-Measured with `BenchmarkWrite` and `BenchmarkDelivery` in `cdc/`, on a Google Cloud VM with 4 AMD EPYC 7B13 cores, where a disk sync takes 0.45 ms. The database had `synchronous=FULL`, the table had five columns, the queue had one subscription, and each call inserted one row. Each number is the middle of 3 runs of 3 seconds ([raw output](https://github.com/liustack/sqlite/blob/v0.13.0/bench/published/cdc/linux-amd64.txt)).
+Measured with `BenchmarkWrite` and `BenchmarkDelivery` in `cdc/`, on a Google Cloud VM with 4 AMD EPYC 7B13 cores, where a disk sync takes 0.45 ms. The database had `synchronous=FULL`, the table had five columns, the queue had one subscription, and each call inserted one row. Each number is the middle of 3 runs of 3 seconds ([raw output](https://github.com/liustack/sqlite/blob/v0.13.1/bench/published/cdc/linux-amd64.txt)).
 
 | Rows written a second | No `Watch` | `Watch`, nothing consumes | `Watch`, one `Consume` running |
 | --- | ---: | ---: | ---: |

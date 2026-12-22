@@ -10,7 +10,7 @@ import (
 // so they are pinned here, and cmd/syncdocs reads them from this file. To move to a release, change
 // the version, run go generate and commit the result.
 const (
-	SQLiteVersion  = "v0.13.0"
+	SQLiteVersion  = "v0.13.1"
 	BeastJSVersion = "v0.36.1"
 )
 

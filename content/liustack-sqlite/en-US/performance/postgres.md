@@ -156,7 +156,7 @@ Both sides have the same tables and rows. The column types are the matching ones
 
 The four settings took turns, one run of every workload each, each round starting with the next one, 8 rounds. Each run lasted about a second after Go's warm-up. The connections of a pool were opened before the clock started. The cells are the medians of benchstat, whose 95% intervals were within 10% for most cells and within 25% for the parallel ones.
 
-The raw output, with every setting each side reported, is in [bench/published/postgres/](https://github.com/liustack/sqlite/blob/v0.13.0/bench/published/postgres): `linux-amd64.txt` (the tables), `linux-amd64-new-wal.txt` (a new file), `linux-amd64-tcp.txt` (TCP against the unix socket), `linux-amd64-pool9.txt` (a pool of 9) and `linux-amd64-pgbench.txt` (`pgbench` and the plan of the join).
+The raw output, with every setting each side reported, is in [bench/published/postgres/](https://github.com/liustack/sqlite/blob/v0.13.1/bench/published/postgres): `linux-amd64.txt` (the tables), `linux-amd64-new-wal.txt` (a new file), `linux-amd64-tcp.txt` (TCP against the unix socket), `linux-amd64-pool9.txt` (a pool of 9) and `linux-amd64-pgbench.txt` (`pgbench` and the plan of the join).
 
 ## Run it again
 

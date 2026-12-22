@@ -156,7 +156,7 @@ SQLite 一个文件同一时刻只让一个事务写。这个驱动把同一个�
 
 四种设置轮流跑，每轮每种设置把所有负载各跑一遍，每轮从下一种设置开始，一共 8 轮。每次跑在 Go 预热之后大约一秒。连接池的连接在开始计时前就打开了。表里是 benchstat 给的中位数，它的 95% 置信区间大多数格在 10% 以内，并发的格在 25% 以内。
 
-原始输出，连同两边报告的每个设置，在 [bench/published/postgres/](https://github.com/liustack/sqlite/blob/v0.13.0/bench/published/postgres)：`linux-amd64.txt`（上面的表），`linux-amd64-new-wal.txt`（新文件），`linux-amd64-tcp.txt`（TCP 对 unix socket），`linux-amd64-pool9.txt`（9 个连接的池），`linux-amd64-pgbench.txt`（`pgbench` 和联表查询的计划）。
+原始输出，连同两边报告的每个设置，在 [bench/published/postgres/](https://github.com/liustack/sqlite/blob/v0.13.1/bench/published/postgres)：`linux-amd64.txt`（上面的表），`linux-amd64-new-wal.txt`（新文件），`linux-amd64-tcp.txt`（TCP 对 unix socket），`linux-amd64-pool9.txt`（9 个连接的池），`linux-amd64-pgbench.txt`（`pgbench` 和联表查询的计划）。
 
 ## 自己再跑一遍 {#run-it-again}
 
