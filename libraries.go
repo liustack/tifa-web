@@ -14,7 +14,7 @@ import (
 // of main (go list -m github.com/liustack/sqlite@main).
 const (
 	SQLiteVersion  = "v0.12.1-0.20261222094826-f02789dc068f"
-	BeastJSVersion = "v0.36.1-0.20261220120635-3b1644aadc0c"
+	BeastJSVersion = "v0.36.1"
 )
 
 // Area is one set of docs of the site: Tifa's, or those of a library. Each has its own sidebar,

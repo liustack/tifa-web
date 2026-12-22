@@ -8,7 +8,7 @@ order: 4
 ---
 
 
-Run of 2026-11-24: liustack/beastjs at v0.32.0 (the engine of v0.33.0, under the module path of then) against two other engines for Go and three native engines, on a GCP t2d-standard-4 (AMD EPYC 7B13, four cores without SMT), Linux 7.0, Go 1.27.4. Every timed process ran on one core with the whole machine held for it, GOMAXPROCS=1. The files of the run are in [`compare/engines/results/`](https://github.com/liustack/beastjs/blob/3b1644aadc0c/compare/engines/results) (`2026-11-24-v0.32.0-gcp-pages` and `-v8`, each as `.md` and `.json`), and [`compare/engines/README.md`](https://github.com/liustack/beastjs/blob/3b1644aadc0c/compare/engines/README.md) says how to run it again. The numbers are from this one machine: do not compare them with numbers from another.
+Run of 2026-11-24: liustack/beastjs at v0.32.0 (the engine of v0.33.0, under the module path of then) against two other engines for Go and three native engines, on a GCP t2d-standard-4 (AMD EPYC 7B13, four cores without SMT), Linux 7.0, Go 1.27.4. Every timed process ran on one core with the whole machine held for it, GOMAXPROCS=1. The files of the run are in [`compare/engines/results/`](https://github.com/liustack/beastjs/blob/v0.36.1/compare/engines/results) (`2026-11-24-v0.32.0-gcp-pages` and `-v8`, each as `.md` and `.json`), and [`compare/engines/README.md`](https://github.com/liustack/beastjs/blob/v0.36.1/compare/engines/README.md) says how to run it again. The numbers are from this one machine: do not compare them with numbers from another.
 
 ## What is compared
 
@@ -79,7 +79,7 @@ Each page is rendered as tifa renders it: `startRender(json)` with the input eac
 
 ## Run it again
 
-See [`compare/engines/README.md`](https://github.com/liustack/beastjs/blob/3b1644aadc0c/compare/engines/README.md): the commands, the machine it needs, how the bundles are made again and how it measures. Before a release that runs it again is tagged, follow "The comparison with the other engines" in [releasing.md](https://github.com/liustack/beastjs/blob/3b1644aadc0c/docs/internals/releasing.md#the-comparison-with-the-other-engines).
+See [`compare/engines/README.md`](https://github.com/liustack/beastjs/blob/v0.36.1/compare/engines/README.md): the commands, the machine it needs, how the bundles are made again and how it measures. Before a release that runs it again is tagged, follow "The comparison with the other engines" in [releasing.md](https://github.com/liustack/beastjs/blob/v0.36.1/docs/internals/releasing.md#the-comparison-with-the-other-engines).
 
 
-test262 is run on liustack/beastjs only, by the repository's own check ([testing.md](https://github.com/liustack/beastjs/blob/3b1644aadc0c/docs/internals/testing.md#test262)): 83442 tests run and 23 known errors, the same on every run.
+test262 is run on liustack/beastjs only, by the repository's own check ([testing.md](https://github.com/liustack/beastjs/blob/v0.36.1/docs/internals/testing.md#test262)): 83442 tests run and 23 known errors, the same on every run.

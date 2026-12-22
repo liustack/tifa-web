@@ -50,6 +50,7 @@ func main() {
 	}))
 	must(vm.SetGlobal("pair", func() (string, int) { return "a", 1 }))
 	must(vm.SetGlobal("origin", func() Point { return Point{1, 2} }))
+	must(vm.SetGlobal("norm", func(p Point) int { return p.X*p.X + p.Y*p.Y }))
 	must(vm.SetGlobal("show", func(a ...int) { fmt.Println("show:", a) }))
 	must(vm.SetGlobal("appName", "demo"))
 
@@ -59,6 +60,7 @@ func main() {
 		`try { div(1, 0) } catch (e) { e.name + ': ' + e.message }`,
 		`pair()`,
 		`origin()`,
+		`norm({X: 3, Y: 4})`,
 		`show(1, 2, 3)`,
 		`appName`,
 		`try { div(1.5, 2) } catch (e) { e.message }`,
@@ -76,6 +78,7 @@ div(7, 2)                                                  => 3 <nil>
 try { div(1, 0) } catch (e) { e.name + ': ' + e.message }  => TypeError: division by zero <nil>
 pair()                                                     => ["a",1] <nil>
 origin()                                                   => {"X":1,"Y":2} <nil>
+norm({X: 3, Y: 4})                                         => 25 <nil>
 show: [1 2 3]
 show(1, 2, 3)                                              => undefined <nil>
 appName                                                    => demo <nil>
@@ -87,7 +90,7 @@ try { upper(1) } catch (e) { e.message }                   => calling upper: can
 规则如下：
 
 - **结果。** 没有结果是 `undefined`。一个结果就是那个值。几个结果是一个数组。最后一个结果的类型是 `error` 且不为 nil 时会被抛出，其他结果丢掉。结构体变成对象，写法和 `encoding/json` 一样（见[在 Go 和 JavaScript 之间传值](/beastjs/docs/guides/passing-values)）。
-- **参数。** 数字只有在是整数、并且在该类型范围内时才能传给整数形参，所以 `div(1.5, 2)` 是 `TypeError`。类型为 `any` 的形参得到 `float64`。类型为 `*beastjs.Object` 的形参接收对象，用 `Into` 读取（结构体形参会得到 `TypeError`）。可变参数形参接收剩下的所有参数。
+- **参数。** 数字只有在是整数、并且在该类型范围内时才能传给整数形参，所以 `div(1.5, 2)` 是 `TypeError`。类型为 `any` 的形参得到 `float64`。对象或数组传给结构体、map、切片、数组形参，或者指向它们的指针形参时，按 `encoding/json` 的读法填进去，所以 `norm` 把 `{X: 3, Y: 4}` 收成一个 `Point`，放不进去的值是 `TypeError`。类型为 `*beastjs.Object` 或 `any` 的形参收到的是 `*Object`，用 `Into` 读取。可变参数形参接收剩下的所有参数。
 - **调用错了就抛错。** 参数太少、太多，或者某个参数放不进去，都会抛出一个点名这个 Go 函数的 `TypeError`。脚本可以捕获它。
 - **返回的 error 在脚本里是 `TypeError`**，内容是这个 error 的文字。
 - **不是函数呢？** `SetGlobal("appName", "demo")` 会把任何其他 Go 值放到全局对象上，转换方式和 `Call` 的参数一样。

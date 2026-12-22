@@ -30,7 +30,7 @@ go build -tags beastjs_anygo ./...
 
 ## 怎么知道新版 Go 已经支持 {#checking-whether-a-new-go-release-is-supported}
 
-查看 [CHANGELOG.md](https://github.com/liustack/beastjs/blob/3b1644aadc0c/CHANGELOG.md) 或 [GitHub Releases](https://github.com/liustack/beastjs/releases)，看到对应新小版本的支持记录后，更新 beastjs 即可：
+查看 [CHANGELOG.md](https://github.com/liustack/beastjs/blob/v0.36.1/CHANGELOG.md) 或 [GitHub Releases](https://github.com/liustack/beastjs/releases)，看到对应新小版本的支持记录后，更新 beastjs 即可：
 
 ```sh
 go get github.com/liustack/beastjs@latest
