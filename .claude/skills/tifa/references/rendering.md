@@ -1,4 +1,4 @@
-<!-- Written by Tifa v0.12.22 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
+<!-- Written by Tifa v0.12.23 with go tool tifa agents. Run it again after you upgrade Tifa. It overwrites edits to this file. -->
 # Rendering on the server
 
 Contents: how a render works, what the server has and lacks, dates and numbers that must match, Temporal, browser-only components, libraries, `head` and the document shell, `SSR` and `Memo`, styles.
@@ -18,7 +18,7 @@ A VM renders one page after another. A render that throws, times out or runs out
 
 ## What the server has and lacks
 
-Has: the JavaScript language, `URL`, `URLSearchParams`, `TextEncoder`/`TextDecoder` (UTF-8 only), `AbortController`, `Headers`, `Response`, `queueMicrotask`, `atob`/`btoa`, `crypto.getRandomValues` and `crypto.randomUUID`, `structuredClone`, `AsyncLocalStorage` (global and `node:async_hooks`), `Intl`, `Temporal`, `Date.now()`, `Math.random()`, and a `console` where `log`, `info`, `debug` and `warn` print nothing in a built program and to the log under `tifa dev` (read it with `go tool tifa dev logs`), `error` and a failed `assert` throw, and `table`, `dir`, `group`, `time`, `count` and `trace` do not throw.
+Has: the JavaScript language, `URL`, `URLSearchParams`, `TextEncoder`/`TextDecoder` (UTF-8, and windows-1252 to decode), `AbortController`, `Headers`, `Response`, `queueMicrotask`, `atob`/`btoa`, `crypto.getRandomValues` and `crypto.randomUUID`, `structuredClone`, `AsyncLocalStorage` (global and `node:async_hooks`), `Intl`, `Temporal`, `Date.now()`, `Math.random()`, and a `console` where `log`, `info`, `debug` and `warn` print nothing in a built program and to the log under `tifa dev` (read it with `go tool tifa dev logs`), `error` and a failed `assert` throw, and `table`, `dir`, `group`, `time`, `count` and `trace` do not throw.
 
 Lacks:
 
